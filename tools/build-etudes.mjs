@@ -101,6 +101,31 @@ const STUDIES = [
         'La validation des mots reste humaine (le vote). Un dictionnaire embarqué aiderait à départager, mais poserait des questions de langue et de mots familiers ; je préfère laisser la table trancher, tant que c’est amusant.']],
     ],
   },
+  {
+    slug: 'conquest',
+    title: 'CONQUEST, la carte du monde en jeu',
+    color: 'mint',
+    lead: 'Un jeu de conquête de territoire sur une vraie carte du monde : chaque ville se prend en gagnant une épreuve de 30 secondes, et tout le monde voit la carte changer en direct. Le défi : que ça reste juste et fluide avec beaucoup de joueurs, sur un seul VPS.',
+    stack: ['TypeScript', 'Next.js', 'MapLibre', 'Fastify', 'Socket.IO', 'Redis', 'PostgreSQL / PostGIS', 'Docker'],
+    facts: [['34 000+', 'villes à conquérir'], ['219', 'tests automatisés'], ['3', 'épreuves de 30 s']],
+    links: [['Jouer', 'https://conquest.glsc.fr'], ['Voir le code', 'https://github.com/gabinlsc/conquest']],
+    sections: [
+      ['Le point de départ', [
+        'L’idée : une carte du monde partagée où chaque ville (toutes celles de plus de 15 000 habitants, données GeoNames) appartient à une nation ou à un clan, et se conquiert par des mini-jeux. Ce qui rend le projet intéressant, ce n’est pas le mini-jeu, c’est tout ce qu’il y a autour : beaucoup de joueurs qui modifient le même monde en même temps, sans pouvoir tricher.',
+        'Contrainte que je me suis donnée : un seul VPS, Docker Compose, aucun service cloud.']],
+      ['Les choix qui comptent', [
+        ['Le client ne donne jamais son score', 'Le serveur crée chaque partie avec une graine signée (HMAC). Le navigateur joue, puis n’envoie que ses actions brutes : clics, réponses, appuis. Le serveur rejoue la partie avec le même code et calcule lui-même le score. Pour le quiz, la clé des réponses n’existe que côté serveur : elle n’est jamais dans le code envoyé au navigateur.'],
+        ['Deux attaques en même temps sur la même ville', 'L’état chaud du monde vit dans Redis, et chaque capture est un script Lua : Redis l’exécute d’un bloc, donc deux attaques simultanées sont forcément traitées l’une après l’autre. Le script est aussi idempotent : rejouer une attaque ne la compte pas deux fois. Comme la règle existe en double (Lua en production, TypeScript pour la lire et la tester), un test différentiel fait tourner les deux côte à côte sur des scénarios aléatoires.'],
+        ['Ne recevoir que ce qu’on regarde', 'La carte est découpée en tuiles de 22,5° : le navigateur s’abonne aux tuiles visibles, reçoit un instantané, puis seulement des deltas. Chaque ville porte un numéro de version, pour qu’un message en retard n’écrase jamais un état plus récent. Les villes sont dessinées par MapLibre dans une seule couche colorée par faction, sans un élément HTML par ville.'],
+        ['Prévoir la panne', 'Redis est recopié dans PostgreSQL en arrière-plan toutes les 2 secondes. S’il tombe, la carte reste lisible depuis PostgreSQL et les parties sont enregistrées « en attente », puis appliquées automatiquement à son retour.']]],
+      ['Ce qui a été difficile', [
+        'La triche. La validation rejette ce qui est impossible (une réaction en moins de 90 ms, une partie soumise plus vite que le temps réellement écoulé), mais un bon bot reste plausible. J’ai ajouté des signaux statistiques (score aberrant, rythme de métronome, même empreinte de réactions entre deux parties) qui alimentent un score de suspicion, avec une mise à l’écart discrète au-delà d’un seuil. Le plus délicat a été d’éviter les faux positifs : un bug comptait deux fois une partie rejouée après une panne, ce qui aurait pu sanctionner un joueur honnête. C’est un test d’intégration qui l’a montré.',
+        'Les rafales. Le test de charge (1 000 joueurs connectés, 300 parties soumises en même temps) a montré que diffuser chaque capture à tous les clients faisait monter la latence médiane à 2,5 s. En regroupant les événements par lots de 200 ms, elle est redescendue à 60 ms.']],
+      ['Ce que je ferais autrement', [
+        'Tout tient dans un seul processus Node. Socket.IO et Redis permettraient d’en lancer plusieurs, mais je ne l’ai pas fait : pour l’instant, ce serait de la complexité sans besoin.',
+        'La séquence de l’épreuve de mémoire est envoyée au navigateur pour être affichée : un bot peut la lire. Seuls les contrôles de rythme le freinent ; il faudrait révéler la séquence manche par manche.']],
+    ],
+  },
 ];
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

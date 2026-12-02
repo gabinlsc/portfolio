@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cv.glsc.fr; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
   <title>Salle de jeux · GLSC.fr</title>
-  <meta name="description" content="La salle de jeux de glsc.fr : +4, Le Président, Petit Bac et Vortex FPS, des jeux multijoueur faits maison, jouables dans le navigateur." />
+  <meta name="description" content="La salle de jeux de glsc.fr : +4, Le Président, Petit Bac, Vortex FPS et CONQUEST, des jeux multijoueur faits maison, jouables dans le navigateur." />
   <meta name="theme-color" content="#FFFDF0" />
   <meta property="og:title" content="Salle de jeux · GLSC.fr" />
-  <meta property="og:description" content="+4, Le Président et Vortex FPS : des jeux multijoueur faits maison, jouables dans le navigateur." />
+  <meta property="og:description" content="+4, Le Président, Vortex FPS et CONQUEST : des jeux multijoueur faits maison, jouables dans le navigateur." />
   <meta property="og:url" content="https://games.glsc.fr/" />
   <link rel="canonical" href="https://games.glsc.fr/" />
   <meta property="og:type" content="website" />
@@ -29,12 +29,13 @@
         "@type": "CollectionPage", "@id": "https://games.glsc.fr/#page", "url": "https://games.glsc.fr/", "name": "Salle de jeux · GLSC.fr",
         "isPartOf": { "@id": "https://glsc.fr/#site" }, "author": { "@id": "https://glsc.fr/#gabin" }, "inLanguage": "fr-FR",
         "mainEntity": {
-          "@type": "ItemList", "numberOfItems": 4,
+          "@type": "ItemList", "numberOfItems": 5,
           "itemListElement": [
             { "@type": "ListItem", "position": 1, "item": { "@type": "VideoGame", "name": "+4", "genre": "Jeu de cartes", "playMode": ["SinglePlayer", "MultiPlayer"], "gamePlatform": "Navigateur web", "author": { "@id": "https://glsc.fr/#gabin" }, "url": "https://github.com/gabinlsc/plus4" } },
             { "@type": "ListItem", "position": 2, "item": { "@type": "VideoGame", "name": "Le Président", "genre": "Jeu de cartes", "playMode": ["SinglePlayer", "MultiPlayer"], "gamePlatform": "Navigateur web", "author": { "@id": "https://glsc.fr/#gabin" }, "url": "https://github.com/gabinlsc/president" } },
             { "@type": "ListItem", "position": 3, "item": { "@type": "VideoGame", "name": "Petit Bac", "genre": "Jeu de mots", "playMode": "MultiPlayer", "gamePlatform": "Navigateur web", "author": { "@id": "https://glsc.fr/#gabin" }, "url": "https://petitbac.glsc.fr" } },
-{ "@type": "ListItem", "position": 4, "item": { "@type": "VideoGame", "name": "Vortex · Rift Outpost", "genre": "FPS", "playMode": "MultiPlayer", "gamePlatform": "Navigateur web", "author": { "@id": "https://glsc.fr/#gabin" }, "url": "https://github.com/gabinlsc/vortex-fps" } }
+{ "@type": "ListItem", "position": 4, "item": { "@type": "VideoGame", "name": "Vortex · Rift Outpost", "genre": "FPS", "playMode": "MultiPlayer", "gamePlatform": "Navigateur web", "author": { "@id": "https://glsc.fr/#gabin" }, "url": "https://github.com/gabinlsc/vortex-fps" } },
+            { "@type": "ListItem", "position": 5, "item": { "@type": "VideoGame", "name": "CONQUEST", "genre": "Stratégie", "playMode": "MultiPlayer", "gamePlatform": "Navigateur web", "author": { "@id": "https://glsc.fr/#gabin" }, "url": "https://github.com/gabinlsc/conquest" } }
           ]
         }
       }
@@ -402,6 +403,33 @@
             <div class="actions">
               <a class="act act-play" href="https://vortex.glsc.fr"><i data-lucide="play" class="icon"></i> Jouer</a>
               <a class="act act-code" href="https://github.com/gabinlsc/vortex-fps" target="_blank" rel="noopener noreferrer"><i data-lucide="github" class="icon"></i> Le code</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="game">
+          <div class="cover" style="background-color:var(--mint)">
+            <span class="status">🟢 En ligne</span>
+            <span class="beta">Nouveau</span>
+            <svg class="art" viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="56" cy="64" r="40" fill="#8FD3FF" stroke="#000" stroke-width="5"/>
+              <path d="M30 46c8-6 16-4 20 2s12 4 14 12-6 14-14 14-10 10-16 8-10-12-8-20 0-12 4-16Z" fill="#FFFDF0" stroke="#000" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M74 40c6 0 12 4 14 10s-2 10-8 10-10-4-10-10 0-10 4-10Z" fill="#FFFDF0" stroke="#000" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M86 18v34" stroke="#000" stroke-width="5" stroke-linecap="round"/>
+              <path d="M86 20h22l-6 7 6 7H86Z" fill="#FF9478" stroke="#000" stroke-width="4" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="game-body">
+            <h3>CONQUEST</h3>
+            <div class="meta">
+              <span><i data-lucide="globe" class="icon"></i> 34 205 villes</span>
+              <span><i data-lucide="users" class="icon"></i> Nations &amp; clans</span>
+              <span><i data-lucide="timer" class="icon"></i> Épreuves de 30 s</span>
+            </div>
+            <p>Une carte du monde partagée par tous : choisis une ville, gagne une épreuve de 30 secondes (réflexes, quiz géo ou mémoire) et fais-la tomber aux mains de ta nation ou de ton clan.</p>
+            <div class="actions">
+              <a class="act act-play" href="https://conquest.glsc.fr"><i data-lucide="play" class="icon"></i> Jouer</a>
+              <a class="act act-code" href="https://github.com/gabinlsc/conquest" target="_blank" rel="noopener noreferrer"><i data-lucide="github" class="icon"></i> Le code</a>
             </div>
           </div>
         </article>
