@@ -11,7 +11,8 @@
     uno: { label: '+4', url: 'https://plus4.glsc.fr' }, // « uno » : identifiant interne de +4
     president: { label: 'Le Président', url: 'https://president.glsc.fr' },
     petitbac: { label: 'Petit Bac', url: 'https://petitbac.glsc.fr' },
-    vortex: { label: 'Vortex', url: 'https://vortex.glsc.fr' }
+    vortex: { label: 'Vortex', url: 'https://vortex.glsc.fr' },
+    conquest: { label: 'CONQUEST', url: 'https://conquest.glsc.fr' }
   };
   var PERIODS = { week: '7 derniers jours', month: 'Ce mois-ci', all: 'Depuis toujours' };
   var MEDALS = ['🥇', '🥈', '🥉'];
@@ -26,6 +27,12 @@
   }
   function n(x) { return Number(x || 0).toLocaleString('fr-FR'); }
   function plural(x, word) { return n(x) + '\u00a0' + word + (x > 1 ? 's' : ''); }
+  // Ce que compte le classement de chaque jeu (victoires, éliminations, villes prises…).
+  function score(game, p) {
+    return game === 'vortex' ? plural(p.kills, 'élimination')
+      : game === 'conquest' ? plural(p.wins, 'ville') + ' prise' + (p.wins > 1 ? 's' : '')
+      : plural(p.wins, 'victoire');
+  }
 
   function achievement(id) {
     return ((data && data.achievements) || []).filter(function (a) { return a.id === id; })[0];
@@ -71,7 +78,9 @@
       ? [['Élim.', 'kills', ''], ['Morts', 'deaths', 'opt'], ['Ratio', 'kd', ''], ['Manches', 'played', 'opt']]
       : game === 'president'
         ? [['Président', 'wins', ''], ['Trou du cul', 'trouduc', 'opt'], ['Manches', 'played', ''], ['% Président', 'rate', 'opt']]
-        : [['Victoires', 'wins', ''], ['Parties', 'played', ''], ['% victoires', 'rate', 'opt']];
+        : game === 'conquest'
+          ? [['Villes prises', 'wins', ''], ['Attaques', 'played', ''], ['% réussite', 'rate', 'opt']]
+          : [['Victoires', 'wins', ''], ['Parties', 'played', ''], ['% victoires', 'rate', 'opt']];
     var head = el('tr');
     head.append(el('th', 'pos', '#'), el('th', null, 'Joueur'));
     cols.forEach(function (c) { head.append(el('th', 'num ' + c[2], c[0])); });
@@ -107,7 +116,8 @@
     var g = (data.games[state.game] || {})[state.period] || { matches: 0, players: 0, top: [] };
     var stats = document.getElementById('board-stats');
     stats.textContent = '';
-    stats.append(el('span', null, plural(g.matches, state.game === 'uno' || state.game === 'petitbac' ? 'partie' : 'manche') + ' jouée' + (g.matches > 1 ? 's' : '')),
+    var unit = state.game === 'conquest' ? 'attaque' : state.game === 'uno' || state.game === 'petitbac' ? 'partie' : 'manche';
+    stats.append(el('span', null, plural(g.matches, unit) + (state.game === 'conquest' ? ' menée' : ' jouée') + (g.matches > 1 ? 's' : '')),
       el('span', null, plural(g.players, 'joueur')));
     var host = document.getElementById('board-body');
     host.textContent = '';
@@ -126,6 +136,8 @@
         ? 'Chaque manche compte : finir premier rapporte une place de président.'
         : state.game === 'petitbac'
           ? 'Parties gagnées au total des points sur toutes les manches.'
+          : state.game === 'conquest'
+            ? 'Villes prises sur la carte du monde : une attaque compte quand elle fait tomber la ville.'
           : 'Parties gagnées, contre les bots comme entre joueurs.') + ' Avec le pseudo choisi en jouant, mis à jour chaque minute.';
     drawAchievements();
     if (state.game === 'president' && g.trouduc) {
@@ -175,7 +187,7 @@
       var row = el('div', 'hall-month');
       row.append(el('h3', null, monthName(m)));
       list.filter(function (c) { return c.month === m; }).forEach(function (c) {
-        var what = c.game === 'vortex' ? plural(c.kills, 'élimination') : plural(c.wins, 'victoire');
+        var what = score(c.game, c);
         var chip = el('span', 'hall-chip');
         chip.append(el('b', null, GAMES[c.game] ? GAMES[c.game].label : c.game), ' 🏅 ' + c.name + (c.profil ? ' ✓' : '') + ' · ' + what);
         row.append(chip);
@@ -193,7 +205,7 @@
       var top = key && data.games[key] && data.games[key].week.top[0];
       if (!top) return;
       var p = el('p', 'champ');
-      var what = key === 'vortex' ? plural(top.kills, 'élimination') : key === 'president' ? n(top.wins) + ' fois président' : plural(top.wins, 'victoire');
+      var what = key === 'president' ? n(top.wins) + ' fois président' : score(key, top);
       var who = el('strong', null, top.name);
       p.append('👑 Champion de la semaine : ', who, ' (' + what + ')');
       card.querySelector('.actions').before(p);
@@ -203,12 +215,16 @@
   fetch('/leaderboard.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     if (!d || !d.games) return;
     data = d;
-    var u = d.games.uno;
+    // Lien direct vers le classement d'un jeu (ex. #classements-conquest, depuis le jeu lui-même).
+    var wanted = /^#classements-([a-z0-9]+)$/.exec(window.location.hash);
+    if (wanted && GAMES[wanted[1]]) state.game = wanted[1];
+    var u = d.games[state.game];
     if (u && !u.week.top.length) state.period = u.month && u.month.top.length ? 'month' : (u.all.top.length ? 'all' : 'week');
     draw();
     champions();
     daily();
     hall();
     document.getElementById('classements').hidden = false;
+    if (wanted && GAMES[wanted[1]]) document.getElementById('classements').scrollIntoView();
   }).catch(function (e) { /* pas encore de classement : la section reste cachée */ if (window.console) console.warn('classements :', e); });
 })();

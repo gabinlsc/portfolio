@@ -49,6 +49,9 @@ GAMES = {  # service compose → (nom affiché, port local, domaine)
     "president": ("Le Président", 3102, "president.glsc.fr"),
     "petitbac": ("Petit Bac", 3104, "petitbac.glsc.fr"),
     "vortex": ("Vortex", 3103, "vortex.glsc.fr"),
+    # CONQUEST est déployé à part (/opt/conquest, son propre projet compose) : ses conteneurs n'apparaissent pas dans
+    # l'état Docker ci-dessous (port 0), mais il écrit ses attaques dans /var/lib/glsc-games/conquest/results.jsonl.
+    "conquest": ("CONQUEST", 0, "conquest.glsc.fr"),
 }
 SERVICES = [  # unité systemd → libellé
     ("nginx.service", "Serveur web (nginx)"), ("php-fpm", "PHP"), ("docker.service", "Docker"),
@@ -717,6 +720,11 @@ ACHIEVEMENTS = [
     ("vortex-50", "vortex", "💥", "50 éliminations", "50 éliminations au total", lambda s: s["kills"] >= 50),
     ("vortex-250", "vortex", "☠️", "Terreur du vortex", "250 éliminations au total", lambda s: s["kills"] >= 250),
     ("vortex-played25", "vortex", "🌀", "Habitué", "25 manches jouées", lambda s: s["played"] >= 25),
+    ("conq-1", "conquest", "🏴", "Première conquête", "Faire tomber une ville dans CONQUEST", lambda s: s["wins"] >= 1),
+    ("conq-10", "conquest", "🗺️", "Cartographe", "10 villes prises", lambda s: s["wins"] >= 10),
+    ("conq-50", "conquest", "👑", "Empereur", "50 villes prises", lambda s: s["wins"] >= 50),
+    ("conq-streak3", "conquest", "🌊", "Raz-de-marée", "3 villes prises en 3 attaques d'affilée", lambda s: s["best_streak"] >= 3),
+    ("conq-played25", "conquest", "⚔️", "Habitué", "25 attaques menées", lambda s: s["played"] >= 25),
     ("daily-1", "all", "📅", "Défi relevé", "Réussir un défi du jour", lambda s: False),  # débloqué par compute_extras
     ("daily-7", "all", "🔥", "Assidu", "7 défis du jour d'affilée", lambda s: False),
     ("all-3", "all", "🎮", "Touche-à-tout", "Jouer à trois jeux différents avec le même profil ou pseudo", lambda s: s["games"] >= 3),
