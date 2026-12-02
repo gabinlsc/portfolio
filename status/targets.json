@@ -129,6 +129,15 @@
       "description": "Serveur de jeu 128 Hz"
     },
     {
+      "id": "conquest",
+      "name": "CONQUEST",
+      "group": "Jeux",
+      "type": "http",
+      "url": "https://conquest.glsc.fr/api/health",
+      "link": "https://conquest.glsc.fr",
+      "description": "conquest.glsc.fr"
+    },
+    {
       "id": "mariadb",
       "name": "MariaDB",
       "group": "Infrastructure",

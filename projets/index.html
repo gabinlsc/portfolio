@@ -49,7 +49,7 @@
         "inLanguage": "fr-FR",
         "mainEntity": {
           "@type": "ItemList",
-          "numberOfItems": 14,
+          "numberOfItems": 15,
           "itemListElement": [
             {
               "@type": "ListItem",
@@ -319,6 +319,28 @@
                 "author": {
                   "@id": "https://glsc.fr/#gabin"
                 }
+              }
+            },
+            {
+              "@type": "ListItem",
+              "position": 15,
+              "item": {
+                "@type": "SoftwareSourceCode",
+                "name": "CONQUEST",
+                "description": "Conquête de territoire massivement multijoueur sur une carte du monde : chaque ville se gagne en remportant un mini-jeu de 30 secondes.",
+                "programmingLanguage": [
+                  "TypeScript",
+                  "Next.js",
+                  "MapLibre",
+                  "Fastify",
+                  "Socket.IO",
+                  "Redis",
+                  "PostGIS"
+                ],
+                "author": {
+                  "@id": "https://glsc.fr/#gabin"
+                },
+                "codeRepository": "https://github.com/gabinlsc/conquest"
               }
             }
           ]
@@ -633,6 +655,23 @@
     <main>
       <h2 class="sr-only">Liste des projets</h2>
       <div class="grid rise" style="--i:3" id="grid">
+        <article class="proj press-lg featured" data-cat="jeux" data-sort="2026-11" data-search="CONQUEST Jeux Conquête de territoire massivement multijoueur sur une carte du monde : chaque ville se gagne en remportant un mini-jeu de 30 secondes. Serveur autoritaire : le client n&#x27;envoie que ses actions, le score est recalculé côté serveur Captures atomiques dans Redis (script Lua) et diffusion temps réel par zone de la carte 3 épreuves, saisons, classements et anti-triche statistique TypeScript Next.js MapLibre Fastify Socket.IO Redis PostGIS">
+          <div class="cover" style="background:var(--mint)">
+            <span class="cover-icon" style="--r:3deg"><i data-lucide="globe" class="icon"></i></span>
+            <span class="cat-badge">Jeux</span>
+            <span class="star-badge">⭐ Projet phare</span>
+          </div>
+          <div class="proj-body">
+            <div class="proj-head">
+              <h3>CONQUEST</h3>
+              <span class="when">Nov. 2026</span>
+            </div>
+            <p class="desc">Conquête de territoire massivement multijoueur sur une carte du monde : chaque ville se gagne en remportant un mini-jeu de 30 secondes.</p>
+            <ul class="points"><li>Serveur autoritaire : le client n&#x27;envoie que ses actions, le score est recalculé côté serveur</li><li>Captures atomiques dans Redis (script Lua) et diffusion temps réel par zone de la carte</li><li>3 épreuves, saisons, classements et anti-triche statistique</li></ul>
+            <div class="stack"><span>TypeScript</span><span>Next.js</span><span>MapLibre</span><span>Fastify</span><span>Socket.IO</span><span>Redis</span><span>PostGIS</span></div>
+            <div class="actions"><a class="act act-play" href="https://conquest.glsc.fr" target="_blank" rel="noopener noreferrer"><i data-lucide="gamepad-2" class="icon"></i> Jouer</a><a class="act" href="https://github.com/gabinlsc/conquest" target="_blank" rel="noopener noreferrer"><i data-lucide="github" class="icon"></i> Voir le code</a><a class="act" href="/etudes/conquest/"><i data-lucide="book-open" class="icon"></i> Étude de cas</a></div>
+          </div>
+        </article>
         <article class="proj press-lg featured" data-cat="jeux" data-sort="2026-10" data-search="Vortex · Rift Outpost Jeux FPS multijoueur jouable directement dans le navigateur, sur une carte canyon avec grottes, toits et galeries. Serveur autoritaire à 128 Hz (NestJS + WebSocket) Physique Rapier compilée en WebAssembly, rendu Three.js Modes FFA et Team Deathmatch, bunny hop et slide TypeScript Three.js Rapier NestJS WebSocket Prisma">
           <div class="cover" style="background:var(--lilac)">
             <span class="cover-icon" style="--r:-2deg"><i data-lucide="crosshair" class="icon"></i></span>

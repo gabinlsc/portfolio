@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <title>CONQUEST, la carte du monde en jeu · Étude de cas</title>
+  <meta name="description" content="Un jeu de conquête de territoire sur une vraie carte du monde : chaque ville se prend en gagnant une épreuve de 30 secondes, et tout le monde voit la carte changer en direct. Le défi : que ça reste juste et fluide avec beaucoup de joueurs, sur un seul VPS." />
+  <link rel="canonical" href="https://share.glsc.fr/etudes/conquest/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="CONQUEST, la carte du monde en jeu · Étude de cas" />
+  <meta property="og:description" content="Un jeu de conquête de territoire sur une vraie carte du monde : chaque ville se prend en gagnant une épreuve de 30 secondes, et tout le monde voit la carte changer en direct. Le défi : que ça reste juste et fluide avec beaucoup de joueurs, sur un seul VPS." />
+  <meta property="og:url" content="https://share.glsc.fr/etudes/conquest/" />
+  <meta property="og:image" content="https://glsc.fr/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#FFFDF0" />
+  <link rel="icon" href="/_glsc/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/_glsc/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/_glsc/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/_glsc/fonts.css" />
+  <style>
+    :root { --cream: #FFFDF0; --ink: #111; --banana: #FFD84D; --mint: #7BE0AD; --lilac: #C3A6FF; --sky: #8FD3FF; --coral: #FF9478; --peach: #FFC9A8;
+      --font-display: 'Fredoka', 'Arial Rounded MT Bold', system-ui, sans-serif; --font-body: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif; --bd: 3px solid #000; --sh: 4px 4px 0 #000; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--font-body); color: var(--ink); background-color: var(--cream); background-image: radial-gradient(#00000014 1.2px, transparent 1.2px); background-size: 22px 22px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3, p, ul { margin: 0; } ul { padding: 0; list-style: none; } a { color: inherit; }
+    :focus-visible { outline: 3px dashed #000; outline-offset: 4px; }
+    .wrap { max-width: 56rem; margin: 0 auto; padding: 1.25rem 1rem 4rem; }
+    .back { display: inline-block; font: 700 .95rem/1 var(--font-display); text-decoration: none; background: #fff; border: var(--bd); border-radius: 999px; padding: .6rem 1rem; box-shadow: 2px 2px 0 #000; }
+    .back:hover { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #000; }
+    header.hero { margin-top: 1.5rem; padding: 1.5rem; background: var(--mint); border: var(--bd); border-radius: 1.25rem; box-shadow: 6px 6px 0 #000; }
+    .eyebrow { font: 700 .8rem/1 var(--font-display); text-transform: uppercase; letter-spacing: .08em; }
+    h1 { font: 700 clamp(1.9rem, 6vw, 3rem)/1.1 var(--font-display); margin: .6rem 0 .8rem; }
+    .lead { font-size: 1.1rem; max-width: 42rem; }
+    .stack { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem; }
+    .stack span { font: 700 .8rem/1 var(--font-display); background: #fff; border: 2px solid #000; border-radius: 999px; padding: .35rem .7rem; }
+    .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+    .fact { background: #fff; border: var(--bd); border-radius: 1rem; box-shadow: var(--sh); padding: .9rem 1rem; }
+    .fact:nth-child(2) { background: var(--sky); } .fact:nth-child(3) { background: var(--lilac); }
+    .fact strong { display: block; font: 700 1.9rem/1.1 var(--font-display); }
+    .fact span { font-size: .9rem; }
+    .block { margin-top: 2.25rem; }
+    h2 { font: 700 1.6rem/1.2 var(--font-display); margin-bottom: 1rem; }
+    .prose { display: grid; gap: .9rem; max-width: 44rem; }
+    .choices { display: grid; gap: 1rem; }
+    .choice { background: #fff; border: var(--bd); border-radius: 1rem; box-shadow: var(--sh); padding: 1rem 1.15rem; }
+    .choice:nth-child(4n+1) { background: var(--peach); } .choice:nth-child(4n+2) { background: #fff; } .choice:nth-child(4n+3) { background: var(--sky); } .choice:nth-child(4n) { background: var(--mint); }
+    .choice h3 { font: 700 1.15rem/1.3 var(--font-display); margin-bottom: .35rem; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9em; background: #0000000f; border-radius: .3em; padding: .05em .3em; }
+    .links { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2.5rem; }
+    .links a { font: 700 1rem/1 var(--font-display); text-decoration: none; background: var(--mint); border: var(--bd); border-radius: 999px; padding: .8rem 1.2rem; box-shadow: var(--sh); }
+    .links a + a { background: #fff; }
+    .links a:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #000; }
+    nav.more { margin-top: 2.5rem; font-size: .95rem; }
+    nav.more a { font-weight: 700; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="/">← Tous les projets</a>
+    <header class="hero">
+      <p class="eyebrow">Étude de cas</p>
+      <h1>CONQUEST, la carte du monde en jeu</h1>
+      <p class="lead">Un jeu de conquête de territoire sur une vraie carte du monde : chaque ville se prend en gagnant une épreuve de 30 secondes, et tout le monde voit la carte changer en direct. Le défi : que ça reste juste et fluide avec beaucoup de joueurs, sur un seul VPS.</p>
+      <div class="stack"><span>TypeScript</span><span>Next.js</span><span>MapLibre</span><span>Fastify</span><span>Socket.IO</span><span>Redis</span><span>PostgreSQL / PostGIS</span><span>Docker</span></div>
+    </header>
+    <div class="facts">
+      <div class="fact"><strong>34 000+</strong><span>villes à conquérir</span></div>
+      <div class="fact"><strong>219</strong><span>tests automatisés</span></div>
+      <div class="fact"><strong>3</strong><span>épreuves de 30 s</span></div>
+    </div>
+    <main>
+      <section class="block">
+        <h2>Le point de départ</h2>
+        <div class="prose">
+        <p>L’idée : une carte du monde partagée où chaque ville (toutes celles de plus de 15 000 habitants, données GeoNames) appartient à une nation ou à un clan, et se conquiert par des mini-jeux. Ce qui rend le projet intéressant, ce n’est pas le mini-jeu, c’est tout ce qu’il y a autour : beaucoup de joueurs qui modifient le même monde en même temps, sans pouvoir tricher.</p>
+        <p>Contrainte que je me suis donnée : un seul VPS, Docker Compose, aucun service cloud.</p>
+        </div>
+      </section>
+      <section class="block">
+        <h2>Les choix qui comptent</h2>
+        <div class="choices">
+        <div class="choice"><h3>Le client ne donne jamais son score</h3><p>Le serveur crée chaque partie avec une graine signée (HMAC). Le navigateur joue, puis n’envoie que ses actions brutes : clics, réponses, appuis. Le serveur rejoue la partie avec le même code et calcule lui-même le score. Pour le quiz, la clé des réponses n’existe que côté serveur : elle n’est jamais dans le code envoyé au navigateur.</p></div>
+        <div class="choice"><h3>Deux attaques en même temps sur la même ville</h3><p>L’état chaud du monde vit dans Redis, et chaque capture est un script Lua : Redis l’exécute d’un bloc, donc deux attaques simultanées sont forcément traitées l’une après l’autre. Le script est aussi idempotent : rejouer une attaque ne la compte pas deux fois. Comme la règle existe en double (Lua en production, TypeScript pour la lire et la tester), un test différentiel fait tourner les deux côte à côte sur des scénarios aléatoires.</p></div>
+        <div class="choice"><h3>Ne recevoir que ce qu’on regarde</h3><p>La carte est découpée en tuiles de 22,5° : le navigateur s’abonne aux tuiles visibles, reçoit un instantané, puis seulement des deltas. Chaque ville porte un numéro de version, pour qu’un message en retard n’écrase jamais un état plus récent. Les villes sont dessinées par MapLibre dans une seule couche colorée par faction, sans un élément HTML par ville.</p></div>
+        <div class="choice"><h3>Prévoir la panne</h3><p>Redis est recopié dans PostgreSQL en arrière-plan toutes les 2 secondes. S’il tombe, la carte reste lisible depuis PostgreSQL et les parties sont enregistrées « en attente », puis appliquées automatiquement à son retour.</p></div>
+        </div>
+      </section>
+      <section class="block">
+        <h2>Ce qui a été difficile</h2>
+        <div class="prose">
+        <p>La triche. La validation rejette ce qui est impossible (une réaction en moins de 90 ms, une partie soumise plus vite que le temps réellement écoulé), mais un bon bot reste plausible. J’ai ajouté des signaux statistiques (score aberrant, rythme de métronome, même empreinte de réactions entre deux parties) qui alimentent un score de suspicion, avec une mise à l’écart discrète au-delà d’un seuil. Le plus délicat a été d’éviter les faux positifs : un bug comptait deux fois une partie rejouée après une panne, ce qui aurait pu sanctionner un joueur honnête. C’est un test d’intégration qui l’a montré.</p>
+        <p>Les rafales. Le test de charge (1 000 joueurs connectés, 300 parties soumises en même temps) a montré que diffuser chaque capture à tous les clients faisait monter la latence médiane à 2,5 s. En regroupant les événements par lots de 200 ms, elle est redescendue à 60 ms.</p>
+        </div>
+      </section>
+      <section class="block">
+        <h2>Ce que je ferais autrement</h2>
+        <div class="prose">
+        <p>Tout tient dans un seul processus Node. Socket.IO et Redis permettraient d’en lancer plusieurs, mais je ne l’ai pas fait : pour l’instant, ce serait de la complexité sans besoin.</p>
+        <p>La séquence de l’épreuve de mémoire est envoyée au navigateur pour être affichée : un bot peut la lire. Seuls les contrôles de rythme le freinent ; il faudrait révéler la séquence manche par manche.</p>
+        </div>
+      </section>
+    </main>
+    <div class="links"><a href="https://conquest.glsc.fr" target="_blank" rel="noopener noreferrer">Jouer</a><a href="https://github.com/gabinlsc/conquest" target="_blank" rel="noopener noreferrer">Voir le code</a></div>
+    <nav class="more" aria-label="Autres études de cas">Autres études de cas : <a href="/etudes/salle-de-jeux/">La salle de jeux GLSC</a> · <a href="/etudes/plus4/">+4, un jeu de cartes en temps réel</a> · <a href="/etudes/president/">Le Président, une machine à états</a> · <a href="/etudes/petit-bac/">Petit Bac, des règles partagées</a></nav>
+  </div>
+</body>
+</html>
