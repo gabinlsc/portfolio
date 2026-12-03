@@ -138,6 +138,15 @@
       "description": "conquest.glsc.fr"
     },
     {
+      "id": "casino",
+      "name": "CASINO",
+      "group": "Jeux",
+      "type": "http",
+      "url": "https://casino.glsc.fr/api/health",
+      "link": "https://casino.glsc.fr",
+      "description": "casino.glsc.fr"
+    },
+    {
       "id": "mariadb",
       "name": "MariaDB",
       "group": "Infrastructure",

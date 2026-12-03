@@ -49,7 +49,7 @@
         "inLanguage": "fr-FR",
         "mainEntity": {
           "@type": "ItemList",
-          "numberOfItems": 15,
+          "numberOfItems": 16,
           "itemListElement": [
             {
               "@type": "ListItem",
@@ -341,6 +341,27 @@
                   "@id": "https://glsc.fr/#gabin"
                 },
                 "codeRepository": "https://github.com/gabinlsc/conquest"
+              }
+            },
+            {
+              "@type": "ListItem",
+              "position": 16,
+              "item": {
+                "@type": "SoftwareSourceCode",
+                "name": "CASINO",
+                "description": "Un casino complet à jetons 100 % virtuels : 16 jeux, tables en direct et poker entre joueurs, chaque tirage vérifiable.",
+                "programmingLanguage": [
+                  "TypeScript",
+                  "Next.js",
+                  "Fastify",
+                  "Socket.IO",
+                  "PostgreSQL",
+                  "Redis"
+                ],
+                "author": {
+                  "@id": "https://glsc.fr/#gabin"
+                },
+                "codeRepository": "https://github.com/gabinlsc/casino"
               }
             }
           ]
@@ -655,6 +676,23 @@
     <main>
       <h2 class="sr-only">Liste des projets</h2>
       <div class="grid rise" style="--i:3" id="grid">
+        <article class="proj press-lg featured" data-cat="jeux" data-sort="2026-12" data-search="CASINO Jeux Un casino complet à jetons 100 % virtuels : 16 jeux, tables en direct et poker entre joueurs, chaque tirage vérifiable. Grand livre en partie double : chaque jeton est tracé, la base refuse toute écriture déséquilibrée Tirages prouvables (HMAC-SHA256, graine engagée avant la mise) recalculables dans le navigateur Poker Texas Hold’em à 6, Sit &amp; Go, roulette et blackjack en direct avec Socket.IO TypeScript Next.js Fastify Socket.IO PostgreSQL Redis">
+          <div class="cover" style="background:var(--peach)">
+            <span class="cover-icon" style="--r:-3deg"><i data-lucide="dices" class="icon"></i></span>
+            <span class="cat-badge">Jeux</span>
+            <span class="star-badge">⭐ Projet phare</span>
+          </div>
+          <div class="proj-body">
+            <div class="proj-head">
+              <h3>CASINO</h3>
+              <span class="when">Déc. 2026</span>
+            </div>
+            <p class="desc">Un casino complet à jetons 100 % virtuels : 16 jeux, tables en direct et poker entre joueurs, chaque tirage vérifiable.</p>
+            <ul class="points"><li>Grand livre en partie double : chaque jeton est tracé, la base refuse toute écriture déséquilibrée</li><li>Tirages prouvables (HMAC-SHA256, graine engagée avant la mise) recalculables dans le navigateur</li><li>Poker Texas Hold’em à 6, Sit &amp; Go, roulette et blackjack en direct avec Socket.IO</li></ul>
+            <div class="stack"><span>TypeScript</span><span>Next.js</span><span>Fastify</span><span>Socket.IO</span><span>PostgreSQL</span><span>Redis</span></div>
+            <div class="actions"><a class="act act-play" href="https://casino.glsc.fr" target="_blank" rel="noopener noreferrer"><i data-lucide="gamepad-2" class="icon"></i> Jouer</a><a class="act" href="https://github.com/gabinlsc/casino" target="_blank" rel="noopener noreferrer"><i data-lucide="github" class="icon"></i> Voir le code</a><a class="act" href="/etudes/casino/"><i data-lucide="book-open" class="icon"></i> Étude de cas</a></div>
+          </div>
+        </article>
         <article class="proj press-lg featured" data-cat="jeux" data-sort="2026-11" data-search="CONQUEST Jeux Conquête de territoire massivement multijoueur sur une carte du monde : chaque ville se gagne en remportant un mini-jeu de 30 secondes. Serveur autoritaire : le client n&#x27;envoie que ses actions, le score est recalculé côté serveur Captures atomiques dans Redis (script Lua) et diffusion temps réel par zone de la carte 3 épreuves, saisons, classements et anti-triche statistique TypeScript Next.js MapLibre Fastify Socket.IO Redis PostGIS">
           <div class="cover" style="background:var(--mint)">
             <span class="cover-icon" style="--r:3deg"><i data-lucide="globe" class="icon"></i></span>

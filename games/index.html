@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cv.glsc.fr; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
   <title>Salle de jeux · GLSC.fr</title>
-  <meta name="description" content="La salle de jeux de glsc.fr : +4, Le Président, Petit Bac, Vortex FPS et CONQUEST, des jeux multijoueur faits maison, jouables dans le navigateur." />
+  <meta name="description" content="La salle de jeux de glsc.fr : +4, Le Président, Petit Bac, Vortex FPS, CONQUEST et CASINO, des jeux multijoueur faits maison, jouables dans le navigateur." />
   <meta name="theme-color" content="#FFFDF0" />
   <meta property="og:title" content="Salle de jeux · GLSC.fr" />
-  <meta property="og:description" content="+4, Le Président, Vortex FPS et CONQUEST : des jeux multijoueur faits maison, jouables dans le navigateur." />
+  <meta property="og:description" content="+4, Le Président, Vortex FPS, CONQUEST et CASINO : des jeux multijoueur faits maison, jouables dans le navigateur." />
   <meta property="og:url" content="https://games.glsc.fr/" />
   <link rel="canonical" href="https://games.glsc.fr/" />
   <meta property="og:type" content="website" />
@@ -29,13 +29,14 @@
         "@type": "CollectionPage", "@id": "https://games.glsc.fr/#page", "url": "https://games.glsc.fr/", "name": "Salle de jeux · GLSC.fr",
         "isPartOf": { "@id": "https://glsc.fr/#site" }, "author": { "@id": "https://glsc.fr/#gabin" }, "inLanguage": "fr-FR",
         "mainEntity": {
-          "@type": "ItemList", "numberOfItems": 5,
+          "@type": "ItemList", "numberOfItems": 6,
           "itemListElement": [
             { "@type": "ListItem", "position": 1, "item": { "@type": "VideoGame", "name": "+4", "genre": "Jeu de cartes", "playMode": ["SinglePlayer", "MultiPlayer"], "gamePlatform": "Navigateur web", "author": { "@id": "https://glsc.fr/#gabin" }, "url": "https://github.com/gabinlsc/plus4" } },
             { "@type": "ListItem", "position": 2, "item": { "@type": "VideoGame", "name": "Le Président", "genre": "Jeu de cartes", "playMode": ["SinglePlayer", "MultiPlayer"], "gamePlatform": "Navigateur web", "author": { "@id": "https://glsc.fr/#gabin" }, "url": "https://github.com/gabinlsc/president" } },
             { "@type": "ListItem", "position": 3, "item": { "@type": "VideoGame", "name": "Petit Bac", "genre": "Jeu de mots", "playMode": "MultiPlayer", "gamePlatform": "Navigateur web", "author": { "@id": "https://glsc.fr/#gabin" }, "url": "https://petitbac.glsc.fr" } },
 { "@type": "ListItem", "position": 4, "item": { "@type": "VideoGame", "name": "Vortex · Rift Outpost", "genre": "FPS", "playMode": "MultiPlayer", "gamePlatform": "Navigateur web", "author": { "@id": "https://glsc.fr/#gabin" }, "url": "https://github.com/gabinlsc/vortex-fps" } },
-            { "@type": "ListItem", "position": 5, "item": { "@type": "VideoGame", "name": "CONQUEST", "genre": "Stratégie", "playMode": "MultiPlayer", "gamePlatform": "Navigateur web", "author": { "@id": "https://glsc.fr/#gabin" }, "url": "https://github.com/gabinlsc/conquest" } }
+            { "@type": "ListItem", "position": 5, "item": { "@type": "VideoGame", "name": "CONQUEST", "genre": "Stratégie", "playMode": "MultiPlayer", "gamePlatform": "Navigateur web", "author": { "@id": "https://glsc.fr/#gabin" }, "url": "https://github.com/gabinlsc/conquest" } },
+            { "@type": "ListItem", "position": 6, "item": { "@type": "VideoGame", "name": "CASINO", "genre": "Casino (jetons virtuels)", "playMode": ["SinglePlayer", "MultiPlayer"], "gamePlatform": "Navigateur web", "author": { "@id": "https://glsc.fr/#gabin" }, "url": "https://github.com/gabinlsc/casino" } }
           ]
         }
       }
@@ -430,6 +431,34 @@
             <div class="actions">
               <a class="act act-play" href="https://conquest.glsc.fr"><i data-lucide="play" class="icon"></i> Jouer</a>
               <a class="act act-code" href="https://github.com/gabinlsc/conquest" target="_blank" rel="noopener noreferrer"><i data-lucide="github" class="icon"></i> Le code</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="game">
+          <div class="cover" style="background-color:var(--peach)">
+            <span class="status">🟢 En ligne</span>
+            <span class="beta">Nouveau</span>
+            <svg class="art" viewBox="0 0 120 120" aria-hidden="true">
+              <rect x="14" y="30" width="56" height="74" rx="8" fill="#FFFDF0" stroke="#000" stroke-width="5" transform="rotate(-10 42 67)"/>
+              <path d="M38 52c-6 8-12 12-12 18a7 7 0 0 0 12 4l-2 8h8l-2-8a7 7 0 0 0 12-4c0-6-6-10-12-18Z" fill="#000" transform="rotate(-10 42 67)"/>
+              <circle cx="84" cy="44" r="22" fill="#FFD84D" stroke="#000" stroke-width="5"/>
+              <circle cx="84" cy="44" r="12" fill="none" stroke="#000" stroke-width="4" stroke-dasharray="6 5"/>
+              <circle cx="88" cy="88" r="16" fill="#FF9478" stroke="#000" stroke-width="5"/>
+              <circle cx="88" cy="88" r="7" fill="#FFFDF0" stroke="#000" stroke-width="3"/>
+            </svg>
+          </div>
+          <div class="game-body">
+            <h3>CASINO</h3>
+            <div class="meta">
+              <span><i data-lucide="dices" class="icon"></i> 16 jeux</span>
+              <span><i data-lucide="users" class="icon"></i> Poker &amp; tables en direct</span>
+              <span><i data-lucide="shield-check" class="icon"></i> Tirages vérifiables</span>
+            </div>
+            <p>Machines à sous, roulette, blackjack, crash, poker… avec des jetons 100&nbsp;% virtuels : rien ne s’achète, rien ne se gagne en vrai. Chaque tirage se vérifie, chaque règle est publiée.</p>
+            <div class="actions">
+              <a class="act act-play" href="https://casino.glsc.fr"><i data-lucide="play" class="icon"></i> Jouer</a>
+              <a class="act act-code" href="https://github.com/gabinlsc/casino" target="_blank" rel="noopener noreferrer"><i data-lucide="github" class="icon"></i> Le code</a>
             </div>
           </div>
         </article>

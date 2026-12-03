@@ -12,7 +12,8 @@
     president: { label: 'Le Président', url: 'https://president.glsc.fr' },
     petitbac: { label: 'Petit Bac', url: 'https://petitbac.glsc.fr' },
     vortex: { label: 'Vortex', url: 'https://vortex.glsc.fr' },
-    conquest: { label: 'CONQUEST', url: 'https://conquest.glsc.fr' }
+    conquest: { label: 'CONQUEST', url: 'https://conquest.glsc.fr' },
+    casino: { label: 'CASINO', url: 'https://casino.glsc.fr' }
   };
   var PERIODS = { week: '7 derniers jours', month: 'Ce mois-ci', all: 'Depuis toujours' };
   var MEDALS = ['🥇', '🥈', '🥉'];
@@ -31,6 +32,7 @@
   function score(game, p) {
     return game === 'vortex' ? plural(p.kills, 'élimination')
       : game === 'conquest' ? plural(p.wins, 'ville') + ' prise' + (p.wins > 1 ? 's' : '')
+      : game === 'casino' ? plural(p.wins, 'séance') + ' gagnante' + (p.wins > 1 ? 's' : '')
       : plural(p.wins, 'victoire');
   }
 
@@ -80,7 +82,9 @@
         ? [['Président', 'wins', ''], ['Trou du cul', 'trouduc', 'opt'], ['Manches', 'played', ''], ['% Président', 'rate', 'opt']]
         : game === 'conquest'
           ? [['Villes prises', 'wins', ''], ['Attaques', 'played', ''], ['% réussite', 'rate', 'opt']]
-          : [['Victoires', 'wins', ''], ['Parties', 'played', ''], ['% victoires', 'rate', 'opt']];
+          : game === 'casino'
+            ? [['Séances gagnantes', 'wins', ''], ['Séances', 'played', ''], ['% gagnantes', 'rate', 'opt']]
+            : [['Victoires', 'wins', ''], ['Parties', 'played', ''], ['% victoires', 'rate', 'opt']];
     var head = el('tr');
     head.append(el('th', 'pos', '#'), el('th', null, 'Joueur'));
     cols.forEach(function (c) { head.append(el('th', 'num ' + c[2], c[0])); });
@@ -116,7 +120,7 @@
     var g = (data.games[state.game] || {})[state.period] || { matches: 0, players: 0, top: [] };
     var stats = document.getElementById('board-stats');
     stats.textContent = '';
-    var unit = state.game === 'conquest' ? 'attaque' : state.game === 'uno' || state.game === 'petitbac' ? 'partie' : 'manche';
+    var unit = state.game === 'conquest' ? 'attaque' : state.game === 'casino' ? 'séance' : state.game === 'uno' || state.game === 'petitbac' ? 'partie' : 'manche';
     stats.append(el('span', null, plural(g.matches, unit) + (state.game === 'conquest' ? ' menée' : ' jouée') + (g.matches > 1 ? 's' : '')),
       el('span', null, plural(g.players, 'joueur')));
     var host = document.getElementById('board-body');
@@ -138,6 +142,8 @@
           ? 'Parties gagnées au total des points sur toutes les manches.'
           : state.game === 'conquest'
             ? 'Villes prises sur la carte du monde : une attaque compte quand elle fait tomber la ville.'
+          : state.game === 'casino'
+            ? 'Séances finies avec un gain (jetons virtuels, sans valeur), et Sit & Go gagnés. Profils glsc.fr seulement.'
           : 'Parties gagnées, contre les bots comme entre joueurs.') + ' Avec le pseudo choisi en jouant, mis à jour chaque minute.';
     drawAchievements();
     if (state.game === 'president' && g.trouduc) {
