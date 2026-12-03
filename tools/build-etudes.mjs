@@ -126,6 +126,31 @@ const STUDIES = [
         'La séquence de l’épreuve de mémoire est envoyée au navigateur pour être affichée : un bot peut la lire. Seuls les contrôles de rythme le freinent ; il faudrait révéler la séquence manche par manche.']],
     ],
   },
+  {
+    slug: 'casino',
+    title: 'CASINO, un casino où rien ne vaut rien',
+    color: 'peach',
+    lead: 'Seize jeux de casino, des tables en direct et du poker entre joueurs, avec des jetons 100 % virtuels. Les jetons n’ont aucune valeur, mais je les ai traités comme de l’argent : chaque jeton est tracé, et chaque tirage peut être vérifié par le joueur.',
+    stack: ['TypeScript', 'Next.js', 'Fastify', 'Socket.IO', 'PostgreSQL', 'Redis', 'Docker'],
+    facts: [['16', 'jeux'], ['360+', 'tests automatisés'], ['0', 'jeton qui s’achète ou se retire']],
+    links: [['Jouer', 'https://casino.glsc.fr'], ['Voir le code', 'https://github.com/gabinlsc/casino']],
+    sections: [
+      ['Le point de départ', [
+        'Un casino est un bon exercice : des règles précises, des probabilités, de l’argent qui circule et des joueurs qui se méfient. Ici, l’argent est remplacé par des jetons sans aucune valeur : ils ne s’achètent pas, ne se retirent pas et ne se donnent pas entre joueurs. Ce n’est donc pas un jeu d’argent.',
+        'Contrainte que je me suis donnée : un seul VPS, Docker Compose, et la même exigence que si les jetons valaient quelque chose.']],
+      ['Les choix qui comptent', [
+        ['Un grand livre en partie double', 'Aucun solde n’est modifié directement. Chaque mouvement est une transaction d’au moins deux écritures dont la somme vaut zéro, avec une clé unique qui empêche de compter deux fois une requête rejouée. Ce sont des déclencheurs PostgreSQL qui refusent, au moment du COMMIT, une transaction déséquilibrée, un solde qui ne correspond pas à sa dernière écriture, ou une écriture modifiée après coup. Un audit complet tourne toutes les heures.'],
+        ['Des tirages que le joueur peut refaire', 'Avant la mise, le serveur publie l’empreinte SHA-256 de sa graine secrète. Le tirage vient d’un HMAC-SHA256 de cette graine, de la graine du joueur et d’un compteur. Quand la graine est révélée, une page du site refait le calcul dans le navigateur, sans rien demander au serveur. Les tables partagées (roulette en direct, crash, poker) publient une graine par manche.'],
+        ['Le poker : le serveur décide de tout', 'Chaque joueur ne reçoit que ses propres cartes. Le serveur tient le paquet, les mises et les pots, et rejette une décision rejouée (chaque action porte son numéro dans la main). Pour limiter la collusion, deux comptes d’une même connexion ne s’assoient pas à la même table (l’adresse IP n’est jamais stockée, seulement une empreinte HMAC), et une tâche signale les pertes répétées au profit du même adversaire.'],
+        ['Les résultats ne partent qu’une fois', 'Les résultats destinés à games.glsc.fr passent d’abord par une boîte d’envoi en base, écrite dans la même transaction que la partie. Un seul processus les ajoute ensuite au fichier. Au redémarrage, il relit la fin du fichier pour ne jamais écrire deux fois une partie, même après un arrêt brutal entre l’écriture et sa confirmation.']]],
+      ['Ce qui a été difficile', [
+        'Les règles exactes. Pour chaque jeu, j’ai écrit les règles en fonctions pures, partagées entre le serveur et le navigateur, puis testées contre des cas connus et par simulation. Au poker, 20 000 mains aux décisions aléatoires vérifient qu’aucun jeton n’est créé ni perdu, pots annexes compris.',
+        'Les réponses en retard. Une réponse lente du serveur pouvait écraser l’affichage d’une partie plus récente. J’ai ajouté un numéro de génération à chaque requête, mais un cas oublié bloquait les parties d’entraînement. Ce sont les tests de bout en bout, joués dans un vrai navigateur sur ordinateur et sur téléphone, qui l’ont montré.']],
+      ['Ce que je ferais autrement', [
+        'Les tables en direct vivent dans un seul processus Node. Les manches sont reprises après un redémarrage (terminées ou remboursées), mais pour monter en charge il faudrait répartir les tables entre plusieurs processus.',
+        'La remise à zéro mensuelle des soldes ne touche pas les jetons déjà engagés sur une table de poker : c’est voulu pour ne pas casser une main en cours, mais un joueur assis le 1er du mois garde un léger avantage.']],
+    ],
+  },
 ];
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
