@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <title>STELLAR, le jeu des réponses rares · Étude de cas</title>
+  <meta name="description" content="Un jeu quotidien de culture générale où une bonne réponse ne suffit pas : plus elle est rare, plus elle rapporte. Le score se lit comme une distance parcourue depuis la Terre, jusqu’à Voyager 1." />
+  <link rel="canonical" href="https://share.glsc.fr/etudes/stellar/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="STELLAR, le jeu des réponses rares · Étude de cas" />
+  <meta property="og:description" content="Un jeu quotidien de culture générale où une bonne réponse ne suffit pas : plus elle est rare, plus elle rapporte. Le score se lit comme une distance parcourue depuis la Terre, jusqu’à Voyager 1." />
+  <meta property="og:url" content="https://share.glsc.fr/etudes/stellar/" />
+  <meta property="og:image" content="https://glsc.fr/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#FFFDF0" />
+  <link rel="icon" href="/_glsc/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/_glsc/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/_glsc/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/_glsc/fonts.css" />
+  <style>
+    :root { --cream: #FFFDF0; --ink: #111; --banana: #FFD84D; --mint: #7BE0AD; --lilac: #C3A6FF; --sky: #8FD3FF; --coral: #FF9478; --peach: #FFC9A8;
+      --font-display: 'Fredoka', 'Arial Rounded MT Bold', system-ui, sans-serif; --font-body: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif; --bd: 3px solid #000; --sh: 4px 4px 0 #000; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--font-body); color: var(--ink); background-color: var(--cream); background-image: radial-gradient(#00000014 1.2px, transparent 1.2px); background-size: 22px 22px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3, p, ul { margin: 0; } ul { padding: 0; list-style: none; } a { color: inherit; }
+    :focus-visible { outline: 3px dashed #000; outline-offset: 4px; }
+    .wrap { max-width: 56rem; margin: 0 auto; padding: 1.25rem 1rem 4rem; }
+    .back { display: inline-block; font: 700 .95rem/1 var(--font-display); text-decoration: none; background: #fff; border: var(--bd); border-radius: 999px; padding: .6rem 1rem; box-shadow: 2px 2px 0 #000; }
+    .back:hover { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #000; }
+    header.hero { margin-top: 1.5rem; padding: 1.5rem; background: var(--lilac); border: var(--bd); border-radius: 1.25rem; box-shadow: 6px 6px 0 #000; }
+    .eyebrow { font: 700 .8rem/1 var(--font-display); text-transform: uppercase; letter-spacing: .08em; }
+    h1 { font: 700 clamp(1.9rem, 6vw, 3rem)/1.1 var(--font-display); margin: .6rem 0 .8rem; }
+    .lead { font-size: 1.1rem; max-width: 42rem; }
+    .stack { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem; }
+    .stack span { font: 700 .8rem/1 var(--font-display); background: #fff; border: 2px solid #000; border-radius: 999px; padding: .35rem .7rem; }
+    .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+    .fact { background: #fff; border: var(--bd); border-radius: 1rem; box-shadow: var(--sh); padding: .9rem 1rem; }
+    .fact:nth-child(2) { background: var(--sky); } .fact:nth-child(3) { background: var(--lilac); }
+    .fact strong { display: block; font: 700 1.9rem/1.1 var(--font-display); }
+    .fact span { font-size: .9rem; }
+    .block { margin-top: 2.25rem; }
+    h2 { font: 700 1.6rem/1.2 var(--font-display); margin-bottom: 1rem; }
+    .prose { display: grid; gap: .9rem; max-width: 44rem; }
+    .choices { display: grid; gap: 1rem; }
+    .choice { background: #fff; border: var(--bd); border-radius: 1rem; box-shadow: var(--sh); padding: 1rem 1.15rem; }
+    .choice:nth-child(4n+1) { background: var(--peach); } .choice:nth-child(4n+2) { background: #fff; } .choice:nth-child(4n+3) { background: var(--sky); } .choice:nth-child(4n) { background: var(--mint); }
+    .choice h3 { font: 700 1.15rem/1.3 var(--font-display); margin-bottom: .35rem; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9em; background: #0000000f; border-radius: .3em; padding: .05em .3em; }
+    .links { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2.5rem; }
+    .links a { font: 700 1rem/1 var(--font-display); text-decoration: none; background: var(--mint); border: var(--bd); border-radius: 999px; padding: .8rem 1.2rem; box-shadow: var(--sh); }
+    .links a + a { background: #fff; }
+    .links a:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #000; }
+    nav.more { margin-top: 2.5rem; font-size: .95rem; }
+    nav.more a { font-weight: 700; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="/">← Tous les projets</a>
+    <header class="hero">
+      <p class="eyebrow">Étude de cas</p>
+      <h1>STELLAR, le jeu des réponses rares</h1>
+      <p class="lead">Un jeu quotidien de culture générale où une bonne réponse ne suffit pas : plus elle est rare, plus elle rapporte. Le score se lit comme une distance parcourue depuis la Terre, jusqu’à Voyager 1.</p>
+      <div class="stack"><span>TypeScript</span><span>Next.js</span><span>Fastify</span><span>Socket.IO</span><span>PostgreSQL</span><span>Redis</span><span>Docker</span></div>
+    </header>
+    <div class="facts">
+      <div class="fact"><strong>21</strong><span>questions par jour</span></div>
+      <div class="fact"><strong>200+</strong><span>tests automatisés</span></div>
+      <div class="fact"><strong>0</strong><span>réponse envoyée au navigateur</span></div>
+    </div>
+    <main>
+      <section class="block">
+        <h2>Le point de départ</h2>
+        <div class="prose">
+        <p>Trois manches de sept questions par jour, les mêmes pour tout le monde. Chaque question accepte au moins trente bonnes réponses : celle que tout le monde donne vaut peu, celle que personne ne donne vaut beaucoup.</p>
+        <p>Tout le jeu repose donc sur une mesure : la rareté d’une réponse parmi celles de tous les joueurs du jour. Elle doit être juste, impossible à deviner à l’avance, et rejouable à l’identique.</p>
+        </div>
+      </section>
+      <section class="block">
+        <h2>Les choix qui comptent</h2>
+        <div class="choices">
+        <div class="choice"><h3>Une rareté estimée, puis recalculée</h3><p>Pendant la journée, la rareté mêle les réponses déjà données à une estimation de départ (l’équivalent de trente joueurs fictifs), pour qu’une réponse ne paraisse pas rarissime simplement parce qu’elle est la première. Après minuit, un recalcul complet, déterministe et idempotent, fixe les scores et le classement : le rejouer donne exactement le même résultat.</p></div>
+        <div class="choice"><h3>Rien ne fuit avant l’heure</h3><p>Le navigateur ne reçoit jamais la liste des réponses. Le serveur tient le chrono de 20 secondes, juge chaque essai, et ne sert une question que pendant sa manche. Les archives d’un jour ouvrent après minuit et ne montrent que les réponses les plus données, jamais les rares.</p></div>
+        <div class="choice"><h3>Des duels où Postgres fait foi</h3><p>En duel, l’état se déduit de la ligne en base et de l’horloge. Chaque action rattrape d’abord le temps écoulé, sous verrou : un redémarrage du serveur, une déconnexion ou deux requêtes simultanées ne changent rien au déroulé. Socket.IO ne fait que prévenir les joueurs.</p></div>
+        <div class="choice"><h3>Une banque de questions traitée comme du code</h3><p>Les questions vivent dans un dépôt privé, par lots validés en CI : schéma, au moins trente réponses, aucune collision entre variantes, anecdote sourcée qui ne cite jamais une réponse rare. Elles sont ensuite approuvées lot par lot dans l’administration.</p></div>
+        </div>
+      </section>
+      <section class="block">
+        <h2>Ce qui a été difficile</h2>
+        <div class="prose">
+        <p>La tolérance aux fautes. Accents, pluriels, articles, nom de famille seul, fautes de frappe : la normalisation doit accepter « Saint-Exupéry » sans confondre deux réponses proches. Des tests par propriétés comparent la recherche rapide à une distance naïve sur des milliers de cas.</p>
+        <p>Le temps. Minuit à l’heure de Paris, changements d’heure compris, et un délai de grâce pour les manches en cours : tout ce qui dépend de la date est rejoué sur plus de 400 jours simulés.</p>
+        </div>
+      </section>
+      <section class="block">
+        <h2>Ce que je ferais autrement</h2>
+        <div class="prose">
+        <p>Le palier caché « Signal Wow! » demande une rareté sous un millionième : avec quelques centaines de joueurs, il récompense en pratique une réponse juste que personne d’autre n’a donnée, pas un vrai « un sur un million ».</p>
+        <p>Le temps réel suppose un seul processus serveur. Le déroulé des duels ne dépend que de Postgres, mais pour plusieurs instances il faudrait un adaptateur Redis pour Socket.IO.</p>
+        </div>
+      </section>
+    </main>
+    <div class="links"><a href="https://stellar.glsc.fr" target="_blank" rel="noopener noreferrer">Jouer</a><a href="https://github.com/gabinlsc/stellar" target="_blank" rel="noopener noreferrer">Voir le code</a></div>
+    <nav class="more" aria-label="Autres études de cas">Autres études de cas : <a href="/etudes/salle-de-jeux/">La salle de jeux GLSC</a> · <a href="/etudes/plus4/">+4, un jeu de cartes en temps réel</a> · <a href="/etudes/president/">Le Président, une machine à états</a> · <a href="/etudes/petit-bac/">Petit Bac, des règles partagées</a> · <a href="/etudes/conquest/">CONQUEST, la carte du monde en jeu</a> · <a href="/etudes/casino/">CASINO, un casino où rien ne vaut rien</a></nav>
+  </div>
+</body>
+</html>

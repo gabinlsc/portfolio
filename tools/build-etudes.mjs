@@ -151,6 +151,31 @@ const STUDIES = [
         'La remise à zéro mensuelle des soldes ne touche pas les jetons déjà engagés sur une table de poker : c’est voulu pour ne pas casser une main en cours, mais un joueur assis le 1er du mois garde un léger avantage.']],
     ],
   },
+  {
+    slug: 'stellar',
+    title: 'STELLAR, le jeu des réponses rares',
+    color: 'lilac',
+    lead: 'Un jeu quotidien de culture générale où une bonne réponse ne suffit pas : plus elle est rare, plus elle rapporte. Le score se lit comme une distance parcourue depuis la Terre, jusqu’à Voyager 1.',
+    stack: ['TypeScript', 'Next.js', 'Fastify', 'Socket.IO', 'PostgreSQL', 'Redis', 'Docker'],
+    facts: [['21', 'questions par jour'], ['200+', 'tests automatisés'], ['0', 'réponse envoyée au navigateur']],
+    links: [['Jouer', 'https://stellar.glsc.fr'], ['Voir le code', 'https://github.com/gabinlsc/stellar']],
+    sections: [
+      ['Le point de départ', [
+        'Trois manches de sept questions par jour, les mêmes pour tout le monde. Chaque question accepte au moins trente bonnes réponses : celle que tout le monde donne vaut peu, celle que personne ne donne vaut beaucoup.',
+        'Tout le jeu repose donc sur une mesure : la rareté d’une réponse parmi celles de tous les joueurs du jour. Elle doit être juste, impossible à deviner à l’avance, et rejouable à l’identique.']],
+      ['Les choix qui comptent', [
+        ['Une rareté estimée, puis recalculée', 'Pendant la journée, la rareté mêle les réponses déjà données à une estimation de départ (l’équivalent de trente joueurs fictifs), pour qu’une réponse ne paraisse pas rarissime simplement parce qu’elle est la première. Après minuit, un recalcul complet, déterministe et idempotent, fixe les scores et le classement : le rejouer donne exactement le même résultat.'],
+        ['Rien ne fuit avant l’heure', 'Le navigateur ne reçoit jamais la liste des réponses. Le serveur tient le chrono de 20 secondes, juge chaque essai, et ne sert une question que pendant sa manche. Les archives d’un jour ouvrent après minuit et ne montrent que les réponses les plus données, jamais les rares.'],
+        ['Des duels où Postgres fait foi', 'En duel, l’état se déduit de la ligne en base et de l’horloge. Chaque action rattrape d’abord le temps écoulé, sous verrou : un redémarrage du serveur, une déconnexion ou deux requêtes simultanées ne changent rien au déroulé. Socket.IO ne fait que prévenir les joueurs.'],
+        ['Une banque de questions traitée comme du code', 'Les questions vivent dans un dépôt privé, par lots validés en CI : schéma, au moins trente réponses, aucune collision entre variantes, anecdote sourcée qui ne cite jamais une réponse rare. Elles sont ensuite approuvées lot par lot dans l’administration.']]],
+      ['Ce qui a été difficile', [
+        'La tolérance aux fautes. Accents, pluriels, articles, nom de famille seul, fautes de frappe : la normalisation doit accepter « Saint-Exupéry » sans confondre deux réponses proches. Des tests par propriétés comparent la recherche rapide à une distance naïve sur des milliers de cas.',
+        'Le temps. Minuit à l’heure de Paris, changements d’heure compris, et un délai de grâce pour les manches en cours : tout ce qui dépend de la date est rejoué sur plus de 400 jours simulés.']],
+      ['Ce que je ferais autrement', [
+        'Le palier caché « Signal Wow! » demande une rareté sous un millionième : avec quelques centaines de joueurs, il récompense en pratique une réponse juste que personne d’autre n’a donnée, pas un vrai « un sur un million ».',
+        'Le temps réel suppose un seul processus serveur. Le déroulé des duels ne dépend que de Postgres, mais pour plusieurs instances il faudrait un adaptateur Redis pour Socket.IO.']],
+    ],
+  },
 ];
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

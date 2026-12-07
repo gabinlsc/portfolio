@@ -3,8 +3,8 @@
 (function () {
   'use strict';
   var root = document.getElementById('profil');
-  var GAMES = { uno: '+4', president: 'Le Président', petitbac: 'Petit Bac', vortex: 'Vortex', conquest: 'CONQUEST', casino: 'CASINO' };
-  var LOOK = { uno: ['c-coral', '🃏'], president: ['c-banana', '👑'], petitbac: ['c-mint', '✏️'], vortex: ['c-lilac', '🎯'], conquest: ['c-sky', '🌍'], casino: ['c-peach', '🎰'] };
+  var GAMES = { uno: '+4', president: 'Le Président', petitbac: 'Petit Bac', vortex: 'Vortex', conquest: 'CONQUEST', casino: 'CASINO', stellar: 'STELLAR' };
+  var LOOK = { uno: ['c-coral', '🃏'], president: ['c-banana', '👑'], petitbac: ['c-mint', '✏️'], vortex: ['c-lilac', '🎯'], conquest: ['c-sky', '🌍'], casino: ['c-peach', '🎰'], stellar: ['c-lilac', '🚀'] };
   var state = { profile: null, fiches: null, achievements: [], daily: null, crews: [], openCrew: null, busy: false };
 
   function el(tag, cls, text) {
@@ -139,6 +139,7 @@
         tile.append(el('span', 't-name', look[1] + ' ' + GAMES[g]), el('span', 't-big', n(s.played)),
           el('span', 't-sub', g === 'conquest' ? 'attaque' + (s.played > 1 ? 's' : '') + ' menée' + (s.played > 1 ? 's' : '')
             : g === 'casino' ? 'séance' + (s.played > 1 ? 's' : '') + ' de jeu'
+            : g === 'stellar' ? 'journée' + (s.played > 1 ? 's' : '') + ' ou duel' + (s.played > 1 ? 's' : '')
             : (g === 'president' || g === 'vortex' ? 'manche' : 'partie') + (s.played > 1 ? 's' : '') + ' jouée' + (s.played > 1 ? 's' : '')),
           el('span', 't-sub', detail));
         tiles.append(tile);
@@ -192,6 +193,7 @@
         li.append(el('span', 'hist-emoji', look[1]),
           el('span', 'hist-main', (GAMES[h.game] || h.game) + ' · ' + (h.game === 'conquest' ? (h.won ? '🏴 ville prise' : '⚔️ attaque, la ville tient encore')
             : h.game === 'casino' && h.n <= 1 ? (h.won ? '💰 séance gagnante' : '🎲 séance de jeu')
+            : h.game === 'stellar' && h.n <= 1 ? (h.won ? '🛰️ 1er du jour' : '🚀 ' + h.rank + 'e du jour')
             : h.won ? '🥇 victoire' : h.rank + (h.rank === 1 ? 'er' : 'e') + ' sur ' + h.n)),
           el('span', 'hist-meta', dateFr(h.t * 1000) + (h.with.length ? ' · avec ' + h.with.join(', ') : '')));
         ul.append(li);
