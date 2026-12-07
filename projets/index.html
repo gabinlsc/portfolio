@@ -49,7 +49,7 @@
         "inLanguage": "fr-FR",
         "mainEntity": {
           "@type": "ItemList",
-          "numberOfItems": 16,
+          "numberOfItems": 17,
           "itemListElement": [
             {
               "@type": "ListItem",
@@ -362,6 +362,27 @@
                   "@id": "https://glsc.fr/#gabin"
                 },
                 "codeRepository": "https://github.com/gabinlsc/casino"
+              }
+            },
+            {
+              "@type": "ListItem",
+              "position": 17,
+              "item": {
+                "@type": "SoftwareSourceCode",
+                "name": "STELLAR",
+                "description": "Un jeu quotidien de culture générale où les réponses rares rapportent le plus : 21 questions par jour, rareté recalculée chaque nuit, duels en temps réel.",
+                "programmingLanguage": [
+                  "TypeScript",
+                  "Next.js",
+                  "Fastify",
+                  "Socket.IO",
+                  "PostgreSQL",
+                  "Redis"
+                ],
+                "author": {
+                  "@id": "https://glsc.fr/#gabin"
+                },
+                "codeRepository": "https://github.com/gabinlsc/stellar"
               }
             }
           ]
@@ -676,6 +697,23 @@
     <main>
       <h2 class="sr-only">Liste des projets</h2>
       <div class="grid rise" style="--i:3" id="grid">
+        <article class="proj press-lg featured" data-cat="jeux" data-sort="2026-12" data-search="STELLAR Jeux Un jeu quotidien de culture générale où les réponses rares rapportent le plus : 21 questions par jour, rareté recalculée chaque nuit, duels en temps réel. Rareté estimée en direct puis recalcul nocturne déterministe et idempotent Aucune réponse n&#x27;est jamais envoyée au navigateur, chrono tenu par le serveur Duels 1 contre 1 en temps réel, robustes aux déconnexions TypeScript Next.js Fastify Socket.IO PostgreSQL Redis">
+          <div class="cover" style="background:var(--lilac)">
+            <span class="cover-icon" style="--r:3deg"><i data-lucide="rocket" class="icon"></i></span>
+            <span class="cat-badge">Jeux</span>
+            <span class="star-badge">⭐ Projet phare</span>
+          </div>
+          <div class="proj-body">
+            <div class="proj-head">
+              <h3>STELLAR</h3>
+              <span class="when">Déc. 2026</span>
+            </div>
+            <p class="desc">Un jeu quotidien de culture générale où les réponses rares rapportent le plus : 21 questions par jour, rareté recalculée chaque nuit, duels en temps réel.</p>
+            <ul class="points"><li>Rareté estimée en direct puis recalcul nocturne déterministe et idempotent</li><li>Aucune réponse n’est jamais envoyée au navigateur, chrono tenu par le serveur</li><li>Duels 1 contre 1 en temps réel, robustes aux déconnexions</li></ul>
+            <div class="stack"><span>TypeScript</span><span>Next.js</span><span>Fastify</span><span>Socket.IO</span><span>PostgreSQL</span><span>Redis</span></div>
+            <div class="actions"><a class="act act-play" href="https://stellar.glsc.fr" target="_blank" rel="noopener noreferrer"><i data-lucide="gamepad-2" class="icon"></i> Jouer</a><a class="act" href="https://github.com/gabinlsc/stellar" target="_blank" rel="noopener noreferrer"><i data-lucide="github" class="icon"></i> Voir le code</a><a class="act" href="/etudes/stellar/"><i data-lucide="book-open" class="icon"></i> Étude de cas</a></div>
+          </div>
+        </article>
         <article class="proj press-lg featured" data-cat="jeux" data-sort="2026-12" data-search="CASINO Jeux Un casino complet à jetons 100 % virtuels : 16 jeux, tables en direct et poker entre joueurs, chaque tirage vérifiable. Grand livre en partie double : chaque jeton est tracé, la base refuse toute écriture déséquilibrée Tirages prouvables (HMAC-SHA256, graine engagée avant la mise) recalculables dans le navigateur Poker Texas Hold’em à 6, Sit &amp; Go, roulette et blackjack en direct avec Socket.IO TypeScript Next.js Fastify Socket.IO PostgreSQL Redis">
           <div class="cover" style="background:var(--peach)">
             <span class="cover-icon" style="--r:-3deg"><i data-lucide="dices" class="icon"></i></span>

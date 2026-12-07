@@ -147,6 +147,15 @@
       "description": "casino.glsc.fr"
     },
     {
+      "id": "stellar",
+      "name": "STELLAR",
+      "group": "Jeux",
+      "type": "http",
+      "url": "https://stellar.glsc.fr/api/health",
+      "link": "https://stellar.glsc.fr",
+      "description": "stellar.glsc.fr"
+    },
+    {
       "id": "mariadb",
       "name": "MariaDB",
       "group": "Infrastructure",

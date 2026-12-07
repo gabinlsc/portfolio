@@ -55,6 +55,10 @@ GAMES = {  # service compose → (nom affiché, port local, domaine)
     # CASINO aussi (/opt/casino) : une ligne par séance de jeu d'un profil (gain net, gagnée si positif), une par
     # Sit & Go (places), dans /var/lib/glsc-games/casino/results.jsonl. Jamais d'invité, de bot ni d'entraînement.
     "casino": ("CASINO", 0, "casino.glsc.fr"),
+    # STELLAR aussi (/opt/stellar) : une ligne par profil et par jour (meilleure manche, après le recalcul de la nuit ;
+    # gagnée si 1er du jour), une par duel, dans /var/lib/glsc-games/stellar/results.jsonl. Jamais de compte d'appareil,
+    # ni de partie des archives ou du mode sans fin.
+    "stellar": ("STELLAR", 0, "stellar.glsc.fr"),
 }
 SERVICES = [  # unité systemd → libellé
     ("nginx.service", "Serveur web (nginx)"), ("php-fpm", "PHP"), ("docker.service", "Docker"),
@@ -731,6 +735,10 @@ ACHIEVEMENTS = [
     ("casino-win1", "casino", "🎰", "Mise gagnante", "Finir une séance du CASINO avec un gain", lambda s: s["wins"] >= 1),
     ("casino-win10", "casino", "💰", "Main chaude", "10 séances gagnantes au CASINO", lambda s: s["wins"] >= 10),
     ("casino-streak3", "casino", "🔥", "Série de 3", "3 séances gagnantes d'affilée", lambda s: s["best_streak"] >= 3),
+    ("stellar-1", "stellar", "🚀", "Décollage", "Être classé une journée ou finir un duel dans STELLAR", lambda s: s["played"] >= 1),
+    ("stellar-win1", "stellar", "🛰️", "Premier en orbite", "Finir 1er d'une journée ou gagner un duel dans STELLAR", lambda s: s["wins"] >= 1),
+    ("stellar-streak3", "stellar", "☄️", "Pluie d'étoiles", "3 victoires d'affilée dans STELLAR", lambda s: s["best_streak"] >= 3),
+    ("stellar-played30", "stellar", "🌌", "Voyageur", "30 journées classées ou duels dans STELLAR", lambda s: s["played"] >= 30),
     ("casino-played25", "casino", "🎲", "Habitué du casino", "25 séances jouées", lambda s: s["played"] >= 25),
     ("daily-1", "all", "📅", "Défi relevé", "Réussir un défi du jour", lambda s: False),  # débloqué par compute_extras
     ("daily-7", "all", "🔥", "Assidu", "7 défis du jour d'affilée", lambda s: False),
