@@ -123,6 +123,24 @@ function acct_periods(int $year, string $freq): array
     return $out;
 }
 
+/** Dernier jour d'une période d'après sa clé (« 2026-Q4 » ou « 2026-11 »). */
+function acct_period_end(string $key): string
+{
+    if (preg_match('/^(\d{4})-Q([1-4])$/', $key, $m)) return acct_last_day((int) $m[1], (int) $m[2] * 3);
+    return acct_last_day((int) substr($key, 0, 4), (int) substr($key, 5, 2));
+}
+
+/**
+ * Retire les périodes terminées avant la création de l'activité : on ne déclare rien pour une période où l'activité n'existait pas encore.
+ * La période qui contient la date de création est conservée (T4 pour une création le 2 novembre, en trimestriel comme en mensuel : novembre).
+ * Sans date de création valide, aucune période n'est retirée.
+ */
+function acct_periods_since(array $periods, string $start): array
+{
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $start)) return $periods;
+    return array_values(array_filter($periods, fn ($p) => $p['to'] >= $start));
+}
+
 /** Nom du mois en français (sans dépendre de l'extension intl). */
 function acct_month_name(int $m): string
 {
@@ -150,6 +168,8 @@ function acct_save_declaration(array $b): void
     $period = str_in($b, 'period', 8, true);
     if (!preg_match('/^\d{4}-(0[1-9]|1[0-2]|Q[1-4])$/', $period)) fail(422, 'Période invalide.');
     if (bool_in($b, 'clear')) { db()->prepare('DELETE FROM bill_declarations WHERE period = ?')->execute([$period]); return; }
+    $start = acct_get('start_date');
+    if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $start) && acct_period_end($period) < $start) fail(422, 'Cette période se termine avant la création de l’activité : il n’y a rien à déclarer.');
     $date = function (string $k) use ($b): ?string {
         $v = str_in($b, $k, 10);
         if ($v === '') return null;
@@ -173,7 +193,7 @@ function acct_period_rows(int $year, array $ledger, array $set, string $today): 
 {
     $decl = acct_declarations();
     $rows = [];
-    foreach (acct_periods($year, $set['frequency']) as $p) {
+    foreach (acct_periods_since(acct_periods($year, $set['frequency']), $set['start_date']) as $p) {
         $rev = 0;
         foreach ($ledger as $e) if ($e['date'] >= $p['from'] && $e['date'] <= $p['to']) $rev += $e['amount'];
         $c = acct_contribution($rev, $set);

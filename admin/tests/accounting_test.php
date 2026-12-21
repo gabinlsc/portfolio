@@ -80,6 +80,34 @@ acct_save_declaration(['period' => '2026-Q1', 'clear' => true]);
 check(acct_period_rows(2026, $ledger, $set, '2026-11-01')[0]['status'] === 'late', 'déclaration effacée : de nouveau en retard');
 check(acct_period_rows(2026, $ledger, $set, '2026-03-01')[0]['status'] === 'open', 'trimestre en cours : ouvert');
 
+// ---- création de l'activité : aucune période antérieure n'est à déclarer
+$periodes = fn (string $debut, string $freq) => acct_settings() && acct_save_settings(['activity' => 'bnc', 'frequency' => $freq, 'rate' => '25,6', 'acre' => '0', 'vl_rate' => '2,2', 'extra_rate' => '0', 'ceiling' => '', 'vat_base' => '', 'vat_major' => '', 'start_date' => $debut]);
+$periodes('2026-11-02', 'quarter');
+$set = acct_settings();
+$rows = acct_period_rows(2026, $ledger, $set, '2026-11-26');
+check(array_column($rows, 'key') === ['2026-Q4'], 'création le 02/11/2026, trimestriel : seul T4 2026 est affiché (T1, T2 et T3 sont exclus)');
+check($rows[0]['status'] === 'open' && $rows[0]['due'] === '2027-01-31', 'T4 2026 : en cours, à déclarer avant le 31/01/2027');
+$vue = acct_overview(2026, '2026-11-26');
+check(($vue['next']['key'] ?? null) === '2026-Q4' && $vue['to_declare'] === 0, 'tableau de bord : la prochaine échéance est T4 2026, rien « à déclarer » ni « en retard »');
+check(array_sum(array_column($vue['periods'], 'contribution')) === $vue['contributions'], 'cotisations du tableau de bord = somme des périodes affichées');
+check(array_column(acct_period_rows(2027, [], $set, '2026-11-26'), 'key') === ['2027-Q1', '2027-Q2', '2027-Q3', '2027-Q4'], 'année suivante : les quatre trimestres');
+check(acct_period_rows(2025, [], $set, '2026-11-26') === [], 'année précédant la création : aucune période');
+fails(fn () => acct_save_declaration(['period' => '2026-Q3', 'declared_at' => '2026-10-15']), 422, 'déclaration d’un trimestre antérieur à la création refusée (aucune fausse déclaration)');
+fails(fn () => acct_save_declaration(['period' => '2026-10', 'declared_at' => '2026-11-15']), 422, 'déclaration d’un mois antérieur à la création refusée');
+check(!isset(acct_declarations()['2026-Q3']), 'rien n’a été enregistré pour la période exclue');
+acct_save_declaration(['period' => '2026-Q4', 'declared_at' => '2027-01-20', 'revenue_declared' => 0]);
+check(acct_period_rows(2026, $ledger, $set, '2027-02-01')[0]['status'] === 'declared', 'T4 2026 reste déclarable');
+acct_save_declaration(['period' => '2026-Q4', 'clear' => true]);
+acct_save_declaration(['period' => '2026-Q2', 'clear' => true]); // effacer une période exclue reste possible (nettoyage)
+$periodes('2026-11-02', 'month');
+$m = acct_period_rows(2026, $ledger, acct_settings(), '2026-11-26');
+check(array_column($m, 'key') === ['2026-11', '2026-12'], 'création le 02/11/2026, mensuel : novembre et décembre 2026 seulement');
+check(acct_overview(2026, '2026-11-26')['next']['key'] === '2026-11', 'mensuel : la prochaine échéance est novembre 2026 (à déclarer avant le 31/12/2026)');
+check(array_column(acct_period_rows(2026, $ledger, ['start_date' => '2026-11-30'] + acct_settings(), '2026-12-05'), 'key')[0] === '2026-11', 'création le dernier jour du mois : ce mois est conservé');
+check(count(acct_period_rows(2026, $ledger, ['start_date' => '2026-01-01'] + acct_settings(), '2026-11-26')) === 12, 'création le 1er janvier : les douze mois');
+$periodes('', 'quarter');
+check(count(acct_period_rows(2026, $ledger, acct_settings(), '2026-11-26')) === 4, 'sans date de création : les quatre trimestres, comme avant');
+
 // ---- dépenses
 fails(fn () => acct_expense_row(['date' => 'hier', 'label' => 'x', 'amount' => 100]), 422, 'date de dépense invalide refusée');
 fails(fn () => acct_expense_row(['date' => '2026-03-01', 'label' => 'x', 'amount' => -5]), 422, 'montant négatif refusé');

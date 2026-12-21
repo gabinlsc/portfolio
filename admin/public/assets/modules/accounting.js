@@ -168,9 +168,11 @@ function declarationsView(state, load) {
   });
   const table = h('div', { class: 'table-wrap' }, h('table', { class: 'table' },
     h('thead', {}, h('tr', {}, ['Période', 'CA encaissé', 'Cotisations estimées', 'À déclarer avant', 'État', ''].map((t) => h('th', { scope: 'col' }, t)))), h('tbody', {}, rows)));
+  const depuis = s.start_date ? h('p', { class: 'muted small' }, `Activité créée le ${dateLong(s.start_date)} : les périodes terminées avant cette date n’ont pas à être déclarées et ne sont pas affichées.`) : null;
   return h('div', { class: 'stack' },
     h('p', { class: 'muted' }, `Déclaration ${s.frequency === 'month' ? 'mensuelle' : 'trimestrielle'} du chiffre d’affaires encaissé, à faire sur autoentrepreneur.urssaf.fr, même quand il est à 0 €. Cotisations estimées : ${s.rate} %${s.extra_rate ? ` + ${s.extra_rate} %` : ''}${s.acre ? `, ACRE −${s.acre} %` : ''}${s.vl_rate ? `, versement libératoire ${s.vl_rate} %` : ''}.`),
-    table,
+    rows.length ? table : h('p', { class: 'muted' }, `Aucune période à déclarer en ${d.year}.`),
+    depuis,
     h('p', { class: 'muted small' }, 'Ici tu notes ce que tu as déclaré et payé : l’outil ne se connecte pas à l’URSSAF. Le montant exact à payer est celui affiché par l’URSSAF au moment de déclarer.'));
 }
 
