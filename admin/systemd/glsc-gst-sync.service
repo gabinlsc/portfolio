@@ -1,0 +1,17 @@
+[Unit]
+Description=Nouveaux contacts de gst.glsc.fr (pro@glsc.fr et Instagram, lecture seule)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=www-data
+Group=www-data
+ExecStart=/usr/local/sbin/glsc-gst-sync
+TimeoutStartSec=5min
+Nice=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/glsc-gst

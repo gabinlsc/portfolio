@@ -72,24 +72,30 @@ function prospect_stage(int $id, string $stage, int $now): void
     db()->prepare('UPDATE prospects SET stage = ?, stage_at = ?, updated = ? WHERE id = ?')->execute([$stage, $now, $now, $id]);
 }
 
-/** Ajoute une liste d'un coup (tout ou rien). Un prospect déjà présent (même nom, sans tenir compte de la casse) est ignoré. */
+/** Ajoute une liste d'un coup (tout ou rien). Un prospect déjà présent (même nom, même e-mail ou même compte Instagram) est ignoré. */
 function prospect_import(mixed $rows, int $now): array
 {
     if (!is_array($rows) || !$rows) fail(422, 'Aucun prospect à ajouter.');
     if (count($rows) > PROSPECT_IMPORT_MAX) fail(422, 'Pas plus de ' . PROSPECT_IMPORT_MAX . ' prospects à la fois.');
     $key = fn (string $n) => mb_strtolower(trim($n));
-    $known = array_flip(array_map(fn ($p) => $key($p['name']), prospect_list()));
+    // repères d'un prospect : nom, e-mail, compte Instagram ; un seul en commun suffit
+    $marks = function (array $p) use ($key): array {
+        $v = fn (string $k) => is_scalar($p[$k] ?? '') ? $key((string) ($p[$k] ?? '')) : '';
+        return array_filter(['n' => $v('name'), 'e' => $v('email'), 'h' => ltrim($v('handle'), '@')], fn ($x) => $x !== '');
+    };
+    $known = [];
+    $learn = function (array $p) use (&$known, $marks): void { foreach ($marks($p) as $k => $v) $known["$k:$v"] = true; };
+    foreach (prospect_list() as $p) $learn($p);
     $added = $skipped = 0;
     $pdo = db();
     $pdo->beginTransaction();
     try {
         foreach (array_values($rows) as $i => $r) {
             if (!is_array($r)) fail(422, 'Ligne ' . ($i + 1) . ' illisible.');
-            $k = $key((string) (is_scalar($r['name'] ?? '') ? $r['name'] ?? '' : ''));
-            if ($k !== '' && isset($known[$k])) { $skipped++; continue; }
+            foreach ($marks($r) as $k => $v) if (isset($known["$k:$v"])) { $skipped++; continue 2; }
             unset($r['id']);
             try { prospect_save($r, $now); } catch (HttpError $e) { fail($e->status, 'Ligne ' . ($i + 1) . ' : ' . $e->getMessage()); }
-            $known[$k] = true;
+            $learn($r);
             $added++;
         }
         $pdo->commit();

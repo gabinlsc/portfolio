@@ -93,10 +93,52 @@ function gst_actions(string $today, array $acct, array $studio, array $sellerMis
         $n = gst_days($p['follow_up'], $today);
         $add(5, 'prospect', 'Recontacter ' . $p['name'], ($n ? 'Rappel prévu il y a ' . gst_plural($n, 'jour') : 'Rappel prévu aujourd’hui') . ($p['need'] !== '' ? ' : ' . $p['need'] : '') . '.', $p['amount'] ?: null, ['prospect' => $p['id']]);
     }
+    if ($n = count(lead_list())) $add(2, 'leads', $n > 1 ? "Trier $n nouveaux contacts" : 'Trier un nouveau contact', 'Reçu par e-mail ou sur Instagram, pas encore dans tes prospects.');
+    foreach (src_status() as $k => $s) if ($s && $s['error']) $add(3, 'source', $k === 'email' ? 'Vérifier la boîte ' . $s['account'] : 'Vérifier Instagram', $s['error']);
     if ($sellerMissing) $add(7, 'seller', 'Compléter tes coordonnées', 'Il manque ' . implode(', ', $sellerMissing) . ' pour émettre un devis ou une facture.');
 
     usort($out, fn ($a, $b) => [$a['rank'], -($a['amount'] ?? 0)] <=> [$b['rank'], -($b['amount'] ?? 0)]);
     return $out;
+}
+
+/** Tout ce qu'affiche l'accueil. N'écrit rien. */
+function gst_home(string $today): array
+{
+    $year = (int) substr($today, 0, 4);
+    $acct = acct_overview($year, $today);
+    $pdo = db();
+    $quotes = $pdo->query("SELECT COUNT(*) n, COALESCE(SUM(total), 0) s FROM bill_docs WHERE kind = 'quote' AND status = 'issued' AND test = 0")->fetch();
+    $late = $pdo->prepare("SELECT COALESCE(SUM(total), 0) FROM bill_docs WHERE kind = 'invoice' AND status = 'issued' AND test = 0 AND due_date < ?");
+    $late->execute([$today]);
+    $missing = bill_seller_missing(bill_seller());
+
+    // service studio : s'il est absent, l'accueil s'affiche quand même
+    $svc = [];
+    $down = null;
+    try {
+        $svc = studio_call('GET', '/admin/overview');
+    } catch (HttpError $e) {
+        $down = $e->getMessage();
+    }
+    $projects = array_values(array_filter((array) ($svc['projects'] ?? []), fn ($p) => ($p['status'] ?? '') === 'active'));
+    $toInvoice = gst_to_invoice();
+    $calendar = array_merge(acct_calendar($year, $today), acct_calendar($year + 1, $today));
+
+    return [
+        'today' => $today, 'year' => $year, 'test_mode' => bill_test_mode(), 'seller_missing' => $missing,
+        'actions' => gst_actions($today, $acct, $svc, $missing),
+        'revenue' => $acct['revenue'], 'net' => $acct['net'], 'contributions' => $acct['contributions'],
+        'thresholds' => $acct['thresholds'], 'to_declare' => $acct['to_declare'], 'next_declaration' => $acct['next'],
+        'unpaid' => $acct['unpaid'] + ['late_total' => (int) $late->fetchColumn()],
+        'to_invoice' => ['count' => count($toInvoice), 'total' => array_sum(array_column($toInvoice, 'left'))],
+        'quotes_open' => ['count' => (int) $quotes['n'], 'total' => (int) $quotes['s']],
+        'cash' => gst_cash($today),
+        // les prochaines échéances : celles en retard d'abord, puis les plus proches
+        'calendar' => array_slice(array_values(array_filter($calendar, fn ($e) => !$e['done'] && ($e['late'] || $e['date'] >= $today))), 0, 4),
+        'projects' => array_map(fn ($p) => ['id' => (string) $p['id'], 'title' => (string) $p['title'], 'client' => (string) $p['client'], 'unread' => (int) ($p['unread'] ?? 0),
+            'steps' => array_values((array) ($p['steps'] ?? [])), 'current' => (int) ($p['current'] ?? 0)], $projects),
+        'studio_down' => $down,
+    ];
 }
 
 /** Six derniers mois et le mois prochain : encaissé, et facturé pas encore payé (au mois de l'échéance). Clés AAAA-MM, centimes. */

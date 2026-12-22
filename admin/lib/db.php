@@ -127,6 +127,16 @@ function migrate(PDO $pdo): void
                 level TEXT NOT NULL, sent_at INTEGER NOT NULL);
             CREATE INDEX bill_reminders_doc ON bill_reminders(doc_id);
             SQL,
+        // 6 : contacts à trier (boîte mail, Instagram), clés d'accès des agents (Muse…) et journal de ce qu'ils font
+        6 => <<<SQL
+            CREATE TABLE leads (id INTEGER PRIMARY KEY, source TEXT NOT NULL, ext_id TEXT NOT NULL, name TEXT NOT NULL DEFAULT '', subject TEXT NOT NULL DEFAULT '',
+                excerpt TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'added', 'ignored')),
+                prospect_id INTEGER REFERENCES prospects(id) ON DELETE SET NULL, created INTEGER NOT NULL, UNIQUE (source, ext_id));
+            CREATE INDEX leads_status ON leads(status);
+            CREATE TABLE agent_keys (id INTEGER PRIMARY KEY, name TEXT NOT NULL, hash TEXT NOT NULL UNIQUE, hint TEXT NOT NULL, scopes TEXT NOT NULL,
+                created INTEGER NOT NULL, last_used INTEGER);
+            CREATE TABLE agent_log (id INTEGER PRIMARY KEY, key_name TEXT NOT NULL, tool TEXT NOT NULL, summary TEXT NOT NULL, ok INTEGER NOT NULL, at INTEGER NOT NULL);
+            SQL,
     ];
     $current = (int) $pdo->query('PRAGMA user_version')->fetchColumn();
     foreach ($steps as $version => $sql) {

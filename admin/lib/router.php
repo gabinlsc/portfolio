@@ -6,7 +6,8 @@
  *   *    /api/<module>/<action>          API JSON (connecté, CSRF sur tout sauf GET)
  *   GET  /f/<jeton>   téléchargement public d'un fichier partagé
  *   POST /hooks/github                 webhook GitHub (signé) → déploiement automatique
- * Sur gst.glsc.fr (GLSC_ADMIN_INSTANCE=gst) : mêmes pages et même connexion, mais ni fichiers partagés ni webhook.
+ * Sur gst.glsc.fr (GLSC_ADMIN_INSTANCE=gst) : mêmes pages et même connexion, mais ni fichiers partagés ni webhook. En plus :
+ *   POST /mcp         accès limité des agents (Muse…) par clé, voir lib/agent.php
  */
 declare(strict_types=1);
 
@@ -20,7 +21,7 @@ function api_routes(): array
     if ($routes !== null) return $routes;
     $routes = [];
     // l'espace StudioGLSC (gst.glsc.fr) n'expose que ses propres modules : rien du reste de l'admin
-    $only = glsc_instance() === 'gst' ? ['billing', 'accounting', 'studio', 'prospects', 'gst'] : null;
+    $only = glsc_instance() === 'gst' ? ['billing', 'accounting', 'studio', 'prospects', 'connections', 'gst'] : null;
     foreach (glob(__DIR__ . '/modules/*.php') as $file) {
         if ($only !== null && !in_array(basename($file, '.php'), $only, true)) continue;
         $routes += (require $file);
@@ -43,6 +44,10 @@ function handle_request(): void
         if ($path === '/hooks/github' && $method === 'POST' && glsc_instance() === 'admin') {
             api_routes(); // charge les modules (dont hook_github)
             hook_github();
+        }
+        if ($path === '/mcp' && glsc_instance() === 'gst') {
+            api_routes(); // charge les modules (dont mcp_handle)
+            mcp_handle($method);
         }
         if ($path === '/login' && $method === 'POST') {
             session_boot();

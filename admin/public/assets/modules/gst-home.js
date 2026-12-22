@@ -14,6 +14,8 @@ const BUTTONS = {
   request: () => [['Voir la demande', '#/studio']],
   prospect: (r) => [['Ouvrir la fiche', `#/prospects?fiche=${r.prospect}`]],
   start: () => [['Ouvrir les réglages', '#/accounting?tab=settings']],
+  leads: () => [['Trier', '#/prospects']],
+  source: () => [['Voir les intégrations', '#/connections']],
   seller: () => [['Compléter', '#/billing?tab=settings']],
 };
 const SHOWN = 6;

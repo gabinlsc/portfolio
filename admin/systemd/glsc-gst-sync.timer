@@ -1,0 +1,10 @@
+[Unit]
+Description=Toutes les 10 minutes : nouveaux contacts de gst.glsc.fr
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=10min
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

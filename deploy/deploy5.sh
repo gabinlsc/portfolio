@@ -57,7 +57,7 @@ fi
 for f in deploy/deploy4.sh admin/lib/router.php admin/lib/click.php admin/public/index.php admin/public/assets/app.js \
          admin/public/assets/admin.css admin/public/assets/gst.css admin/public/assets/gst-app.js admin/public/assets/favicon-gst.svg admin/gst/index.php admin/bin/glsc-gst-import admin/click/index.php admin/bin/glsc-admin-setup admin/collector/glsc_admin_collect.py admin/collector/glsc_cards.py admin/bin/glsc-recap admin/bin/glsc-backup-setup \
          admin/systemd/glsc-admin-collect.service admin/systemd/glsc-admin-collect.timer admin/systemd/glsc-admin-queue.path \
-         admin/systemd/glsc-admin-queue.service admin/systemd/glsc-deploy.path admin/systemd/glsc-deploy.service admin/systemd/glsc-backup.service admin/systemd/glsc-backup.timer deploy/nginx/glsc-log.conf deploy/nginx/glsc-admin-php.inc.tpl \
+         admin/systemd/glsc-admin-queue.service admin/systemd/glsc-deploy.path admin/systemd/glsc-deploy.service admin/systemd/glsc-backup.service admin/systemd/glsc-backup.timer admin/systemd/glsc-gst-sync.service admin/systemd/glsc-gst-sync.timer admin/bin/glsc-gst-sync deploy/nginx/glsc-log.conf deploy/nginx/glsc-admin-php.inc.tpl \
          deploy/nginx/admin.glsc.fr.conf.tpl deploy/nginx/click.glsc.fr.conf.tpl deploy/nginx/gst.glsc.fr.conf.tpl deploy/nginx/acme-only.conf.tpl assets/_glsc/fonts.css \
          deploy/install-404.sh deploy/nginx/glsc-404.inc errors/404.html deploy/games/cards/fonts/fredoka-latin-700-normal.ttf; do
   [ -s "$SRC/$f" ] || die "Archive incomplète : $f manquant. Rien n'a été modifié."
@@ -111,6 +111,7 @@ install -d -m 755 "$OPT/cards/fonts"
 install -m 644 "$SRC"/deploy/games/cards/fonts/*.ttf "$OPT/cards/fonts/"
 install -m 755 "$SRC/admin/bin/glsc-admin-setup" /usr/local/sbin/glsc-admin-setup
 install -m 755 "$SRC/admin/bin/glsc-gst-import" /usr/local/sbin/glsc-gst-import   # copie unique des devis/factures de l'admin vers gst
+install -m 755 "$SRC/admin/bin/glsc-gst-sync" /usr/local/sbin/glsc-gst-sync   # contacts de pro@glsc.fr et d'Instagram vers gst
 install -m 755 "$SRC/admin/bin/glsc-recap" /usr/local/sbin/glsc-recap   # récap Discord à la demande
 install -m 755 "$SRC/admin/bin/glsc-backup-setup" /usr/local/sbin/glsc-backup-setup   # sauvegardes chiffrées
 ok "code dans $OPT, commande glsc-admin-setup installée"
@@ -223,7 +224,7 @@ done
 # ---------------------------------------------------------------- 7. sonde
 info "7/8 Sonde (chaque minute) et file d'attente"
 install -d -m 700 /var/backups/glsc   # archives chiffrées (ReadWritePaths de glsc-backup.service)
-for u in glsc-admin-collect.service glsc-admin-collect.timer glsc-admin-queue.path glsc-admin-queue.service glsc-deploy.path glsc-deploy.service glsc-backup.service glsc-backup.timer; do
+for u in glsc-admin-collect.service glsc-admin-collect.timer glsc-admin-queue.path glsc-admin-queue.service glsc-deploy.path glsc-deploy.service glsc-backup.service glsc-backup.timer glsc-gst-sync.service glsc-gst-sync.timer; do
   save "/etc/systemd/system/$u"
   install -m 644 "$SRC/admin/systemd/$u" "/etc/systemd/system/$u"
 done
@@ -235,6 +236,7 @@ if [ ! -f "$VAR/app/app.db" ]; then
 fi
 if systemctl start glsc-admin-collect.service; then ok "première mesure faite"; else warn "la sonde a échoué : journalctl -u glsc-admin-collect -n 30"; fi
 systemctl enable --now glsc-admin-collect.timer glsc-admin-queue.path glsc-deploy.path >/dev/null 2>&1
+systemctl enable --now glsc-gst-sync.timer >/dev/null 2>&1 || warn "glsc-gst-sync.timer pas démarré : systemctl status glsc-gst-sync.timer"
 ok "timer actif (1 mesure/min) et file d'attente surveillée"
 # sauvegardes chiffrées : le timer ne tourne qu'une fois la clé publique en place (glsc-backup-setup)
 if [ -s /etc/glsc-backup/recipient ]; then

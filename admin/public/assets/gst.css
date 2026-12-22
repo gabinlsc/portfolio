@@ -241,6 +241,12 @@ ol.stack-sm li::marker { font-family: var(--mono); font-size: 12px; color: var(-
 .list p { grid-column: 1 / -1; color: var(--ash); max-width: 64ch; }
 .list .amount { font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .list .btn-row { grid-column: 1 / -1; margin-top: 12px; }
+.lead-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; white-space: pre-line; overflow-wrap: anywhere; }
+.list .lead-subject { color: var(--bone); }
+.leads .id { overflow-wrap: anywhere; }
+.keys > li { align-items: center; }
+.table.log th:last-child { text-align: left; }
+.steps-list { display: grid; gap: 8px; padding-left: 20px; color: var(--ash); }
 .list .meter { grid-column: 1 / -1; margin: 10px 0 6px; }
 .list .date { font: 400 12px/1.4 var(--mono); color: var(--ash); padding-top: 3px; white-space: nowrap; }
 .list.agenda > li { grid-template-columns: 76px minmax(0, 1fr); }

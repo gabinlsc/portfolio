@@ -18,6 +18,12 @@ server {
         limit_req_status 429;
         include /etc/nginx/glsc-admin-php.inc;
     }
+    # accès des agents (Muse…) par clé, voir admin/lib/agent.php
+    location = /mcp {
+        limit_req zone=glsc_gst_mcp burst=20 nodelay;
+        limit_req_status 429;
+        include /etc/nginx/glsc-admin-php.inc;
+    }
     location ~ /\. { return 404; }
     # l'API garde ses erreurs JSON ; les pages, elles, affichent la 404 commune
     location ^~ /api/ { include /etc/nginx/glsc-admin-php.inc; }

@@ -8,6 +8,7 @@ const PAGES = {
   billing: { label: 'Devis & factures', eyebrow: 'Gestion', module: 'billing' },
   accounting: { label: 'Compta', eyebrow: 'Gestion', module: 'accounting' },
   calendar: { label: 'Échéances', eyebrow: 'Gestion', module: 'calendar' },
+  connections: { label: 'Intégrations', eyebrow: 'Réglages', module: 'connections' },
 };
 const LINKS = [
   ['Sites', [['studio.glsc.fr', 'https://studio.glsc.fr'], ['Portail pro', 'https://pro.glsc.fr']]],

@@ -1,5 +1,5 @@
 // Prospects : un seul tableau pour tous les contacts, quelle que soit l'origine. Les demandes de studio.glsc.fr y figurent aussi (elles restent dans leur service).
-import { h, api, attempt, toast, modal, confirmBox, formModal, sectionHead, btn, clear, copy, pill } from '../lib.js';
+import { h, api, attempt, toast, modal, confirmBox, formModal, sectionHead, btn, clear, copy, pill, ago } from '../lib.js';
 import { eur, toCents, plural, dayMonth, daysBetween, linkBtn, SOURCES, STAGES } from '../gst-ui.js';
 
 const SOURCE = Object.fromEntries(SOURCES), STAGE = Object.fromEntries(STAGES);
@@ -7,12 +7,12 @@ const TO_REQUEST = { todo: 'new', contacted: 'contacted', quote: 'quote', won: '
 const FROM_REQUEST = Object.fromEntries(Object.entries(TO_REQUEST).map(([a, b]) => [b, a]));
 
 export async function render(root, params) {
-  const state = { source: 'all', lost: false, items: [], today: '', down: null };
+  const state = { source: 'all', lost: false, items: [], leads: [], today: '', down: null };
   const box = h('div', {});
   root.append(box);
   const load = async () => {
     const d = await api('prospects/list');
-    Object.assign(state, { today: d.today, down: d.down, items: [
+    Object.assign(state, { today: d.today, down: d.down, leads: d.leads, items: [
       ...d.prospects.map((p) => ({ ...p, ref: `PRO-${String(p.id).padStart(3, '0')}`, key: `p${p.id}` })),
       ...d.requests.map((r) => ({ key: `r${r.id}`, request: r.id, ref: 'Formulaire', name: r.name, need: r.service, amount: 0, stage: FROM_REQUEST[r.status] || 'todo', source: 'site',
         email: r.email || '', phone: r.phone || '', note: r.note || '', message: r.message || '', updated: r.at, details: [r.activity, r.timing].filter(Boolean).join(', ') })),
@@ -37,12 +37,30 @@ function view(state, load, draw) {
     h('div', { class: 'row' }, state.items.length ? filter : null, lost ? btn(state.lost ? 'Masquer les perdus' : `Voir les perdus (${lost})`, () => { state.lost = !state.lost; draw(); }, { kind: 'ghost' }) : null),
     h('div', { class: 'row' }, btn('Coller une liste', () => importList(load)), btn('Nouveau prospect', () => edit(null, state, load), { kind: 'primary', iconName: 'plus' })));
   const down = state.down ? h('p', { class: 'muted' }, `Les demandes de studio.glsc.fr ne sont pas affichées : ${state.down}`) : null;
+  const inbox = state.leads.length ? sorting(state, load, draw) : null;
   if (!state.items.length) {
-    return h('div', { class: 'stack' }, head, down, h('div', { class: 'empty' }, h('p', {}, 'Aucun prospect pour l’instant. Ajoute ceux de tes mails et d’Instagram ; les demandes reçues sur studio.glsc.fr arrivent ici toutes seules.')));
+    return h('div', { class: 'stack' }, head, down, inbox, h('div', { class: 'empty' }, h('p', {}, 'Aucun prospect pour l’instant. Branche ta boîte mail et Instagram pour que gst te propose tes contacts ; les demandes reçues sur studio.glsc.fr arrivent ici toutes seules.'), linkBtn('Ouvrir les intégrations', '#/connections')));
   }
   const stages = STAGES.filter(([k]) => k !== 'lost' || state.lost);
-  return h('div', { class: 'stack' }, head, down,
+  return h('div', { class: 'stack' }, head, down, inbox,
     h('div', { class: ['board', stages.length > 4 && 'five'] }, stages.map(([k, label]) => column(k, label, state, load))));
+}
+
+/** Personnes inconnues qui ont écrit par e-mail ou sur Instagram : un clic pour en faire un prospect, un autre pour ne plus les voir. */
+const LEADS_SHOWN = 4;
+function sorting(state, load, draw) {
+  const shown = state.allLeads ? state.leads : state.leads.slice(0, LEADS_SHOWN);
+  const act = async (path, l, ok) => { if (await attempt(() => api(path, { body: { id: l.id } }), ok)) load(); };
+  return h('section', {},
+    h('div', { class: 'sec-head' }, h('h2', {}, `À trier (${state.leads.length})`), h('span', { class: 'muted' }, 'Ils ont écrit et ne sont pas encore dans tes prospects')),
+    h('ul', { class: 'list leads' }, shown.map((l) => h('li', {},
+      h('h3', {}, l.name, l.name.toLowerCase() === l.address ? null : [' ', h('span', { class: 'id' }, l.source === 'instagram' ? `@${l.address}` : l.address)]),
+      h('span', { class: 'muted' }, `${SOURCE[l.source]}, ${ago(l.at)}`),
+      l.subject ? h('p', { class: 'lead-subject' }, l.subject) : null,
+      l.excerpt ? h('p', { class: 'lead-text' }, l.excerpt.replace(/\n{2,}/g, '\n')) : null,
+      h('div', { class: 'btn-row' }, btn('Ajouter aux prospects', () => act('connections/lead/add', l, `${l.name} ajouté aux prospects`)),
+        btn('Ignorer', () => act('connections/lead/ignore', l, `${l.name} ne sera plus proposé`), { kind: 'ghost' })))),
+    state.leads.length > shown.length ? h('li', {}, h('button', { class: 'link', type: 'button', onclick: () => { state.allLeads = true; draw(); } }, `Voir les ${state.leads.length} contacts`)) : null));
 }
 
 function column(stage, label, state, load) {

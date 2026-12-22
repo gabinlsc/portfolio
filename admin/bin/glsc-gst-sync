@@ -1,0 +1,14 @@
+#!/usr/bin/env php
+<?php
+/** glsc-gst-sync — lit pro@glsc.fr et Instagram pour gst.glsc.fr (lancé par glsc-gst-sync.timer, en www-data). Rien à faire tant qu'aucune source n'est branchée. */
+declare(strict_types=1);
+
+putenv('GLSC_ADMIN_INSTANCE=gst');
+$lib = getenv('GLSC_ADMIN_LIB') ?: '/opt/glsc-admin/lib';
+require $lib . '/bootstrap.php';
+foreach (['billing', 'prospects', 'leads', 'sources'] as $f) require_once "$lib/$f.php";
+
+if (!src_read()) exit(0);
+$r = src_sync(time(), 40);
+foreach ($r['sources'] as $name => $s) if ($s) echo $name, ' : ', $s['error'] ?? 'à jour', "\n";
+echo $r['new'], " nouveau(x) contact(s)\n";

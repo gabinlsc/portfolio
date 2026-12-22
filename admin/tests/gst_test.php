@@ -37,7 +37,7 @@ $routes = api_routes();
 foreach (['GET billing/overview', 'GET accounting/overview', 'GET studio/overview', 'GET gst/home', 'GET prospects/list', 'POST prospects/save'] as $k) check(isset($routes[$k]), "route $k disponible");
 foreach (['GET kanban/boards', 'GET dashboard/summary', 'GET health/overview', 'GET files/list', 'POST deploy/redeploy'] as $k) check(!isset($routes[$k]), "route $k absente de gst");
 $names = array_map(fn ($k) => explode('/', explode(' ', $k)[1])[0], array_keys($routes));
-check(array_diff(array_unique($names), ['billing', 'accounting', 'studio', 'prospects', 'gst']) === [], 'aucun autre module chargé');
+check(array_diff(array_unique($names), ['billing', 'accounting', 'studio', 'prospects', 'connections', 'gst']) === [], 'aucun autre module chargé');
 
 // ---- accueil
 bill_set_test_mode(false);
