@@ -123,6 +123,38 @@ check($ov['unpaid']['count'] === 1 && $ov['unpaid']['total'] === 40000 && $ov['u
 check($ov['top_clients']['Boulangerie Le Fournil'] === $total, 'meilleur client');
 check($ov['thresholds']['ceiling'] === 8360000 && $ov['years'][0] === (int) date('Y'), 'plafond en centimes, années proposées');
 
+// ---- passage d'année : la déclaration de fin d'année reste visible en janvier
+$periodes('2026-11-02', 'quarter');
+$jan = acct_overview(2027, '2027-01-05');
+check(($jan['next']['key'] ?? null) === '2026-Q4' && $jan['to_declare'] === 1, 'en janvier 2027 : la prochaine échéance est bien T4 2026 (31 janvier), pas T1 2027');
+check(array_sum(array_column($jan['periods'], 'contribution')) === $jan['contributions'], 'la période reportée ne compte pas dans les cotisations de la nouvelle année');
+check(acct_carried_periods(2024, ['start_date' => ''] + acct_settings(), '2024-01-05') === [], 'sans date de création : une période vide de l’année d’avant n’est pas annoncée en retard');
+check(acct_overview(2026, '2027-01-05')['carry'] === [], 'année passée consultée : rien n’est reporté');
+acct_save_declaration(['period' => '2026-Q4', 'declared_at' => '2027-01-10', 'revenue_declared' => 0, 'paid_at' => '2027-01-31']);
+check(acct_overview(2027, '2027-02-01')['next']['key'] === '2027-Q1', 'T4 2026 déclarée et payée : l’échéance suivante est T1 2027');
+acct_save_declaration(['period' => '2026-Q4', 'clear' => true]);
+
+// ---- calendrier des échéances
+$cal = acct_calendar(2027, '2026-12-22');
+check(array_column($cal, 'date') === (function ($d) { sort($d); return $d; })(array_column($cal, 'date')), 'calendrier : dans l’ordre des dates');
+$dates = array_column($cal, 'date', 'key');
+check([$dates['urssaf-2026-Q4'], $dates['urssaf-2027-Q1'], $dates['urssaf-2027-Q2'], $dates['urssaf-2027-Q3']] === ['2027-01-31', '2027-04-30', '2027-07-31', '2027-10-31'], 'calendrier 2027 : les quatre déclarations URSSAF, dont T4 2026 en janvier');
+check($dates['cfe-2027'] === '2027-12-15' && $dates['fe-emission'] === '2027-09-01', 'calendrier 2027 : CFE et facturation électronique');
+$vl = setting('acct_vl_rate');
+check((bool) $vl && !isset($dates['vl-2027']), 'versement libératoire déjà choisi : l’option n’est pas proposée');
+set_setting('acct_vl_rate', '0');
+check(array_column(acct_calendar(2027, '2026-12-22'), 'date', 'key')['vl-2027'] === '2027-09-30', 'sinon : dernier jour pour le choisir, le 30 septembre');
+set_setting('acct_vl_rate', $vl);
+$cal26 = array_column(acct_calendar(2026, '2026-12-22'), null, 'key');
+check($cal26['cfe-2026']['date'] === '2026-12-31' && !isset($cal26['impot-2026']), 'année de création : déclaration initiale de CFE au 31 décembre, pas de déclaration de revenus');
+acct_save_declaration(['period' => '2026-Q4', 'declared_at' => '2027-01-10', 'revenue_declared' => 0]);
+check(array_column(acct_calendar(2027, '2027-02-02'), 'done', 'key')['urssaf-2026-Q4'] === true && array_column(acct_calendar(2027, '2027-05-02'), 'late', 'key')['urssaf-2027-Q1'] === true, 'calendrier : déclarée = faite, dépassée sans déclaration = en retard');
+acct_save_declaration(['period' => '2026-Q4', 'clear' => true]);
+$ics = acct_ics($cal, '20261222T080000Z');
+check(substr_count($ics, 'BEGIN:VEVENT') === count($cal) && str_contains($ics, "DTSTART;VALUE=DATE:20270131\r\nDTEND;VALUE=DATE:20270201\r\n") && str_contains($ics, 'TRIGGER:-P7D'), 'fichier .ics : un événement par échéance, journée entière, rappels');
+check(max(array_map('strlen', explode("\r\n", $ics))) <= 75 && mb_check_encoding($ics, 'UTF-8') && str_contains(str_replace("\r\n ", '', $ics), 'autoentrepreneur.urssaf.fr\\, même à 0 €'), 'fichier .ics : lignes de 75 octets au plus, virgules échappées, accents intacts');
+$periodes('', 'quarter');
+
 // ---- exports
 $csv = acct_csv_ledger(2026);
 check(str_starts_with($csv, "\u{FEFF}\"N°\";") && str_contains($csv, '"590,00"') && str_contains($csv, "\"Total\";\"" . acct_money($total) . "\""), 'CSV du livre des recettes : BOM, virgule décimale, total');

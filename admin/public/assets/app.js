@@ -11,24 +11,12 @@ const NAV = [
   { group: null, items: [['settings', 'Réglages', 'settings']] },
 ];
 
-// gst.glsc.fr : espace StudioGLSC (mêmes pages et même connexion, menu réduit à l'activité du studio)
-const GST = document.querySelector('meta[name="glsc-instance"]')?.content === 'gst';
-const NAV_GST = [
-  { group: null, items: [['home', 'Accueil', 'layout-dashboard']] },
-  { group: 'Activité', items: [['studio', 'Demandes & projets', 'briefcase']] },
-  { group: 'Gestion', items: [['billing', 'Devis & factures', 'file-text'], ['accounting', 'Compta', 'wallet']] },
-];
-const LINKS = GST ? [['studio.glsc.fr', 'https://studio.glsc.fr'], ['Portail pro', 'https://pro.glsc.fr']] : [['Admin pro (devis, factures, compta)', 'https://gst.glsc.fr']];
-const HOME = GST ? 'home' : 'dashboard';
-const SITE = GST ? 'Admin pro' : 'Admin GLSC';
-const NAV_ACTIVE = GST ? NAV_GST : NAV;
-// logo StudioGLSC du kit de marque (fichiers d'origine, version claire ou sombre selon le thème)
-const logoGst = () => h('span', { class: 'logo-pair', role: 'img', 'aria-label': 'StudioGLSC' },
-  h('img', { class: 'logo-img logo-light', src: '/assets/gst-logo.svg', alt: '' }), h('img', { class: 'logo-img logo-dark', src: '/assets/gst-logo-sombre.svg', alt: '' }));
+const LINKS = [['Admin pro (devis, factures, compta)', 'https://gst.glsc.fr']];
+const HOME = 'dashboard';
 // Devis & factures, Compta et StudioGLSC vivent désormais sur gst.glsc.fr ; leurs pages restent joignables ici par l'adresse (#/billing, #/accounting, #/studio)
 // tant que l'import vers gst n'est pas validé, mais n'apparaissent plus dans le menu.
 const LEGACY = { studio: ['StudioGLSC', 'briefcase'], billing: ['Devis & factures', 'file-text'], accounting: ['Compta', 'wallet'] };
-const PAGES = Object.fromEntries([...NAV_ACTIVE.flatMap((g) => g.items.map(([id, label, ic]) => [id, { label, ic }])), ...(GST ? [] : Object.entries(LEGACY).map(([id, [label, ic]]) => [id, { label, ic }]))]);
+const PAGES = Object.fromEntries([...NAV.flatMap((g) => g.items.map(([id, label, ic]) => [id, { label, ic }])), ...Object.entries(LEGACY).map(([id, [label, ic]]) => [id, { label, ic }])]);
 
 const app = document.getElementById('app');
 let cleanup = null;
@@ -36,7 +24,7 @@ let navOpen = false;
 
 function shell() {
   const nav = h('nav', { class: 'nav', 'aria-label': 'Menu principal' },
-    NAV_ACTIVE.map((g) => h('div', { class: 'nav-group' },
+    NAV.map((g) => h('div', { class: 'nav-group' },
       g.group ? h('p', { class: 'nav-title' }, g.group) : null,
       g.items.map(([id, label, ic]) => h('a', { href: '#/' + id, class: 'nav-link', dataset: { page: id } }, icon(ic), h('span', {}, label))))),
     h('div', { class: 'nav-group' }, h('p', { class: 'nav-title' }, 'Liens'),
@@ -44,12 +32,12 @@ function shell() {
 
   const logout = h('button', { class: 'btn btn-ghost nav-logout', type: 'button', onclick: doLogout }, icon('log-out'), h('span', {}, 'Déconnexion'));
   const side = h('aside', { class: 'side', id: 'side' },
-    h('a', { class: 'brand', href: '#/' + HOME }, ...(GST ? [logoGst()] : [h('span', { class: 'brand-logo', 'aria-hidden': 'true' }, 'G'), h('span', {}, 'Admin', h('small', {}, 'glsc.fr'))])),
+    h('a', { class: 'brand', href: '#/' + HOME }, h('span', { class: 'brand-logo', 'aria-hidden': 'true' }, 'G'), h('span', {}, 'Admin', h('small', {}, 'glsc.fr'))),
     nav, logout);
 
   const burger = h('button', { class: 'icon-btn burger', type: 'button', 'aria-label': 'Ouvrir le menu', 'aria-controls': 'side', 'aria-expanded': 'false',
     onclick: () => toggleNav() }, icon('menu'));
-  const top = h('header', { class: 'topbar' }, burger, h('a', { class: 'brand brand-sm', href: '#/' + HOME }, ...(GST ? [logoGst()] : [h('span', { class: 'brand-logo', 'aria-hidden': 'true' }, 'G'), 'Admin'])));
+  const top = h('header', { class: 'topbar' }, burger, h('a', { class: 'brand brand-sm', href: '#/' + HOME }, h('span', { class: 'brand-logo', 'aria-hidden': 'true' }, 'G'), 'Admin'));
   const main = h('main', { class: 'main', id: 'main', tabindex: '-1' });
   const scrim = h('div', { class: 'scrim', onclick: () => toggleNav(false) });
   clear(app, top, side, scrim, main);
@@ -77,12 +65,12 @@ async function route() {
   const page = PAGES[id] ? id : HOME;
   toggleNav(false);
   document.querySelectorAll('.nav-link').forEach((a) => a.toggleAttribute('aria-current', a.dataset.page === page));
-  document.title = `${PAGES[page].label} · ${SITE}`;
+  document.title = `${PAGES[page].label} · Admin GLSC`;
   if (typeof cleanup === 'function') cleanup();
   cleanup = null;
   clear(ui.main, h('div', { class: 'loading' }, 'Chargement…'));
   try {
-    const mod = await import(`./modules/${GST && page === 'home' ? 'gst-home' : page}.js`);
+    const mod = await import(`./modules/${page}.js`);
     clear(ui.main);
     cleanup = await mod.render(ui.main);
   } catch (e) {

@@ -77,6 +77,11 @@ return [
         bill_set_status($id, str_in($b, 'status', 12, true), str_in($b, 'paid_at', 10, false, bill_today()), str_in($b, 'method', 30));
         return ['ok' => true];
     },
+    'POST billing/doc/reminder' => function () {
+        $b = body();
+        bill_add_reminder(int_in($b, 'id', 0, 1) ?: fail(422, 'Document invalide.'), str_in($b, 'level', 10, true), time());
+        return ['ok' => true];
+    },
     'POST billing/doc/derive' => function () {
         $b = body();
         $id = int_in($b, 'id', 0, 1) ?: fail(422, 'Document invalide.');

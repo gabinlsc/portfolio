@@ -207,6 +207,98 @@ function acct_period_rows(int $year, array $ledger, array $set, string $today): 
     return $rows;
 }
 
+/**
+ * Dernière période de l'année d'avant, encore à déclarer ou à payer alors que son échéance tombe dans l'année en cours (T4 ou décembre : 31 janvier).
+ * Sans elle, la déclaration de fin d'année disparaîtrait de l'écran le 1er janvier. Vide pour une année passée ou future.
+ * Sans date de création, une période sans encaissement n'est pas reportée : rien ne dit que l'activité existait déjà.
+ */
+function acct_carried_periods(int $year, array $set, string $today): array
+{
+    if ($year !== (int) substr($today, 0, 4)) return [];
+    return array_values(array_filter(acct_period_rows($year - 1, acct_ledger($year - 1), $set, $today),
+        fn ($p) => substr($p['due'], 0, 4) === (string) $year && $p['status'] !== 'paid' && ($set['start_date'] !== '' || $p['revenue'] !== 0 || $p['declared_at'])));
+}
+
+// ---------------------------------------------------------------- calendrier des échéances
+
+/** Dates réglementaires (service-public.gouv.fr : F23257, F23547, F23999, F36244, A15683), à revérifier chaque année. */
+const ACCT_CFE_PAYMENT = '12-15';
+const ACCT_CFE_FIRST_FORM = '12-31';
+const ACCT_VL_OPTION = '09-30';
+const ACCT_MONTHLY_OPTION = '10-31';
+const ACCT_EINVOICE_RECEIVE = '2026-09-01';
+const ACCT_EINVOICE_SEND = '2027-09-01';
+
+/**
+ * Échéances de l'année, de la plus proche de janvier à décembre : déclarations URSSAF (avec leur état), CFE, options, impôt, facturation électronique.
+ * type : urssaf | cfe | option | impot | facturation. done : rien à faire. Les périodes viennent d'acct_period_rows : même règle que l'onglet Déclarations.
+ */
+function acct_calendar(int $year, string $today): array
+{
+    $set = acct_settings();
+    $out = [];
+    $add = function (string $key, string $date, string $type, string $title, string $text, bool $done = false, ?array $period = null) use (&$out, $year, $today): void {
+        if (substr($date, 0, 4) !== (string) $year) return;
+        $out[] = ['key' => $key, 'date' => $date, 'type' => $type, 'title' => $title, 'text' => $text, 'done' => $done, 'late' => !$done && $type === 'urssaf' && $date < $today, 'period' => $period];
+    };
+    foreach ([$year - 1, $year] as $y) {
+        foreach (acct_period_rows($y, acct_ledger($y), $set, $today) as $p) {
+            $add('urssaf-' . $p['key'], $p['due'], 'urssaf', 'Déclarer ' . $p['label'],
+                'Chiffre d’affaires encaissé du ' . acct_date_fr($p['from']) . ' au ' . acct_date_fr($p['to']) . ', à déclarer sur autoentrepreneur.urssaf.fr, même à 0 €.',
+                in_array($p['status'], ['declared', 'paid'], true), $p);
+        }
+    }
+    $born = preg_match('/^\d{4}-\d{2}-\d{2}$/', $set['start_date']) ? (int) substr($set['start_date'], 0, 4) : null;
+    $active = $born === null || $year >= $born;
+    if ($born === $year) {
+        $add("cfe-$year", "$year-" . ACCT_CFE_FIRST_FORM, 'cfe', 'Déclaration initiale de CFE',
+            'Formulaire 1447-C-SD à déposer au service des impôts des entreprises. Tu es exonéré de CFE l’année de création, mais cette déclaration reste à faire.');
+    } elseif ($active) {
+        $add("cfe-$year", "$year-" . ACCT_CFE_PAYMENT, 'cfe', "Payer la CFE $year", 'La date exacte et le montant figurent sur ton avis, dans l’espace professionnel d’impots.gouv.fr.');
+    }
+    if ($active) {
+        if ($born !== $year) $add("impot-$year", "$year-04-01", 'impot', 'Préparer la déclaration de revenus', 'Rappel, pas une date limite : le calendrier exact paraît chaque printemps sur impots.gouv.fr. Reporte ton chiffre d’affaires de ' . ($year - 1) . '.');
+        if (!$set['vl_rate']) $add("vl-$year", "$year-" . ACCT_VL_OPTION, 'option', 'Option versement libératoire pour ' . ($year + 1), 'Dernier jour pour demander à payer l’impôt avec les cotisations l’année suivante, sous condition de revenu.');
+        if ($set['frequency'] === 'quarter') $add("mensuel-$year", "$year-" . ACCT_MONTHLY_OPTION, 'option', 'Option déclaration mensuelle pour ' . ($year + 1), 'Dernier jour pour demander à déclarer chaque mois l’année suivante.');
+    }
+    $add('fe-reception', ACCT_EINVOICE_RECEIVE, 'facturation', 'Facturation électronique : recevoir', 'Toutes les entreprises doivent pouvoir recevoir des factures électroniques, par une plateforme agréée.', ACCT_EINVOICE_RECEIVE < $today);
+    $add('fe-emission', ACCT_EINVOICE_SEND, 'facturation', 'Facturation électronique : émettre', 'Les micro-entreprises doivent émettre leurs factures par une plateforme agréée.');
+    usort($out, fn ($a, $b) => [$a['date'], $a['key']] <=> [$b['date'], $b['key']]);
+    return $out;
+}
+
+function acct_date_fr(string $iso): string
+{
+    return ltrim(substr($iso, 8, 2), '0') . ' ' . acct_month_name((int) substr($iso, 5, 2)) . ' ' . substr($iso, 0, 4);
+}
+
+/** Calendrier au format iCalendar (RFC 5545) : journées entières, rappels 7 jours et 1 jour avant. Aucun montant ni nom de client dedans. */
+function acct_ics(array $events, string $stamp): string
+{
+    $esc = fn (string $t) => str_replace(["\\", ';', ',', "\n"], ["\\\\", '\;', '\,', '\n'], $t);
+    $fold = function (string $line): string { // 75 octets au plus par ligne, sans couper un caractère
+        $out = '';
+        $len = 0;
+        foreach (mb_str_split($line) as $c) {
+            if ($len + strlen($c) > 74) { $out .= "\r\n "; $len = 1; }
+            $out .= $c;
+            $len += strlen($c);
+        }
+        return $out;
+    };
+    $lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//StudioGLSC//gst//FR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Échéances StudioGLSC'];
+    foreach ($events as $e) {
+        $day = str_replace('-', '', $e['date']);
+        array_push($lines, 'BEGIN:VEVENT', 'UID:' . $e['key'] . '@gst.glsc.fr', "DTSTAMP:$stamp", "DTSTART;VALUE=DATE:$day",
+            'DTEND;VALUE=DATE:' . (new DateTimeImmutable($e['date']))->modify('+1 day')->format('Ymd'),
+            'SUMMARY:' . $esc($e['title']), 'DESCRIPTION:' . $esc($e['text']), 'TRANSP:TRANSPARENT');
+        foreach (['-P7D', '-P1D'] as $before) array_push($lines, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' . $esc($e['title']), "TRIGGER:$before", 'END:VALARM');
+        $lines[] = 'END:VEVENT';
+    }
+    $lines[] = 'END:VCALENDAR';
+    return implode("\r\n", array_map($fold, $lines)) . "\r\n";
+}
+
 // ---------------------------------------------------------------- dépenses
 
 function acct_expense_row(array $b): array
@@ -249,15 +341,17 @@ function acct_overview(int $year, string $today): array
     $unpaid = $pdo->query("SELECT COUNT(*) n, COALESCE(SUM(total), 0) s FROM bill_docs WHERE kind = 'invoice' AND test = 0 AND status = 'issued'")->fetch();
     $overdue = $pdo->prepare("SELECT COUNT(*) FROM bill_docs WHERE kind = 'invoice' AND test = 0 AND status = 'issued' AND due_date < ?");
     $overdue->execute([$today]);
-    $todo = array_values(array_filter($periods, fn ($p) => in_array($p['status'], ['todo', 'late'], true)));
+    $carry = acct_carried_periods($year, $set, $today);
+    $all = array_merge($carry, $periods);
+    $todo = array_values(array_filter($all, fn ($p) => in_array($p['status'], ['todo', 'late'], true)));
     $next = null;
-    foreach ($periods as $p) if (in_array($p['status'], ['open', 'todo', 'late'], true) && ($next === null || $p['due'] < $next['due'])) $next = $p;
+    foreach ($all as $p) if (in_array($p['status'], ['open', 'todo', 'late'], true) && ($next === null || $p['due'] < $next['due'])) $next = $p;
     return [
         'year' => $year, 'settings' => $set, 'revenue' => $revenue, 'months' => array_values($months), 'count' => count($ledger),
         'contributions' => $contrib, 'expenses_total' => $spent, 'net' => $revenue - $contrib - $spent,
         'expenses_by_category' => $byCat, 'top_clients' => array_slice($clients, 0, 5, true),
         'unpaid' => ['count' => (int) $unpaid['n'], 'total' => (int) $unpaid['s'], 'overdue' => (int) $overdue->fetchColumn()],
-        'periods' => $periods, 'next' => $next, 'to_declare' => count($todo),
+        'periods' => $periods, 'carry' => $carry, 'next' => $next, 'to_declare' => count($todo),
         'thresholds' => ['ceiling' => $set['ceiling'] * 100, 'vat_base' => $set['vat_base'] * 100, 'vat_major' => $set['vat_major'] * 100],
         'years' => acct_years(),
     ];

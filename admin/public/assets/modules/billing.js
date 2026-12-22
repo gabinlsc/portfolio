@@ -70,13 +70,26 @@ async function tripleCheck({ what, phrase }) {
   });
 }
 
-export async function render(root) {
-  const state = { tab: 'quotes', data: null };
+/** params (facultatif, gst) : tab=…, doc=ID, relance=ID, ou new=quote|invoice avec client=ID et subject=…. */
+export async function render(root, params) {
+  const asked = params?.get('tab');
+  const state = { tab: ['quotes', 'invoices', 'clients', 'settings', 'guide'].includes(asked) ? asked : 'quotes', data: null };
   const box = h('div', {});
   root.append(box);
   const load = async () => { state.data = await api('billing/overview'); draw(); };
   const draw = () => box.replaceChildren(view(state, load, draw));
   await load();
+  const id = Number(params?.get('doc') || params?.get('relance') || 0);
+  const doc = id && state.data.docs.find((x) => x.id === id);
+  if (doc) {
+    state.tab = doc.kind === 'quote' ? 'quotes' : 'invoices';
+    draw();
+    if (params.has('relance')) mailModal(await api(`billing/doc?id=${id}`), doc.kind === 'quote' ? 'quote' : 1);
+    else openDoc(state, load, id);
+  } else if (['quote', 'invoice'].includes(params?.get('new'))) {
+    const client = state.data.clients.find((c) => c.id === Number(params.get('client')));
+    if (client) editDoc(state, load, { kind: params.get('new'), client_id: client.id, subject: (params.get('subject') || '').slice(0, 160) });
+  }
 }
 
 function view(state, load, draw) {
@@ -115,7 +128,7 @@ function docsView(state, load, kind) {
       h('thead', {}, h('tr', {}, ['Numéro', 'Client', 'Objet', 'Date', 'Montant', 'Statut', ''].map((t) => h('th', { scope: 'col' }, t)))),
       h('tbody', {}, rows.map((r) => h('tr', {},
         h('td', {}, h('b', {}, r.number || 'Brouillon'), r.test ? [' ', pill('TEST', 'banana', 'pill-sm')] : null, r.parent_number ? h('small', { class: 'muted' }, ` · ${r.parent_number}`) : null),
-        h('td', {}, r.client), h('td', { class: 'clamp' }, r.kind === 'invoice' && r.subtype !== 'full' ? `${SUBTYPE[r.subtype] || ''} · ${r.subject}` : r.subject || '—'),
+        h('td', {}, r.client), h('td', { class: 'clamp' }, r.kind === 'invoice' && r.subtype !== 'full' && SUBTYPE[r.subtype] ? `${SUBTYPE[r.subtype]} · ${r.subject}` : r.subject || '—'),
         h('td', { class: 'nowrap' }, dateShort(r.issue_date)), h('td', { class: 'nowrap' }, eur(r.total)), h('td', {}, statusPill(r)),
         h('td', { class: 'nowrap' }, btn('Ouvrir', () => openDoc(state, load, r.id), { iconName: 'file-text' })))))))
     : emptyState(kind === 'quote' ? 'Aucun devis pour l’instant. Crée-en un : choisis un client, ajoute des lignes depuis le catalogue, puis émets-le.' : 'Aucune facture. Elles se créent à partir d’un devis accepté (acompte, solde ou facture complète).');
@@ -205,6 +218,7 @@ async function openDoc(state, load, id) {
   if (v.kind === 'quote' && v.status === 'issued') {
     buttons.push(btn('Marquer accepté', () => act('billing/doc/status', { status: 'accepted' }, 'Devis accepté ✓'), { iconName: 'circle-check' }));
     buttons.push(btn('Marquer refusé', () => act('billing/doc/status', { status: 'refused' }, 'Devis refusé')));
+    buttons.push(btn('Relancer', () => mailModal(v, 'quote'), { iconName: 'send' }));
   }
   if (v.kind === 'quote' && (v.status === 'issued' || v.status === 'accepted')) {
     const live = kids.filter((k) => k.status !== 'credited');
@@ -241,7 +255,8 @@ async function openDoc(state, load, id) {
     }, { kind: 'danger', iconName: 'trash-2' }));
   }
   const actions = h('div', { class: 'btn-row doc-actions' }, buttons);
-  const close = modal({ title: v.number ? `${docTitle(v)} ${v.number}` : `${docTitle(v)} (brouillon)`, body: h('div', { class: 'stack' }, actions, sheetBox), wide: true });
+  const sent = v.reminders?.length ? h('p', { class: 'muted doc-actions' }, `Relancé ${v.reminders.length > 1 ? `${v.reminders.length} fois, la dernière ` : ''}le ${dateLong(new Date(v.reminders[0].sent_at * 1000).toLocaleDateString('sv-SE'))}.`) : null;
+  const close = modal({ title: v.number ? `${docTitle(v)} ${v.number}` : `${docTitle(v)} (brouillon)`, body: h('div', { class: 'stack' }, actions, sent, sheetBox), wide: true });
 }
 
 // ---------------------------------------------------------------- e-mails types (envoi et relances)
@@ -254,6 +269,7 @@ function mailParts(v, level) {
     if (v.kind === 'quote') return [`Devis ${num} — ${v.subject || 'votre projet'}`, `${hello}\n\nSuite à notre échange, veuillez trouver ci-joint le devis ${num}${v.subject ? ` pour ${v.subject}` : ''}, d’un montant de ${total} (TVA non applicable, article 293 B du CGI).\n\nIl est valable jusqu’au ${dateLong(v.valid_until)}. Pour l’accepter, retournez-le moi signé avec la mention « Bon pour accord » ; un simple e-mail de confirmation avec cette mention convient aussi.\n\nJe reste à votre disposition pour toute question.\n\n${sign}`];
     return [`Facture ${num} — ${v.subject || ''}`.trim(), `${hello}\n\nVeuillez trouver ci-joint la facture ${num} d’un montant de ${total}${v.due_date ? `, à régler ${v.due_date === v.issue_date ? 'à réception' : `avant le ${dateLong(v.due_date)}`}` : ''} par virement${s.iban ? ` (coordonnées bancaires sur la facture)` : ''}, en rappelant la référence ${num}.\n\nMerci pour votre confiance.\n\n${sign}`];
   }
+  if (level === 'quote') return [`Votre devis ${num} — ${v.subject || 'votre projet'}`, `${hello}\n\nJe reviens vers vous au sujet du devis ${num}${v.subject ? ` pour ${v.subject}` : ''}, d’un montant de ${total}, envoyé le ${dateLong(v.issue_date)}.\n\nAvez-vous des questions, ou un point à ajuster avant de vous décider ?${v.valid_until && v.valid_until >= todayIso() ? ` Il reste valable jusqu’au ${dateLong(v.valid_until)}.` : ''}\n\n${sign}`];
   const late = v.due_date ? Math.max(0, Math.round((new Date(todayIso() + 'T12:00') - new Date(v.due_date + 'T12:00')) / 86400000)) : 0;
   const base = `la facture ${num} d’un montant de ${total}, échue le ${dateLong(v.due_date)}${late ? ` (${late} jour${late > 1 ? 's' : ''} de retard)` : ''}`;
   if (level === 1) return [`Rappel — facture ${num}`, `${hello}\n\nSauf erreur ou oubli de ma part, ${base}, ne m’est pas encore parvenue.\n\nPourriez-vous procéder au règlement par virement en indiquant la référence ${num} ? Si le paiement a été effectué entre-temps, merci de ne pas tenir compte de ce message.\n\n${sign}`];
@@ -267,13 +283,14 @@ function mailModal(v, level) {
   const bodyBox = h('textarea', { class: 'input', rows: 14, 'aria-label': 'Message' });
   const paint = () => { const [sj, bd] = mailParts(v, cur); subject.value = sj; bodyBox.value = bd; };
   const mk = () => segmented([[1, 'Rappel amical'], [2, 'Relance ferme'], [3, 'Mise en demeure']], cur, (x) => { cur = x; paint(); const n = mk(); sel.replaceWith(n); sel = n; }, 'Niveau de relance');
-  let sel = level === 'send' ? null : mk();
+  let sel = level === 'send' || level === 'quote' ? null : mk();
   const mail = () => `mailto:${encodeURIComponent(v.client.email || '')}?subject=${encodeURIComponent(subject.value)}&body=${encodeURIComponent(bodyBox.value)}`;
   paint();
-  modal({ title: level === 'send' ? `E-mail d’envoi — ${v.number}` : `Relance — ${v.number}`, wide: true, body: h('div', { class: 'stack' },
+  const noted = level === 'send' ? null : btn('Marquer comme envoyée', async () => { if (await attempt(() => api('billing/doc/reminder', { body: { id: v.id, level: String(cur) } }), 'Relance notée : elle sera proposée de nouveau dans 7 jours')) close(); }, { iconName: 'circle-check' });
+  const close = modal({ title: level === 'send' ? `E-mail d’envoi — ${v.number}` : `Relance — ${v.number}`, wide: true, body: h('div', { class: 'stack' },
     sel, h('label', { class: 'field' }, h('span', {}, 'Objet'), subject), h('label', { class: 'field' }, h('span', {}, 'Message (modifiable)'), bodyBox),
     h('div', { class: 'btn-row' }, btn('Copier le message', () => copy(bodyBox.value, 'Message copié'), { kind: 'primary', iconName: 'copy' }), btn('Copier l’objet', () => copy(subject.value, 'Objet copié'), { iconName: 'copy' }),
-      h('a', { class: 'btn', href: mail() }, icon('send'), h('span', {}, 'Ouvrir dans ma messagerie'))),
+      h('a', { class: 'btn', href: mail(), onclick: (e) => { e.currentTarget.href = mail(); } }, icon('send'), h('span', {}, 'Ouvrir dans ma messagerie')), noted),
     h('small', { class: 'muted' }, v.client.email ? `Destinataire : ${v.client.email}. Pense à joindre le PDF (Imprimer / PDF).` : 'Pense à joindre le PDF (Imprimer / PDF).')) });
 }
 

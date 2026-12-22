@@ -34,7 +34,7 @@ function page_head(string $title, bool $csrf = false): void
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="theme-color" content="<?= $gst ? '#2447D6' : '#FFFDF0' ?>" />
+  <meta name="theme-color" content="<?= $gst ? '#0a0a0a' : '#FFFDF0' ?>" />
   <meta name="glsc-instance" content="<?= $gst ? 'gst' : 'admin' ?>" />
 <?php if ($csrf): ?>
   <meta name="csrf-token" content="<?= e(csrf_token()) ?>" />
@@ -42,7 +42,6 @@ function page_head(string $title, bool $csrf = false): void
   <title><?= e($title) ?></title>
   <link rel="icon" href="/assets/<?= $gst ? 'favicon-gst.svg' : 'favicon.svg' ?>" type="image/svg+xml" />
 <?php if ($gst): ?>
-  <link rel="stylesheet" href="<?= asset('/assets/admin.css') ?>" />
   <link rel="stylesheet" href="<?= asset('/assets/gst.css') ?>" />
 <?php else: ?>
   <link rel="stylesheet" href="<?= asset('/_glsc/fonts.css') ?>" />
@@ -58,7 +57,7 @@ function page_app(): void
     ?>
 <body class="app">
   <div id="app" aria-live="polite"><p class="boot">Chargement…</p></div>
-  <script type="module" src="<?= asset('/assets/app.js') ?>"></script>
+  <script type="module" src="<?= asset(is_gst() ? '/assets/gst-app.js' : '/assets/app.js') ?>"></script>
 </body>
 </html>
 <?php
@@ -73,8 +72,7 @@ function page_login(): void
 <body class="login-page">
   <main class="login-card">
 <?php if ($gst): ?>
-    <img class="logo-img logo-light" src="/assets/gst-logo.svg" alt="StudioGLSC" />
-    <img class="logo-img logo-dark" src="/assets/gst-logo-sombre.svg" alt="" />
+    <img class="logo-img" src="/assets/gst-logo-sombre.svg" alt="StudioGLSC" />
 <?php else: ?>
     <div class="login-logo" aria-hidden="true">G</div>
 <?php endif; ?>

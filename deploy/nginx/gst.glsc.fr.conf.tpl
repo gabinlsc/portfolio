@@ -8,7 +8,9 @@ server {
     client_max_body_size 2m;
 
     # fichiers statiques de l'interface (pas de données dedans)
-    location ^~ /assets/ { try_files $uri =404; expires 7d; }
+    # les scripts se revalident à chaque visite (304 si rien n'a changé) : jamais une page récente avec un ancien module
+    location ~ ^/assets/.+\.js$ { try_files $uri =404; add_header Cache-Control "no-cache"; }
+    location /assets/ { try_files $uri =404; expires 7d; }
     location ^~ /_glsc/ { try_files $uri =404; expires 30d; }
 
     location = /login {

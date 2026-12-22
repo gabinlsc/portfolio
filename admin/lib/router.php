@@ -20,7 +20,7 @@ function api_routes(): array
     if ($routes !== null) return $routes;
     $routes = [];
     // l'espace StudioGLSC (gst.glsc.fr) n'expose que ses propres modules : rien du reste de l'admin
-    $only = glsc_instance() === 'gst' ? ['billing', 'accounting', 'studio', 'gst'] : null;
+    $only = glsc_instance() === 'gst' ? ['billing', 'accounting', 'studio', 'prospects', 'gst'] : null;
     foreach (glob(__DIR__ . '/modules/*.php') as $file) {
         if ($only !== null && !in_array(basename($file, '.php'), $only, true)) continue;
         $routes += (require $file);

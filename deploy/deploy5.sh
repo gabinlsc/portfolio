@@ -55,7 +55,7 @@ else
   SRC="$(find "$WORK" -mindepth 1 -maxdepth 1 -type d | head -1)"
 fi
 for f in deploy/deploy4.sh admin/lib/router.php admin/lib/click.php admin/public/index.php admin/public/assets/app.js \
-         admin/public/assets/admin.css admin/public/assets/gst.css admin/public/assets/favicon-gst.svg admin/gst/index.php admin/bin/glsc-gst-import admin/click/index.php admin/bin/glsc-admin-setup admin/collector/glsc_admin_collect.py admin/collector/glsc_cards.py admin/bin/glsc-recap admin/bin/glsc-backup-setup \
+         admin/public/assets/admin.css admin/public/assets/gst.css admin/public/assets/gst-app.js admin/public/assets/favicon-gst.svg admin/gst/index.php admin/bin/glsc-gst-import admin/click/index.php admin/bin/glsc-admin-setup admin/collector/glsc_admin_collect.py admin/collector/glsc_cards.py admin/bin/glsc-recap admin/bin/glsc-backup-setup \
          admin/systemd/glsc-admin-collect.service admin/systemd/glsc-admin-collect.timer admin/systemd/glsc-admin-queue.path \
          admin/systemd/glsc-admin-queue.service admin/systemd/glsc-deploy.path admin/systemd/glsc-deploy.service admin/systemd/glsc-backup.service admin/systemd/glsc-backup.timer deploy/nginx/glsc-log.conf deploy/nginx/glsc-admin-php.inc.tpl \
          deploy/nginx/admin.glsc.fr.conf.tpl deploy/nginx/click.glsc.fr.conf.tpl deploy/nginx/gst.glsc.fr.conf.tpl deploy/nginx/acme-only.conf.tpl assets/_glsc/fonts.css \

@@ -25,14 +25,18 @@ Données (jamais effacées par les scripts) :
 
 ## gst.glsc.fr : admin pro (StudioGLSC)
 
-Même code que l'admin (`GLSC_ADMIN_INSTANCE=gst`, posé par `gst/index.php`), mais un espace à part, aux couleurs du kit de marque StudioGLSC (`public/assets/gst.css`, thème clair et sombre) :
+Même code que l'admin (`GLSC_ADMIN_INSTANCE=gst`, posé par `gst/index.php`), mais un espace à part, avec sa propre interface (thème sombre seulement) : `public/assets/gst-app.js` (barre du haut et navigation), `gst.css` (feuille complète, `admin.css` n'y est pas chargé) et `gst-ui.js`. Les pages Devis & factures, Compta et Demandes & projets restent partagées avec l'admin :
 
 - **Identifiants séparés** : `/etc/glsc-gst/auth.json`, créé par `glsc-admin-setup --gst` (mot de passe, 2FA et codes de secours propres à gst). Même mécanisme de connexion que l'admin (verrouillage, sessions de 2 h, CSRF) ; les cookies sont par domaine, une connexion à l'un n'ouvre pas l'autre.
 - **Données séparées** : `/var/lib/glsc-gst/app/app.db` (même schéma, migrations identiques, sans le kanban ni les liens d'exemple). Comprise dans la sauvegarde chiffrée avec `/etc/glsc-gst`.
-- **Modules** : `billing` (Devis & factures), `accounting` (Compta), `studio` (demandes et projets clients) et `gst` (accueil : ce qui demande une action). Aucune autre route de l'admin n'existe sur gst (le routeur ne charge que ces modules), ni fichiers partagés, ni webhook GitHub.
+- **Modules** : `billing` (Devis & factures), `accounting` (Compta), `studio` (demandes et projets clients), `prospects` et `gst` (accueil : ce qui demande une action). Aucune autre route de l'admin n'existe sur gst (le routeur ne charge que ces modules), ni fichiers partagés, ni webhook GitHub.
+- **Accueil** : la liste « À faire » est calculée par `gst_actions()` (`lib/gst.php`) : déclarations URSSAF, factures en retard, messages et demandes, devis acceptés à facturer, devis sans réponse depuis 7 jours, rappels de prospects, brouillons. « Marquer comme envoyée » sur une relance la met en pause 7 jours (table `bill_reminders`).
+- **Prospects** : table `prospects` (migration 5), code dans `lib/prospects.php`. Les demandes de studio.glsc.fr figurent sur le même tableau mais restent dans leur service. « Coller une liste » ajoute plusieurs prospects d'un coup, sans doublon.
+- **Échéances** : `acct_calendar()` (`lib/accounting.php`) réunit déclarations URSSAF, CFE, options, impôt et facturation électronique ; export `.ics` sans montant ni nom de client. Les constantes `ACCT_*` sont à revérifier chaque année sur service-public.gouv.fr.
+- **Liens directs** : `#/billing?doc=ID`, `?relance=ID`, `?new=quote&client=ID`, `#/accounting?declare=2026-Q4`, `#/studio?project=ID`, `#/prospects?fiche=ID`.
 - **Partagé en lecture avec l'admin** : jeton du service studio (`/etc/glsc-admin/studio-token`), mesures de la sonde (`/var/lib/glsc-admin/pub`) et file d'alertes Discord.
 - **Première mise en service** : enregistrement DNS A `gst.glsc.fr`, relancer deploy5 (ou laisser le déploiement automatique), puis `glsc-admin-setup --gst`, `glsc-gst-import --dry-run` et `glsc-gst-import`. L'import refuse de tourner si gst contient déjà des données et ne modifie jamais la base de l'admin. Dans l'admin, Devis & factures, Compta et StudioGLSC ne sont plus au menu (lien « Admin pro » à la place) ; leurs pages restent joignables par `#/billing`, `#/accounting` et `#/studio` jusqu'au retrait du code, après validation de l'import. Les alertes Discord de demandes et de messages clients mènent à gst.glsc.fr.
-- Tests : `php admin/tests/gst_test.php`.
+- Tests : `php admin/tests/gst_test.php` et `php admin/tests/prospects_test.php`.
 
 ## Devis & factures
 

@@ -62,7 +62,7 @@ console.log(`icons.js : ${names.size} icônes`);
 
 // ---------------------------------------------------------------- admin.glsc.fr : module ES icon(nom)
 const ADMIN = new URL('../admin/public/assets/', import.meta.url);
-const adminFiles = ['app.js', 'lib.js', ...readdirSync(new URL('modules/', ADMIN)).map((f) => `modules/${f}`)];
+const adminFiles = ['app.js', 'gst-app.js', 'lib.js', ...readdirSync(new URL('modules/', ADMIN)).map((f) => `modules/${f}`)];
 const adminNames = new Set();
 for (const file of adminFiles) {
   const src = readFileSync(new URL(file, ADMIN), 'utf8');

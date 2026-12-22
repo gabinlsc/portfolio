@@ -46,6 +46,7 @@ return [
         acct_save_declaration(body());
         return ['ok' => true];
     },
+    'GET accounting/calendar' => fn () => ['year' => acct_year_param(), 'today' => date('Y-m-d'), 'events' => acct_calendar(acct_year_param(), date('Y-m-d'))],
     // Téléchargements (toujours en pièce jointe)
     'GET accounting/export' => function () {
         $type = (string) ($_GET['type'] ?? '');
@@ -55,6 +56,8 @@ return [
             'expenses' => [acct_csv_expenses($year), 'text/csv; charset=utf-8', "depenses-$year.csv"],
             'invoices' => [acct_csv_invoices($year), 'text/csv; charset=utf-8', "factures-$year.csv"],
             'archive' => [json_encode(acct_archive(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), 'application/json; charset=utf-8', 'archive-compta-' . date('Y-m-d') . '.json'],
+            // l'année demandée et la suivante (fin décembre, la prochaine déclaration est en janvier), seulement ce qui reste à venir : réimporter le fichier ne recrée pas les échéances passées
+            'calendar' => [acct_ics(array_values(array_filter(array_merge(acct_calendar($year, date('Y-m-d')), acct_calendar($year + 1, date('Y-m-d'))), fn ($e) => !$e['done'] && $e['date'] >= date('Y-m-d'))), gmdate('Ymd\\THis\\Z')), 'text/calendar; charset=utf-8', 'echeances.ics'],
             default => fail(422, 'Export inconnu.'),
         };
         header('Content-Type: ' . $mime);

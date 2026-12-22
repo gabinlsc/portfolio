@@ -34,15 +34,15 @@ check(!file_exists("$root/admin/app/app.db"), 'la base de l’admin n’est pas 
 
 // ---- routes : seulement les modules de l'espace StudioGLSC
 $routes = api_routes();
-foreach (['GET billing/overview', 'GET accounting/overview', 'GET studio/overview', 'GET gst/home'] as $k) check(isset($routes[$k]), "route $k disponible");
+foreach (['GET billing/overview', 'GET accounting/overview', 'GET studio/overview', 'GET gst/home', 'GET prospects/list', 'POST prospects/save'] as $k) check(isset($routes[$k]), "route $k disponible");
 foreach (['GET kanban/boards', 'GET dashboard/summary', 'GET health/overview', 'GET files/list', 'POST deploy/redeploy'] as $k) check(!isset($routes[$k]), "route $k absente de gst");
 $names = array_map(fn ($k) => explode('/', explode(' ', $k)[1])[0], array_keys($routes));
-check(array_diff(array_unique($names), ['billing', 'accounting', 'studio', 'gst']) === [], 'aucun autre module chargé');
+check(array_diff(array_unique($names), ['billing', 'accounting', 'studio', 'prospects', 'gst']) === [], 'aucun autre module chargé');
 
 // ---- accueil
 bill_set_test_mode(false);
 $home = $routes['GET gst/home']();
-check($home['revenue'] === 0 && $home['drafts'] === 0 && $home['studio']['down'] !== null, 'accueil : à zéro, service studio absent signalé sans planter');
+check($home['revenue'] === 0 && $home['quotes_open']['count'] === 0 && $home['studio_down'] !== null, 'accueil : à zéro, service studio absent signalé sans planter');
 check(in_array('ton SIRET (14 chiffres valides)', $home['seller_missing'], true), 'accueil : coordonnées à compléter listées');
 
 // ---- import depuis l'admin

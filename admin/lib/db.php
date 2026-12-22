@@ -115,6 +115,18 @@ function migrate(PDO $pdo): void
             CREATE TABLE bill_declarations (period TEXT PRIMARY KEY, declared_at TEXT, revenue_declared INTEGER, paid_at TEXT, amount_paid INTEGER,
                 note TEXT NOT NULL DEFAULT '', updated INTEGER NOT NULL);
             SQL,
+        // 5 : prospects (gst) et relances notées sur un devis ou une facture
+        5 => <<<SQL
+            CREATE TABLE prospects (id INTEGER PRIMARY KEY, name TEXT NOT NULL, need TEXT NOT NULL DEFAULT '', amount INTEGER NOT NULL DEFAULT 0,
+                stage TEXT NOT NULL DEFAULT 'todo' CHECK (stage IN ('todo', 'contacted', 'quote', 'won', 'lost')), source TEXT NOT NULL DEFAULT 'autre',
+                contact TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '', handle TEXT NOT NULL DEFAULT '',
+                follow_up TEXT, note TEXT NOT NULL DEFAULT '', client_id INTEGER REFERENCES bill_clients(id) ON DELETE SET NULL,
+                stage_at INTEGER NOT NULL, created INTEGER NOT NULL, updated INTEGER NOT NULL);
+            CREATE INDEX prospects_stage ON prospects(stage);
+            CREATE TABLE bill_reminders (id INTEGER PRIMARY KEY, doc_id INTEGER NOT NULL REFERENCES bill_docs(id) ON DELETE CASCADE,
+                level TEXT NOT NULL, sent_at INTEGER NOT NULL);
+            CREATE INDEX bill_reminders_doc ON bill_reminders(doc_id);
+            SQL,
     ];
     $current = (int) $pdo->query('PRAGMA user_version')->fetchColumn();
     foreach ($steps as $version => $sql) {

@@ -19,19 +19,29 @@ const CATEGORY_LABEL = Object.fromEntries(CATEGORIES);
 const ACTIVITIES = [['bnc', 'Prestations libérales (BNC)'], ['bic_services', 'Prestations commerciales ou artisanales (BIC)'], ['bic_vente', 'Vente de marchandises (BIC)']];
 const PERIOD_STATUS = { open: ['En cours', 'sky'], todo: ['À déclarer', 'banana'], late: ['En retard', 'coral'], declared: ['Déclarée, à payer', 'peach'], paid: ['Payée', 'mint'] };
 
-export async function render(root) {
-  const state = { tab: 'dashboard', year: new Date().getFullYear(), data: null };
+/** params (facultatif, gst) : tab=…, ou declare=PÉRIODE (« 2026-Q4 », « 2026-11 ») pour ouvrir directement la déclaration. */
+export async function render(root, params) {
+  const key = /^\d{4}-(Q[1-4]|\d{2})$/.test(params?.get('declare') || '') ? params.get('declare') : null;
+  const asked = params?.get('tab');
+  const state = { tab: key ? 'declarations' : ['ledger', 'expenses', 'declarations', 'exports', 'settings'].includes(asked) ? asked : 'dashboard', year: new Date().getFullYear(), data: null };
   const box = h('div', {});
   root.append(box);
   const load = async () => { state.data = await api(`accounting/overview?year=${state.year}`); draw(); };
   const draw = () => box.replaceChildren(view(state, load, draw));
   await load();
+  if (!key) return;
+  const find = () => periodsOf(state.data).find((p) => p.key === key);
+  if (!find()) { state.year = Number(key.slice(0, 4)); await load(); }
+  if (find()) declarationForm(find(), load);
 }
+
+/** Périodes à montrer : celles de l'année, précédées de la dernière de l'année d'avant tant qu'elle n'est pas réglée. */
+const periodsOf = (d) => [...(d.carry || []), ...d.periods];
 
 function view(state, load, draw) {
   const d = state.data;
   const tabs = segmented([['dashboard', 'Tableau de bord'], ['ledger', 'Recettes'], ['expenses', 'Dépenses'], ['declarations', 'Déclarations'], ['exports', 'Exports'], ['settings', 'Réglages']], state.tab, (v) => { state.tab = v; draw(); }, 'Section');
-  const year = h('select', { class: 'input input-sm', 'aria-label': 'Année' }, d.years.map((y) => h('option', { value: y, selected: y === state.year || null }, String(y))));
+  const year = h('select', { class: 'input input-sm', 'aria-label': 'Année' }, (d.years.includes(state.year) ? d.years : [...d.years, state.year].sort((a, b) => b - a)).map((y) => h('option', { value: y, selected: y === state.year || null }, String(y))));
   year.addEventListener('change', () => { state.year = Number(year.value); load(); });
   const head = sectionHead('Compta', 'Recettes encaissées, dépenses, cotisations à déclarer et plafonds de ta micro-entreprise.', tabs, state.tab === 'settings' ? null : year);
   const body = { dashboard: () => dashboardView(state, load, draw), ledger: () => ledgerView(state), expenses: () => expensesView(state, load), declarations: () => declarationsView(state, load), exports: () => exportsView(state), settings: () => settingsView(state, load) }[state.tab]();
@@ -160,7 +170,7 @@ function expenseForm(e, year, done) {
 // ---------------------------------------------------------------- déclarations
 function declarationsView(state, load) {
   const d = state.data, s = d.settings;
-  const rows = d.periods.map((p) => {
+  const rows = periodsOf(d).map((p) => {
     const [label, color] = PERIOD_STATUS[p.status];
     return h('tr', {}, h('td', {}, h('b', {}, p.label)), h('td', { class: 'nowrap' }, eur(p.revenue)), h('td', { class: 'nowrap' }, eur(p.contribution), p.vl ? h('small', { class: 'muted' }, ` (dont ${eur(p.vl)} d’impôt)`) : null),
       h('td', { class: 'nowrap' }, dateShort(p.due)), h('td', {}, pill(label, color, 'pill-sm'), p.paid_at ? h('small', { class: 'muted' }, ` ${dateShort(p.paid_at)}`) : null),
@@ -170,7 +180,7 @@ function declarationsView(state, load) {
     h('thead', {}, h('tr', {}, ['Période', 'CA encaissé', 'Cotisations estimées', 'À déclarer avant', 'État', ''].map((t) => h('th', { scope: 'col' }, t)))), h('tbody', {}, rows)));
   const depuis = s.start_date ? h('p', { class: 'muted small' }, `Activité créée le ${dateLong(s.start_date)} : les périodes terminées avant cette date n’ont pas à être déclarées et ne sont pas affichées.`) : null;
   return h('div', { class: 'stack' },
-    h('p', { class: 'muted' }, `Déclaration ${s.frequency === 'month' ? 'mensuelle' : 'trimestrielle'} du chiffre d’affaires encaissé, à faire sur autoentrepreneur.urssaf.fr, même quand il est à 0 €. Cotisations estimées : ${s.rate} %${s.extra_rate ? ` + ${s.extra_rate} %` : ''}${s.acre ? `, ACRE −${s.acre} %` : ''}${s.vl_rate ? `, versement libératoire ${s.vl_rate} %` : ''}.`),
+    h('p', { class: 'muted' }, `Déclaration ${s.frequency === 'month' ? 'mensuelle' : 'trimestrielle'} du chiffre d’affaires encaissé, à faire sur autoentrepreneur.urssaf.fr, même quand il est à 0 €. Cotisations estimées : ${String(s.rate).replace('.', ',')} %${s.extra_rate ? ` + ${s.extra_rate} %` : ''}${s.acre ? `, ACRE −${s.acre} %` : ''}${s.vl_rate ? `, versement libératoire ${s.vl_rate} %` : ''}.`),
     rows.length ? table : h('p', { class: 'muted' }, `Aucune période à déclarer en ${d.year}.`),
     depuis,
     h('p', { class: 'muted small' }, 'Ici tu notes ce que tu as déclaré et payé : l’outil ne se connecte pas à l’URSSAF. Le montant exact à payer est celui affiché par l’URSSAF au moment de déclarer.'));
@@ -213,7 +223,7 @@ function printSummary(d, year) {
       h('tbody', {}, d.months.map((v, i) => h('tr', {}, h('td', {}, MONTHS[i]), h('td', { class: 'num' }, eur(v)))))),
     h('div', { class: 'sheet-total' }, h('span', {}, 'Chiffre d’affaires encaissé'), h('b', {}, eur(d.revenue))),
     h('table', { class: 'sheet-table' }, h('tbody', {},
-      h('tr', {}, h('td', {}, `Cotisations estimées (${s.rate}%${s.extra_rate ? ` + ${s.extra_rate}%` : ''}${s.acre ? `, ACRE −${s.acre}%` : ''}${s.vl_rate ? `, versement libératoire ${s.vl_rate}%` : ''})`), h('td', { class: 'num' }, eur(d.contributions))),
+      h('tr', {}, h('td', {}, `Cotisations estimées (${String(s.rate).replace('.', ',')} %${s.extra_rate ? ` + ${s.extra_rate}%` : ''}${s.acre ? `, ACRE −${s.acre}%` : ''}${s.vl_rate ? `, versement libératoire ${s.vl_rate}%` : ''})`), h('td', { class: 'num' }, eur(d.contributions))),
       h('tr', {}, h('td', {}, 'Dépenses suivies'), h('td', { class: 'num' }, eur(d.expenses_total))),
       h('tr', {}, h('td', {}, h('b', {}, 'Résultat estimé (avant impôt sur le revenu)')), h('td', { class: 'num' }, h('b', {}, eur(d.net)))))),
     h('footer', { class: 'sheet-foot' }, h('p', {}, 'Document de pilotage établi à partir des factures réglées et des réglages de la compta. Il ne remplace pas les déclarations officielles.')));

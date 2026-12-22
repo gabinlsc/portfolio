@@ -381,6 +381,7 @@ function bill_view(int $id): array
         'delivery' => $d['delivery'], 'notes' => $d['notes'], 'deposit_percent' => (int) $d['deposit_percent'], 'terms_days' => (int) $d['terms_days'],
         'service_date' => $d['service_date'], 'paid_at' => $d['paid_at'], 'paid_method' => $d['paid_method'], 'client_id' => (int) $d['client_id'],
         'parent_id' => $d['parent_id'] ? (int) $d['parent_id'] : null, 'parent_number' => $parent['number'] ?? null, 'test' => (int) $d['test'] === 1,
+        'reminders' => bill_reminders($id),
     ];
     if ($d['snapshot']) {
         $s = json_decode((string) $d['snapshot'], true);
@@ -389,6 +390,27 @@ function bill_view(int $id): array
     }
     return $base + ['frozen' => false, 'seller' => bill_seller(), 'client' => bill_client((int) $d['client_id']), 'lines' => json_decode((string) $d['lines'], true) ?: [],
         'total' => (int) $d['total'], 'issue_date' => $d['issue_date'], 'valid_until' => null, 'due_date' => null];
+}
+
+// ---------------------------------------------------------------- relances
+
+const BILL_REMINDER_LEVELS = ['quote', '1', '2', '3'];
+
+/** Note qu'une relance a été envoyée (par toi, depuis ta messagerie) : l'outil n'envoie rien. */
+function bill_add_reminder(int $id, string $level, int $now): void
+{
+    if (!in_array($level, BILL_REMINDER_LEVELS, true)) fail(422, 'Niveau de relance inconnu.');
+    $doc = bill_doc($id);
+    if ($doc['status'] !== 'issued' || $doc['kind'] !== ($level === 'quote' ? 'quote' : 'invoice')) fail(409, 'Seuls un devis ou une facture en attente se relancent.');
+    db()->prepare('INSERT INTO bill_reminders(doc_id, level, sent_at) VALUES(?, ?, ?)')->execute([$id, $level, $now]);
+}
+
+/** Relances d'un document, de la plus récente à la plus ancienne. */
+function bill_reminders(int $id): array
+{
+    $st = db()->prepare('SELECT level, sent_at FROM bill_reminders WHERE doc_id = ? ORDER BY sent_at DESC, id DESC');
+    $st->execute([$id]);
+    return $st->fetchAll();
 }
 
 // ---------------------------------------------------------------- suppression des documents de test

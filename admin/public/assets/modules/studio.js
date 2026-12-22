@@ -7,8 +7,11 @@ const STATUS_LABEL = Object.fromEntries(STATUS.map(([k, l]) => [k, l]));
 const STATUS_COLOR = Object.fromEntries(STATUS.map(([k, , c]) => [k, c]));
 const PROJECT_LABEL = { active: 'En cours', done: 'Terminé', archived: 'Archivé' };
 
-export async function render(root) {
-  const state = { tab: 'requests', filter: 'open', data: null };
+/** params (facultatif, gst) : tab=projects|visits, ou project=ID pour ouvrir un projet. */
+export async function render(root, params) {
+  const project = params?.get('project');
+  const asked = params?.get('tab');
+  const state = { tab: project ? 'projects' : ['projects', 'visits'].includes(asked) ? asked : 'requests', filter: 'open', data: null };
   const box = h('div', {});
   root.append(box);
   const load = async () => {
@@ -17,6 +20,7 @@ export async function render(root) {
   };
   const draw = () => box.replaceChildren(view(state, load, draw));
   await load();
+  if (project && state.data.projects.some((p) => p.id === project)) openProject(project, load);
   const timer = setInterval(() => { if (!document.hidden && root.isConnected && !document.querySelector('.overlay')) load().catch(() => {}); }, 60000);
   return () => clearInterval(timer);
 }
@@ -26,7 +30,7 @@ function view(state, load, draw) {
   const fresh = d.requests.filter((r) => r.status === 'new').length;
   const unread = d.projects.reduce((a, p) => a + (p.unread || 0), 0);
   const tabs = segmented([['requests', `Demandes${fresh ? ` (${fresh})` : ''}`], ['projects', `Projets${unread ? ` (${unread})` : ''}`], ['visits', 'Visites']], state.tab, (v) => { state.tab = v; draw(); }, 'Section');
-  const head = sectionHead('StudioGLSC', 'Les demandes reçues sur studio.glsc.fr, les projets en cours et les visites.', tabs);
+  const head = sectionHead(document.body.dataset.instance === 'gst' ? 'Demandes & projets' : 'StudioGLSC', 'Les demandes reçues sur studio.glsc.fr, les projets en cours et les visites.', tabs);
   const down = d.down ? card('Service indisponible', h('p', {}, d.down), { color: 'coral' }) : null;
   const body = state.tab === 'requests' ? requestsView(state, load, draw) : state.tab === 'projects' ? projectsView(state, load) : visitsView(d.stats);
   return h('div', { class: 'stack' }, head, down, body);
@@ -53,7 +57,7 @@ function requestCard(r, load) {
   return card(null, h('div', { class: 'stack-sm' },
     h('div', { class: 'row-between' },
       h('div', {}, h('b', {}, r.name), ' ', pill(STATUS_LABEL[r.status] || r.status, STATUS_COLOR[r.status] || 'paper', 'pill-sm'), ' ', h('small', { class: 'muted' }, `${ago(r.at)} · ${dateTimeFr(r.at)}`)),
-      h('div', {}, pill(r.service, 'peach', 'pill-sm'), ' ', pill(r.activity, 'paper', 'pill-sm'), ' ', pill(r.timing, 'mint', 'pill-sm'))),
+      h('div', {}, pill(r.service, 'peach', 'pill-sm pill-tag'), ' ', pill(r.activity, 'paper', 'pill-sm'), ' ', pill(r.timing, 'mint', 'pill-sm pill-tag'))),
     h('p', {}, h('a', { href: `mailto:${r.email}?subject=${encodeURIComponent('Votre demande StudioGLSC')}` }, r.email),
       r.phone ? [' · ', h('a', { href: `tel:${r.phone.replace(/[^\d+]/g, '')}` }, r.phone)] : null),
     r.message ? h('p', { class: 'pre-wrap' }, r.message) : h('p', { class: 'muted' }, 'Pas de message.'),
