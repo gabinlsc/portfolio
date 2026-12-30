@@ -9,7 +9,7 @@ export async function render(root) {
   const hello = now.getHours() < 18 ? 'Salut' : 'Bonsoir';
 
   root.append(
-    sectionHead(`${hello} Gabin 👋`, now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })),
+    sectionHead(`${hello} Gabin`, now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })),
     h('div', { class: 'quicklinks' }, d.links.map((l) => h('a', { class: ['sticker', `c-${l.color}`], href: l.url, target: '_blank', rel: 'noopener' }, l.label, icon('external-link')))),
     alerts(d.alerts),
     h('div', { class: 'grid grid-dash' },
@@ -28,15 +28,26 @@ export async function render(root) {
       const old = root.querySelector('.grid-dash');
       if (old) old.replaceWith(h('div', { class: 'grid grid-dash' }, serverCard(fresh.health), trafficCard(fresh.traffic), gamesCard(fresh.games, fresh.sites),
         kanbanCard(fresh.kanban), deadlinesCard(fresh.deadlines), securityCard(fresh.ssh_fails, fresh.files), commitsCard(fresh.commits)));
-      root.querySelector('.alerts')?.replaceWith(alerts(fresh.alerts));
+      root.querySelector('.garde')?.replaceWith(alerts(fresh.alerts));
     } catch { /* silencieux */ }
   }, 60000);
   return () => clearInterval(timer);
 }
 
+/** Le chat de garde : endormi si tout va bien, les yeux ouverts s'il y a une alerte. */
+const chat = () => {
+  return h('svg', { class: 'garde-chat', viewBox: '-250 -450 420 452', 'aria-hidden': 'true' },
+    h('path', { d: 'M-90 -30C-190 -20 -240 -120 -190 -190', fill: 'none', stroke: '#111', 'stroke-width': 34, 'stroke-linecap': 'round' }),
+    h('path', { d: 'M-120 0C-140 -150 -90 -250 0 -250C90 -250 140 -150 120 0Z M-104 -320L-96 -436L-34 -382Z M104 -320L96 -436L34 -382Z M-116 -296A116 98 0 1 1 116 -296A116 98 0 1 1 -116 -296Z', fill: '#111' }),
+    h('path', { 'data-chat': 'dort', d: 'M-76 -296q28 22 56 0M20 -296q28 22 56 0', fill: 'none', stroke: '#FFD84D', 'stroke-width': 12, 'stroke-linecap': 'round' }),
+    h('g', { 'data-chat': 'veille' }, [-48, 48].map((x) => [h('circle', { cx: x, cy: -300, r: 34, fill: '#FFD84D' }), h('rect', { x: x - 8, y: -328, width: 16, height: 56, rx: 8, fill: '#111' })])));
+};
+
 function alerts(list) {
-  if (!list.length) return h('div', { class: 'alerts alerts-ok' }, icon('circle-check'), 'Tout roule : aucun problème détecté.');
-  return h('div', { class: 'alerts' }, list.map((a) => h('p', { class: ['alert', `alert-${a.level}`] }, a.level === 'bad' ? icon('circle-alert') : icon('triangle-alert'), a.text)));
+  const box = list.length
+    ? h('div', { class: 'alerts' }, list.map((a) => h('p', { class: ['alert', `alert-${a.level}`] }, a.level === 'bad' ? icon('circle-alert') : icon('triangle-alert'), a.text)))
+    : h('p', { class: 'alerts-ok' }, icon('circle-check'), 'Tout va bien, rien à signaler.');
+  return h('div', { class: ['garde', list.length && 'alerte'] }, chat(), box);
 }
 
 function serverCard(hl) {
@@ -61,7 +72,7 @@ function trafficCard(t) {
 }
 
 function gamesCard(games, sites) {
-  const state = (s) => (s === 'running' ? pill('en ligne', 'mint') : pill(s || '?', 'coral'));
+  const state = (s) => (s === 'running' ? pill('en ligne', 'mint') : pill(s === 'exited' ? 'arrêté' : s || '?', 'coral'));
   return card('Jeux & sites', h('div', { class: 'stack-sm' },
     games.length ? h('ul', { class: 'rows' }, games.map((g) => h('li', {}, h('b', {}, g.name), state(g.state), h('span', { class: 'muted' }, `${g.players} connecté${g.players > 1 ? 's' : ''}`))))
       : h('p', { class: 'muted' }, 'Pas d’info sur les conteneurs.'),
@@ -79,7 +90,7 @@ function deadlinesCard(list) {
   return card('Prochaines échéances', list.length ? h('ul', { class: 'rows' }, list.map((dl) => {
     const c = countdown(dl.due);
     return h('li', {}, h('span', { class: 'grow' }, h('b', {}, dl.title), dl.course ? h('small', { class: 'muted' }, ' · ' + dl.course) : null), pill(c.text, c.kind === 'bad' ? 'coral' : c.kind === 'warn' ? 'banana' : 'mint'));
-  })) : h('p', { class: 'muted' }, 'Rien à rendre, profite 🎉'), { actions: more('#/school') });
+  })) : h('p', { class: 'muted' }, 'Rien à rendre, profite.'), { actions: more('#/school') });
 }
 
 function securityCard(fails, files) {

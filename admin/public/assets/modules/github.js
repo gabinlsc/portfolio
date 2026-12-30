@@ -30,7 +30,7 @@ export async function render(root) {
       h('small', { class: 'muted nowrap' }, ago(e.at)))))
       : h('p', { class: 'muted' }, 'Rien de récent.'))),
     card('Dépôts', g?.repos?.length ? h('div', { class: 'repos' }, g.repos.map((r) => h('a', { class: 'repo', href: r.url, target: '_blank', rel: 'noopener' },
-      h('b', {}, r.name, r.private ? ' 🔒' : ''), h('p', { class: 'muted small clamp' }, r.description || ''),
+      h('b', {}, r.name, r.private ? ' (privé)' : ''), h('p', { class: 'muted small clamp' }, r.description || ''),
       h('small', { class: 'muted' }, [r.language, r.stars ? `★ ${r.stars}` : null, 'push ' + ago(r.pushed)].filter(Boolean).join(' · ')))))
       : h('p', { class: 'muted' }, 'Aucun dépôt.'), { actions: h('a', { class: 'more', href: 'https://github.com/gabinlsc', target: '_blank', rel: 'noopener' }, 'GitHub', icon('external-link')) }));
 }

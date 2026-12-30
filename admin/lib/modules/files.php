@@ -53,7 +53,7 @@ function file_public(string $token, string $method): void
         ?>
 <body class="login-page">
   <main class="login-card file-card">
-    <div class="login-logo" aria-hidden="true">↓</div>
+    <svg class="colis" viewBox="0 0 150 104" aria-hidden="true"><path fill="#D9A066" d="M8 22h134v82H8z"/><path fill="#C48A4F" d="M0 6h150v22H0z"/><path fill="#F4E3C6" d="M62 6h26v46H62z"/><path fill="#FFF" d="M20 66h42v26H20z"/><path fill="#8C9AB3" d="M26 73h28v4H26zM26 81h20v4H26z"/></svg>
     <h1 class="file-name"><?= e($f['name']) ?></h1>
     <p class="login-help"><?= e(human_size((int) $f['size'])) ?> · disponible jusqu’au <?= e(date('d/m/Y à H:i', (int) $f['expires'])) ?>
       <?= $left !== null ? '· ' . e((string) $left) . ' téléchargement' . ($left > 1 ? 's' : '') . ' restant' . ($left > 1 ? 's' : '') : '' ?></p>

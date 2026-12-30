@@ -30,7 +30,7 @@ function view(d, reload) {
 function gameCard(c, pending, reload) {
   const running = c.state === 'running';
   return h('section', { class: ['card', 'game', running ? 'c-paper' : 'c-coral'] },
-    h('div', { class: 'card-head' }, h('h2', {}, c.label || c.name), pill(running ? 'en ligne' : c.state, running ? 'mint' : 'coral')),
+    h('div', { class: 'card-head' }, h('h2', {}, c.label || c.name), pill(running ? 'en ligne' : c.state === 'exited' ? 'arrêté' : c.state, running ? 'mint' : 'coral')),
     h('div', { class: 'kpis' },
       h('div', { class: 'kpi' }, h('b', {}, num(c.conns)), h('span', {}, `joueur${c.conns > 1 ? 's' : ''} connecté${c.conns > 1 ? 's' : ''}`)),
       h('div', { class: 'kpi' }, h('b', {}, c.cpu != null ? `${c.cpu.toFixed(1)} %` : '–'), h('span', {}, 'CPU')),

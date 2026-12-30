@@ -40,7 +40,7 @@ function deadlinesCard(list, set) {
           const r = await attempt(() => api('school/deadline-delete', { body: { id: d.id } }));
           if (r) set(r);
         }));
-    })) : emptyState(showDone ? 'Aucune échéance.' : 'Rien à rendre 🎉'));
+    })) : emptyState(showDone ? 'Aucune échéance.' : 'Rien à rendre.'));
   return card('Échéances', body, { actions: btn('Échéance', () => deadlineForm(null, set), { iconName: 'plus' }) });
 }
 

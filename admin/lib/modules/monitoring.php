@@ -94,7 +94,7 @@ function current_alerts(?array $health, ?array $docker, ?array $status): array
         $alerts[] = ['level' => 'warn', 'text' => 'Pas encore de mesures de la sonde (glsc-admin-collect)'];
     }
     foreach ($docker['containers'] ?? [] as $c) {
-        if ($c['state'] !== 'running') $alerts[] = ['level' => 'bad', 'text' => ($c['label'] ?? $c['name']) . ' : conteneur ' . $c['state']];
+        if ($c['state'] !== 'running') $alerts[] = ['level' => 'bad', 'text' => ($c['label'] ?? $c['name']) . ($c['state'] === 'exited' ? ' est arrêté' : ' : conteneur ' . $c['state'])];
     }
     foreach ($status['services'] ?? [] as $s) {
         if (($s['status'] ?? 'up') === 'down') $alerts[] = ['level' => 'bad', 'text' => ($s['name'] ?? '?') . ' est indisponible'];

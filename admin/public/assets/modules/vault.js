@@ -88,7 +88,7 @@ function locked(s, show) {
   });
   setTimeout(() => input.focus(), 0);
   return h('div', { class: 'stack' },
-    card(`🔒 Coffre verrouillé · ${s.items.length} secret${s.items.length > 1 ? 's' : ''}`, h('div', { class: 'stack-sm' }, form, err)),
+    card(`Coffre verrouillé · ${s.items.length} secret${s.items.length > 1 ? 's' : ''}`, h('div', { class: 'stack-sm' }, form, err)),
     h('p', { class: 'muted small' }, 'Phrase oubliée ? ', h('button', { class: 'link', type: 'button', onclick: () => reset(show) }, 'Effacer le coffre et recommencer')));
 }
 

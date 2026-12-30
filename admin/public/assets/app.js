@@ -32,12 +32,12 @@ function shell() {
 
   const logout = h('button', { class: 'btn btn-ghost nav-logout', type: 'button', onclick: doLogout }, icon('log-out'), h('span', {}, 'Déconnexion'));
   const side = h('aside', { class: 'side', id: 'side' },
-    h('a', { class: 'brand', href: '#/' + HOME }, h('span', { class: 'brand-logo', 'aria-hidden': 'true' }, 'G'), h('span', {}, 'Admin', h('small', {}, 'glsc.fr'))),
+    h('a', { class: 'brand', href: '#/' + HOME }, h('img', { src: '/assets/favicon.svg?v=2', alt: '', width: 42, height: 42 }), h('span', {}, 'Admin', h('small', {}, 'glsc.fr'))),
     nav, logout);
 
   const burger = h('button', { class: 'icon-btn burger', type: 'button', 'aria-label': 'Ouvrir le menu', 'aria-controls': 'side', 'aria-expanded': 'false',
     onclick: () => toggleNav() }, icon('menu'));
-  const top = h('header', { class: 'topbar' }, burger, h('a', { class: 'brand brand-sm', href: '#/' + HOME }, h('span', { class: 'brand-logo', 'aria-hidden': 'true' }, 'G'), 'Admin'));
+  const top = h('header', { class: 'topbar' }, burger, h('a', { class: 'brand brand-sm', href: '#/' + HOME }, h('img', { src: '/assets/favicon.svg?v=2', alt: '', width: 42, height: 42 }), 'Admin'));
   const main = h('main', { class: 'main', id: 'main', tabindex: '-1' });
   const scrim = h('div', { class: 'scrim', onclick: () => toggleNav(false) });
   clear(app, top, side, scrim, main);
