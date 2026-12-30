@@ -10,7 +10,7 @@ const donnees = (type, f) => `data:${type};base64,${lire(f).toString('base64')}`
 
 const plan = lire('index.html').toString()
   .match(/<svg class="plan"[\s\S]*?<\/svg>(?=\s*<!-- \/QUARTIER -->)/)[0]
-  .replace(/\/_glsc\/(quartier\/[a-z]+\.webp)/g, (_, f) => donnees('image/webp', `assets/_glsc/${f}`));
+  .replace(/\/_glsc\/(quartier\/[a-z]+\.webp)(?:\?v=\d+)?/g, (_, f) => donnees('image/webp', `assets/_glsc/${f}`));
 
 const page = `<!doctype html><meta charset="utf-8"><style>
 @font-face { font-family: Onest; font-weight: 100 900; src: url(${donnees('font/woff2', 'assets/_glsc/fonts/onest-latin-variable.woff2')}); }

@@ -76,7 +76,7 @@ def colle(contenu, x, y, z, sens):
 
 
 def ecran(jeu):
-    return f'<image href="/_glsc/quartier/{jeu}.webp" width="86" height="70" preserveAspectRatio="none"/>'
+    return f'<image href="/_glsc/quartier/{jeu}.webp?v=2" width="86" height="70" preserveAspectRatio="none"/>'
 
 
 def fusee():
