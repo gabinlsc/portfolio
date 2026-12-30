@@ -1,6 +1,6 @@
 # glsc.fr
 
-Sites statiques de [glsc.fr](https://glsc.fr), dans un style néo-brutaliste cartoon.
+Sites statiques de [glsc.fr](https://glsc.fr), dans un style néo-brutaliste cartoon (sauf l'accueil, dessiné comme un quartier vu du ciel).
 
 | Dossier du dépôt | Site | Racine sur le VPS |
 |---|---|---|
@@ -11,7 +11,7 @@ Sites statiques de [glsc.fr](https://glsc.fr), dans un style néo-brutaliste car
 | `old/` | [old.glsc.fr](https://old.glsc.fr) — Archives | `/var/www/old.glsc.fr/` |
 | `status/` | [status.glsc.fr](https://status.glsc.fr) — Statut des services | `/var/www/status.glsc.fr/` |
 | `deploy/games/` | [plus4](https://plus4.glsc.fr), [president](https://president.glsc.fr), [petitbac](https://petitbac.glsc.fr), [vortex](https://vortex.glsc.fr).glsc.fr — jeux en ligne (uno.glsc.fr redirige vers plus4) | `/opt/glsc-games/` (Docker) |
-| `admin/` | [admin.glsc.fr](https://admin.glsc.fr) — espace privé (la tuile « Espace pro » du Hub mène à [pro.glsc.fr](https://pro.glsc.fr), le portail du dépôt `gabinlsc/pro`), [click.glsc.fr](https://click.glsc.fr) — liens courts, et [gst.glsc.fr](https://gst.glsc.fr) — admin pro (StudioGLSC) (devis, factures, compta, demandes clients ; identifiants à part) | `/var/www/admin.glsc.fr/`, `/opt/glsc-admin/` |
+| `admin/` | [admin.glsc.fr](https://admin.glsc.fr) — espace privé (le lien « Espace pro » en bas du Hub mène à [pro.glsc.fr](https://pro.glsc.fr), le portail du dépôt `gabinlsc/pro`), [click.glsc.fr](https://click.glsc.fr) — liens courts, et [gst.glsc.fr](https://gst.glsc.fr) — admin pro (StudioGLSC) (devis, factures, compta, demandes clients ; identifiants à part) | `/var/www/admin.glsc.fr/`, `/opt/glsc-admin/` |
 
 Fichiers communs copiés dans chaque racine : `assets/_glsc/` (polices, icônes, CSS et JS des pages), `errors/404.html`, `seo/<site>/robots.txt` et `sitemap.xml`.
 
@@ -99,9 +99,11 @@ Une fois deploy5 lancé une première fois, chaque push sur `main` met le serveu
 
 ## Modifier les pages
 
-- Le Hub utilise Tailwind compilé : après avoir changé des classes dans `index.html`, lancer `npm install` puis `npm run build:css`.
+- Le Hub : textes et liens dans `index.html`, styles dans `assets/_glsc/hub.css` (écrits à la main). Quand un de ces fichiers change, augmenter le `?v=` dans `index.html` pour passer outre le cache des navigateurs.
+- Le dessin du quartier est généré : modifier `tools/build-quartier.py` (Python 3, sans dépendance), puis `npm run build:quartier`. Le logo vient de `branding/studioglsc-logo.svg`, à ne pas retoucher.
+- L'image de partage `og.png` reprend ce dessin : `npm run build:og` (demande Playwright et son Chromium).
 - Après avoir ajouté une icône (`<i data-lucide="nom">`), lancer `npm run build:icons`.
-- `npm run build` fait les deux.
+- `npm run build` redessine le quartier, puis refait les icônes et la 404.
 
 ## status.glsc.fr
 
