@@ -169,6 +169,17 @@
   curseur.value = 6;
   curseur.setAttribute('aria-valuetext', ETAPES[6][0]);
   curseur.addEventListener('input', voyage);
+  var temps = document.getElementById('temps'), remonter = document.getElementById('remonter');
+  function frise(ouverte) {
+    temps.classList.toggle('ouvert', ouverte);
+    document.getElementById('frise').hidden = !ouverte;
+    remonter.setAttribute('aria-expanded', ouverte);
+    remonter.title = ouverte ? 'Revenir à aujourd’hui' : 'Remonter le temps';
+    remonter.setAttribute('aria-label', remonter.title);
+    if (!ouverte && curseur.value !== '6') { curseur.value = 6; voyage(); }   // en refermant, le quartier revient à aujourd'hui
+  }
+  remonter.addEventListener('click', function () { frise(!temps.classList.contains('ouvert')); });
+  temps.addEventListener('keydown', function (e) { if (e.key === 'Escape' && temps.classList.contains('ouvert')) { frise(false); remonter.focus(); } });
 
   // ---------- Sous le quartier : état et mesures du vrai serveur, écrits chaque minute par la sonde de status.glsc.fr ----------
   var dessous = document.querySelector('.dessous'), lu = document.getElementById('lu');
