@@ -132,55 +132,6 @@
     plan.style.transform = '';
   });
 
-  // ---------- Remonter le temps : les bâtiments rentrent sous terre et en ressortent (data-des : tools/build-quartier.py) ----------
-  var ETAPES = [
-    ['Avant déc. 2025', 'Rien, à part Gabin et une idée.'],
-    ['Déc. 2025', 'Le serveur est installé, les premiers sites arrivent.'],
-    ['Févr. 2026', 'L’atelier ouvre avec ses premiers projets.'],
-    ['Sept. 2026', 'Six projets de plus, et StudioGLSC se lance.'],
-    ['Oct. 2026', 'La salle de jeux ouvre avec quatre jeux, et le CV s’élève.'],
-    ['Nov. 2026', 'Conquest et ses 34 205 villes s’installent.'],
-    ['Déc. 2026', 'Casino et Stellar complètent la salle, et le quartier passe en 3D.']
-  ];
-  var curseur = document.getElementById('curseur'), epoque = document.getElementById('epoque');
-  var dates = Array.prototype.slice.call(plan.querySelectorAll('[data-des], [data-jusque]'));
-
-  function voyage() {
-    var t = Number(curseur.value), e = ETAPES[t];
-    if (!racine.classList.contains('voyage')) {
-      racine.classList.add('voyage', 'revenu');                        // plus d'animation d'arrivée
-      Array.prototype.slice.call(plan.querySelectorAll('[data-coupe]')).forEach(function (g) { g.setAttribute('clip-path', 'url(#' + g.dataset.coupe + ')'); });
-      void plan.getBoundingClientRect();
-    }
-    dates.forEach(function (g) {
-      if (g.dataset.jusque) return g.classList.toggle('cache', t > Number(g.dataset.jusque));
-      var absent = Number(g.dataset.des) > t;
-      g.classList.toggle('pas-encore', absent);
-      if (g.dataset.haut) g.style.transform = absent ? 'translateY(' + g.dataset.haut + 'px)' : '';
-    });
-    curseur.style.setProperty('--fait', t / 6 * 100 + '%');
-    curseur.setAttribute('aria-valuetext', e[0]);
-    epoque.textContent = '';
-    var quand = document.createElement('b');
-    quand.textContent = e[0];
-    epoque.append(quand, ' : ' + e[1].charAt(0).toLowerCase() + e[1].slice(1));
-  }
-  document.getElementById('temps').hidden = false;
-  curseur.value = 6;
-  curseur.setAttribute('aria-valuetext', ETAPES[6][0]);
-  curseur.addEventListener('input', voyage);
-  var temps = document.getElementById('temps'), remonter = document.getElementById('remonter');
-  function frise(ouverte) {
-    temps.classList.toggle('ouvert', ouverte);
-    document.getElementById('frise').hidden = !ouverte;
-    remonter.setAttribute('aria-expanded', ouverte);
-    remonter.title = ouverte ? 'Revenir à aujourd’hui' : 'Remonter le temps';
-    remonter.setAttribute('aria-label', remonter.title);
-    if (!ouverte && curseur.value !== '6') { curseur.value = 6; voyage(); }   // en refermant, le quartier revient à aujourd'hui
-  }
-  remonter.addEventListener('click', function () { frise(!temps.classList.contains('ouvert')); });
-  temps.addEventListener('keydown', function (e) { if (e.key === 'Escape' && temps.classList.contains('ouvert')) { frise(false); remonter.focus(); } });
-
   // ---------- Sous le quartier : état et mesures du vrai serveur, écrits chaque minute par la sonde de status.glsc.fr ----------
   var dessous = document.querySelector('.dessous'), lu = document.getElementById('lu');
   var machines = Array.prototype.slice.call(dessous.querySelectorAll('.machine')), services = {}, demande = false;
