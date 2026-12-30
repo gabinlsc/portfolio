@@ -72,9 +72,9 @@ export function ville() {
   }
   lot.sud(560, 44, 148, 0, 56, '#3A2410');
   const caisses = ['#FFFFFF', FEUILLE, '#F0B429', '#C4553B', '#7FA7C9'];
-  for (let j = 0; j < 17; j++) {                                                            // une caisse par projet, comme sur le plan
-    const rang = Math.floor(j / 6), k = j % 6;
-    lot.pave(P(56 + k * 16), .4 + rang * 1.7, P(560) + .5, 1.3, 1.25, .9, caisses[(j * 2 + rang) % 5]);
+  for (let j = 0; j < 12; j++) {                                                            // une caisse par projet, comme sur le plan
+    const rang = Math.floor(j / 4), k = j % 4;
+    lot.pave(P(60 + k * 24), .4 + rang * 1.7, P(560) + .5, 1.9, 1.25, .9, caisses[(j * 2 + rang) % 5]);
     if (!k) lot.pave(P(96), .22 + rang * 1.7, P(560) + .5, 9.8, .16, 1, '#8A6242');
   }
   nuit.sud(560, 164, 204, 0, 44, LUMIERE).est(226, 410, 440, 20, 50, LUMIERE).est(226, 470, 500, 20, 50, LUMIERE);

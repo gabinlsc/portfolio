@@ -186,7 +186,6 @@ function section([title, items]) {
 const atelier = readFileSync(join(root, 'projets', 'index.html'), 'utf8');
 const SANS_CAISSE = {
   'salle-de-jeux': '<path fill="#4A3E8C" d="M14 4h52v72H14z"/><path fill="#F0B429" d="M14 4h52v12H14z"/><path fill="#16213F" d="M20 21h40v26H20z"/><path fill="#7BE08E" d="M25 27h6v6h-6zM37 34h6v6h-6zM49 27h6v6h-6z"/><path fill="#2B2350" d="M10 51h60v11H10z"/><path stroke="#C9D3E2" stroke-width="3" d="M26 57V48"/><circle cx="26" cy="47" r="4" fill="#D93A24"/><circle cx="46" cy="56" r="3" fill="#D93A24"/><circle cx="57" cy="56" r="3" fill="#7BE08E"/>',
-  'petit-bac': '<path fill="#fff" d="M8 6h56v68H8z"/><path stroke="#7FB9E6" stroke-width="3" d="M14 32h44M14 44h44M14 56h30"/><path fill="none" stroke="#16213F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M17 24l6-14 6 14M19 20h8"/><path fill="#F0B429" d="M40 70l24-36 9 6-24 36-11 4z"/><path fill="#D93A24" d="M64 34l4-6 9 6-4 6z"/><path fill="#16213F" d="M39 75l1-5 4 3z"/>',
 };
 function objet(slug) {
   const m = atelier.match(new RegExp(`<symbol id="o-${slug}"[^>]*>([\\s\\S]*?)</symbol>`));

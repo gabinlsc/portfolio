@@ -184,9 +184,9 @@ def projets():
         s += plat([(x, 560, 70), (x2, 560, 70), (x, 560, 112)], ton('#D9822B', .9)) + plat([(x, 384, 112), (x2, 384, 70), (x2, 560, 70), (x, 560, 112)], '#7FA7C9')
     s += gauche(560, 46, 146, 0, 54, '#3A2410')
     caisses = ['#FFFFFF', HERBE, '#F0B429', '#C4553B', '#7FA7C9']
-    for j in range(17):                                                 # une caisse par projet
-        rang, k = divmod(j, 6)
-        s += gauche(560, 50 + k * 16, 62 + k * 16, 4 + rang * 17, 16 + rang * 17, caisses[(j * 2 + rang) % 5])
+    for j in range(12):                                                 # une caisse par projet
+        rang, k = divmod(j, 4)
+        s += gauche(560, 51 + k * 24, 69 + k * 24, 4 + rang * 17, 16 + rang * 17, caisses[(j * 2 + rang) % 5])
     s += gauche(560, 164, 204, 18, 50, LUMIERE) + droite(226, 410, 440, 20, 50, '#5E3410') + droite(226, 470, 500, 20, 50, '#5E3410')
     return s + panneau(126, 472, 92, 'Projets')
 
