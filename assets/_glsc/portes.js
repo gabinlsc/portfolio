@@ -15,6 +15,7 @@
     if (document.visibilityState === 'visible') {
       if (ici === 'accueil' && marque[1]) {
         racine.setAttribute('data-entree', marque[1]);
+        racine.classList.add('revenu');
         racine.setAttribute('data-sens', 'rentre');                     // hub.js prend la suite ; s'il manque, on ouvre quand même
         setTimeout(function () { if (racine.getAttribute('data-sens') === 'rentre') ote(); }, 2500);
       } else if (ici !== 'accueil' && !marque[1]) {

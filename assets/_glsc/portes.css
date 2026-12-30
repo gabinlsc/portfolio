@@ -47,7 +47,7 @@ html[data-sens="ferme"] { --retard: 0s; }
 
 /* ---------- Côté accueil : la porte couvre l'écran dès la première image, hub.js la remet à sa place ---------- */
 html[data-entree][data-sens="rentre"]::before, html[data-entree][data-sens="rentre"]::after { animation: none; transform-origin: 50% 50%; }
-html[data-sens="rentre"] .pose { animation: none; }
+html.revenu .pose { animation: none; }            /* pour toute la visite : sinon les bâtiments retombent une fois la porte rangée */
 html[data-sens="rentre"] .bat { transition: none; }
 
 @media print { .battant, html[data-entree]::before, html[data-entree]::after { display: none !important; } }
