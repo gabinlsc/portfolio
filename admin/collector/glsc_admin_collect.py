@@ -1360,7 +1360,7 @@ def studio_stats(db, now):
 
 # ---------------------------------------------------------------- récap Discord du lundi
 SITE_NAMES = {"glsc.fr": "Hub", "cv.glsc.fr": "CV", "share.glsc.fr": "Projets", "old.glsc.fr": "Archives", "games.glsc.fr": "Salle de jeux",
-              "status.glsc.fr": "Statut", "plus4.glsc.fr": "+4", "uno.glsc.fr": "+4", "president.glsc.fr": "Président", "petitbac.glsc.fr": "Petit Bac", "vortex.glsc.fr": "Vortex"}
+              "status.glsc.fr": "Statut", "3d.glsc.fr": "Quartier 3D", "plus4.glsc.fr": "+4", "uno.glsc.fr": "+4", "president.glsc.fr": "Président", "petitbac.glsc.fr": "Petit Bac", "vortex.glsc.fr": "Vortex"}
 CV_EVENTS = {"print": "impressions", "email": "clics e-mail", "email_copy": "e-mails copiés", "phone": "clics téléphone",
              "linkedin": "clics LinkedIn", "github": "clics GitHub", "site": "clics site"}
 
