@@ -17,7 +17,6 @@
     stellar: { label: 'Stellar', url: 'https://stellar.glsc.fr' }
   };
   var PERIODS = { week: '7 derniers jours', month: 'Ce mois-ci', all: 'Depuis toujours' };
-  var MEDALS = ['🥇', '🥈', '🥉'];
   var state = { game: 'uno', period: 'week' };
   var data = null;
 
@@ -49,17 +48,14 @@
     host.textContent = '';
     var list = ((data && data.achievements) || []).filter(function (a) { return a.game === state.game || a.game === 'all'; });
     if (!list.length) return;
-    host.append(el('h3', 'ach-title', 'Succès'));
+    host.append(el('h3', null, 'Les succès'));
     var grid = el('div', 'ach-grid');
     list.forEach(function (a) {
       var card = el('div', 'ach' + (a.count ? ' got' : ''));
-      card.append(el('span', 'ach-emoji', a.emoji));
-      var txt = el('div', 'ach-text');
-      txt.append(el('strong', null, a.name), el('span', 'ach-desc', a.desc));
-      txt.append(el('span', 'ach-who', a.count && a.recent && a.recent[0]
-        ? plural(a.count, 'joueur') + ' · dernier : ' + a.recent[0].name
+      card.append(el('strong', null, a.name), el('span', 'ach-desc', a.desc));
+      card.append(el('span', 'ach-who', a.count && a.recent && a.recent[0]
+        ? plural(a.count, 'joueur') + ', dernier : ' + a.recent[0].name
         : 'Personne pour l’instant'));
-      card.append(txt);
       grid.append(card);
     });
     host.append(grid);
@@ -68,7 +64,7 @@
   function tabs(host, options, key) {
     host.textContent = '';
     Object.keys(options).forEach(function (k) {
-      var b = el('button', 'tab', typeof options[k] === 'string' ? options[k] : options[k].label);
+      var b = el('button', null, typeof options[k] === 'string' ? options[k] : options[k].label);
       b.type = 'button';
       b.setAttribute('aria-pressed', String(state[key] === k));
       b.addEventListener('click', function () { state[key] = k; draw(); });
@@ -100,12 +96,11 @@
       if (p.profil) { var v = el('span', 'verif', ' ✓'); v.title = 'Profil : pseudo réservé'; who.append(v); }
       var shown = (p.badges || []).map(achievement).filter(Boolean);
       if (shown.length) {
-        var bs = el('span', 'badges', shown.map(function (a) { return a.emoji; }).join(''));
-        bs.title = shown.map(function (a) { return a.name; }).join(' · ');
-        bs.setAttribute('aria-label', 'Succès : ' + bs.title);
+        var bs = el('span', 'badges', n(shown.length) + ' succès');
+        bs.title = shown.map(function (a) { return a.name; }).join(', ');
         who.append(' ', bs);
       }
-      tr.append(el('td', 'pos', MEDALS[i] || String(i + 1)), who);
+      tr.append(el('td', 'pos', String(i + 1)), who);
       cols.forEach(function (c) {
         var v = c[1] === 'kd' ? (p.deaths ? (p.kills / p.deaths).toFixed(2).replace('.', ',') : n(p.kills))
           : c[1] === 'rate' ? Math.round((p.wins / Math.max(1, p.played)) * 100) + ' %'
@@ -124,9 +119,11 @@
     var g = (data.games[state.game] || {})[state.period] || { matches: 0, players: 0, top: [] };
     var stats = document.getElementById('board-stats');
     stats.textContent = '';
-    var unit = state.game === 'conquest' ? 'attaque' : state.game === 'casino' ? 'séance' : state.game === 'stellar' ? 'journée ou duel' : state.game === 'uno' || state.game === 'petitbac' ? 'partie' : 'manche';
-    stats.append(el('span', null, plural(g.matches, unit) + (state.game === 'conquest' ? ' menée' : ' jouée') + (g.matches > 1 ? 's' : '')),
-      el('span', null, plural(g.players, 'joueur')));
+    var unit = state.game === 'conquest' ? 'attaque' : state.game === 'casino' ? 'séance' : state.game === 'uno' || state.game === 'petitbac' ? 'partie' : 'manche';
+    var joue = state.game === 'stellar' ? (g.matches > 1 ? n(g.matches) + ' journées et duels joués' : '1 journée ou duel joué')
+      : plural(g.matches, unit) + (state.game === 'conquest' ? ' menée' : ' jouée') + (g.matches > 1 ? 's' : '');
+    stats.textContent = joue + ', ' + plural(g.players, 'joueur');
+    stats.hidden = !g.matches;
     var host = document.getElementById('board-body');
     host.textContent = '';
     if (!g.top.length) {
@@ -153,7 +150,7 @@
           : 'Parties gagnées, contre les bots comme entre joueurs.') + ' Avec le pseudo choisi en jouant, mis à jour chaque minute.';
     drawAchievements();
     if (state.game === 'president' && g.trouduc) {
-      host.append(el('p', 'board-shame', '🧻 Abonné au trou du cul : ' + g.trouduc.name + ', ' + n(g.trouduc.trouduc) + ' fois' + ' sur ' + plural(g.trouduc.played, 'manche') + '.'));
+      host.append(el('p', 'board-shame', 'Abonné au trou du cul : ' + g.trouduc.name + ', ' + n(g.trouduc.trouduc) + ' fois' + ' sur ' + plural(g.trouduc.played, 'manche') + '.'));
     }
   }
 
@@ -168,7 +165,7 @@
     var host = document.getElementById('daily');
     if (!host || !data.daily) return;
     host.textContent = '';
-    host.append(el('strong', null, '🎯 Défi du jour : '), el('span', null, data.daily.text + '.'));
+    host.append(el('strong', null, 'Défi du jour : '), el('span', null, data.daily.text + '.'));
     host.hidden = false;
     fetch('/api/profile/me', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (me) {
       if (!me || !me.profile) {
@@ -180,8 +177,8 @@
         var me2 = pj && pj.players && pj.players[me.profile.pid];
         if (!me2 || !me2.daily) return;
         var dl = me2.daily;
-        host.append(' ', el('span', 'daily-chip', dl.done ? '✅ Relevé !' : Math.min(dl.progress, data.daily.goal) + ' / ' + data.daily.goal),
-          ' ', el('span', 'daily-chip', '🔥 ' + dl.streak + ' jour' + (dl.streak > 1 ? 's' : '') + ' d’affilée'));
+        host.append(' ', el('span', 'daily-etat', dl.done ? 'Relevé !' : Math.min(dl.progress, data.daily.goal) + ' / ' + data.daily.goal),
+          ', ', el('span', 'daily-etat', dl.streak + ' jour' + (dl.streak > 1 ? 's' : '') + ' d’affilée'));
       });
     }).catch(function () { });
   }
@@ -196,31 +193,26 @@
     var months = [];
     list.forEach(function (c) { if (months.indexOf(c.month) < 0) months.push(c.month); });
     months.forEach(function (m) {
-      var row = el('div', 'hall-month');
-      row.append(el('h3', null, monthName(m)));
+      var row = el('div', 'hall-month'), champions = el('ul');
+      var titre = monthName(m);
+      row.append(el('h3', null, titre.charAt(0).toUpperCase() + titre.slice(1)), champions);
       list.filter(function (c) { return c.month === m; }).forEach(function (c) {
-        var what = score(c.game, c);
-        var chip = el('span', 'hall-chip');
-        chip.append(el('b', null, GAMES[c.game] ? GAMES[c.game].label : c.game), ' 🏅 ' + c.name + (c.profil ? ' ✓' : '') + ' · ' + what);
-        row.append(chip);
+        var li = el('li');
+        li.append(el('b', null, c.name + (c.profil ? ' ✓' : '')), el('span', null, (GAMES[c.game] ? GAMES[c.game].label : c.game) + ', ' + score(c.game, c)));
+        champions.append(li);
       });
       body.append(row);
     });
     host.hidden = false;
   }
 
-  // Sur chaque carte de jeu : le meilleur joueur des 7 derniers jours.
+  // Sur chaque borne : le joueur à battre (la semaine, sinon le mois, sinon depuis toujours).
   function champions() {
-    document.querySelectorAll('.game').forEach(function (card) {
-      var play = card.querySelector('.act-play');
-      var key = play && Object.keys(GAMES).filter(function (k) { return GAMES[k].url === play.getAttribute('href'); })[0];
-      var top = key && data.games[key] && data.games[key].week.top[0];
-      if (!top) return;
-      var p = el('p', 'champ');
-      var what = key === 'president' ? n(top.wins) + ' fois président' : score(key, top);
-      var who = el('strong', null, top.name);
-      p.append('👑 Champion de la semaine : ', who, ' (' + what + ')');
-      card.querySelector('.actions').before(p);
+    document.querySelectorAll('.borne').forEach(function (borne) {
+      var g = data.games[borne.dataset.jeu];
+      if (!g) return;
+      var p = ['week', 'month', 'all'].filter(function (k) { return g[k] && g[k].top.length; })[0];
+      borne.querySelector('.score').append(p ? 'À battre' : 'Place libre', el('b', null, p ? g[p].top[0].name : 'À toi !'));
     });
   }
 
