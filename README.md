@@ -1,6 +1,6 @@
 # glsc.fr
 
-Sites statiques de [glsc.fr](https://glsc.fr), dans un style néo-brutaliste cartoon (sauf l'accueil, un quartier vu du ciel, et le CV, l'immeuble de ce quartier).
+Sites statiques de [glsc.fr](https://glsc.fr), dans un style néo-brutaliste cartoon (sauf l'accueil, un quartier vu du ciel, le CV et les Projets, qui sont des bâtiments de ce quartier).
 
 | Dossier du dépôt | Site | Racine sur le VPS |
 |---|---|---|
@@ -103,6 +103,8 @@ Une fois deploy5 lancé une première fois, chaque push sur `main` met le serveu
 - Le dessin du quartier est généré : modifier `tools/build-quartier.py` (Python 3, sans dépendance), puis `npm run build:quartier`. Le logo vient de `branding/studioglsc-logo.svg`, à ne pas retoucher.
 - L'image de partage `og.png` reprend ce dessin : `npm run build:og` (demande Playwright et son Chromium).
 - Le CV contient deux versions dans `cv/index.html` : l'immeuble à l'écran, et la feuille A4 (`.feuille`) à l'impression. Une nouvelle expérience se note dans les deux.
+- La page Projets est un atelier : une caisse et sa fiche par projet dans `projets/index.html`, l'objet qui dépasse étant un `<symbol>` en haut du fichier. Garder un multiple de 6 cases pour que les étagères soient pleines.
+- Les études de cas : textes et gabarit dans `tools/build-etudes.mjs`, puis `node tools/build-etudes.mjs`. deploy2 installe tout ce qui se trouve dans `projets/etudes/`.
 - Après avoir ajouté une icône (`<i data-lucide="nom">`), lancer `npm run build:icons`.
 - `npm run build` redessine le quartier, puis refait les icônes et la 404.
 

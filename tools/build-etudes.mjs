@@ -1,7 +1,7 @@
 // Génère les études de cas : projets/etudes/<slug>/index.html (publiées sur share.glsc.fr/etudes/<slug>/).
 // Le contenu est ici, en données ; le gabarit est en bas. Lancer : node tools/build-etudes.mjs
 // Chaque affirmation doit pouvoir se vérifier dans le code du dépôt cité : pas de chiffre inventé.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -11,7 +11,6 @@ const STUDIES = [
   {
     slug: 'salle-de-jeux',
     title: 'La salle de jeux GLSC',
-    color: 'banana',
     lead: 'Une petite plateforme complète autour de mes jeux : comptes, classements, déploiement automatique, sauvegardes et tableau de bord. Le tout sur un seul VPS, sans service payant.',
     stack: ['Node.js', 'Python', 'PHP', 'SQLite', 'Docker', 'Nginx', 'systemd'],
     facts: [['4', 'jeux hébergés'], ['0', 'dépendance dans le service de profils'], ['1 min', 'entre une partie et son classement']],
@@ -36,7 +35,6 @@ const STUDIES = [
   {
     slug: 'plus4',
     title: '+4, un jeu de cartes en temps réel',
-    color: 'coral',
     lead: 'Un jeu de défausse façon Huit américain, jouable seul contre des bots ou à six en ligne. Le défi : des règles maison que chacun peut activer, sans que le serveur devienne un tas de cas particuliers.',
     stack: ['TypeScript', 'React', 'Framer Motion', 'Socket.IO', 'Node.js', 'Vitest', 'Playwright'],
     facts: [['240', 'tests automatisés'], ['6', 'joueurs par salon'], ['0', 'règle côté client']],
@@ -59,7 +57,6 @@ const STUDIES = [
   {
     slug: 'president',
     title: 'Le Président, une machine à états',
-    color: 'banana',
     lead: 'Le jeu de cartes du Président en ligne, de 2 à 8 joueurs. Ici le sujet, c’est la rigueur : un état de jeu qui ne peut pas devenir incohérent.',
     stack: ['TypeScript', 'Vue 3', 'Pinia', 'Tailwind CSS', 'Socket.IO', 'Zod', 'Playwright'],
     facts: [['88', 'tests'], ['5', 'phases d’une manche'], ['3', 'tailles d’écran testées']],
@@ -82,7 +79,6 @@ const STUDIES = [
   {
     slug: 'petit-bac',
     title: 'Petit Bac, des règles partagées',
-    color: 'mint',
     lead: 'Petit Bac multijoueur sur téléphone. Le serveur tient les phases et les chronos ; les règles de score vivent dans un paquet partagé entre le serveur et le client.',
     stack: ['TypeScript', 'React', 'Socket.IO', 'Zod', 'PWA', 'pnpm workspaces'],
     facts: [['2 à 8', 'joueurs'], ['10 / 5', 'points par réponse'], ['PB-XXXX', 'code de salon']],
@@ -104,7 +100,6 @@ const STUDIES = [
   {
     slug: 'conquest',
     title: 'CONQUEST, la carte du monde en jeu',
-    color: 'mint',
     lead: 'Un jeu de conquête de territoire sur une vraie carte du monde : chaque ville se prend en gagnant une épreuve de 30 secondes, et tout le monde voit la carte changer en direct. Le défi : que ça reste juste et fluide avec beaucoup de joueurs, sur un seul VPS.',
     stack: ['TypeScript', 'Next.js', 'MapLibre', 'Fastify', 'Socket.IO', 'Redis', 'PostgreSQL / PostGIS', 'Docker'],
     facts: [['34 000+', 'villes à conquérir'], ['219', 'tests automatisés'], ['3', 'épreuves de 30 s']],
@@ -129,7 +124,6 @@ const STUDIES = [
   {
     slug: 'casino',
     title: 'CASINO, un casino où rien ne vaut rien',
-    color: 'peach',
     lead: 'Seize jeux de casino, des tables en direct et du poker entre joueurs, avec des jetons 100 % virtuels. Les jetons n’ont aucune valeur, mais je les ai traités comme de l’argent : chaque jeton est tracé, et chaque tirage peut être vérifié par le joueur.',
     stack: ['TypeScript', 'Next.js', 'Fastify', 'Socket.IO', 'PostgreSQL', 'Redis', 'Docker'],
     facts: [['16', 'jeux'], ['360+', 'tests automatisés'], ['0', 'jeton qui s’achète ou se retire']],
@@ -154,7 +148,6 @@ const STUDIES = [
   {
     slug: 'stellar',
     title: 'STELLAR, le jeu des réponses rares',
-    color: 'lilac',
     lead: 'Un jeu quotidien de culture générale où une bonne réponse ne suffit pas : plus elle est rare, plus elle rapporte. Le score se lit comme une distance parcourue depuis la Terre, jusqu’à Voyager 1.',
     stack: ['TypeScript', 'Next.js', 'Fastify', 'Socket.IO', 'PostgreSQL', 'Redis', 'Docker'],
     facts: [['21', 'questions par jour'], ['200+', 'tests automatisés'], ['0', 'réponse envoyée au navigateur']],
@@ -185,8 +178,21 @@ function section([title, items]) {
   const body = items.map((it) => Array.isArray(it)
     ? `<div class="choice"><h3>${code(it[0])}</h3><p>${code(it[1])}</p></div>`
     : `<p>${code(it)}</p>`).join('\n        ');
-  const wrap = items.some(Array.isArray) ? 'choices' : 'prose';
+  const wrap = items.some(Array.isArray) ? 'texte choices' : 'texte';
   return `      <section class="block">\n        <h2>${esc(title)}</h2>\n        <div class="${wrap}">\n        ${body}\n        </div>\n      </section>`;
+}
+
+// L'objet dessiné dans l'en-tête : celui de la caisse du projet, pris dans projets/index.html.
+const atelier = readFileSync(join(root, 'projets', 'index.html'), 'utf8');
+const SANS_CAISSE = {
+  'salle-de-jeux': '<path fill="#4A3E8C" d="M14 4h52v72H14z"/><path fill="#F0B429" d="M14 4h52v12H14z"/><path fill="#16213F" d="M20 21h40v26H20z"/><path fill="#7BE08E" d="M25 27h6v6h-6zM37 34h6v6h-6zM49 27h6v6h-6z"/><path fill="#2B2350" d="M10 51h60v11H10z"/><path stroke="#C9D3E2" stroke-width="3" d="M26 57V48"/><circle cx="26" cy="47" r="4" fill="#D93A24"/><circle cx="46" cy="56" r="3" fill="#D93A24"/><circle cx="57" cy="56" r="3" fill="#7BE08E"/>',
+  'petit-bac': '<path fill="#fff" d="M8 6h56v68H8z"/><path stroke="#7FB9E6" stroke-width="3" d="M14 32h44M14 44h44M14 56h30"/><path fill="none" stroke="#16213F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M17 24l6-14 6 14M19 20h8"/><path fill="#F0B429" d="M40 70l24-36 9 6-24 36-11 4z"/><path fill="#D93A24" d="M64 34l4-6 9 6-4 6z"/><path fill="#16213F" d="M39 75l1-5 4 3z"/>',
+};
+function objet(slug) {
+  const m = atelier.match(new RegExp(`<symbol id="o-${slug}"[^>]*>([\\s\\S]*?)</symbol>`));
+  const dessin = m ? m[1] : SANS_CAISSE[slug];
+  if (!dessin) throw new Error(`Pas d'objet pour l'étude « ${slug} » : en ajouter un dans SANS_CAISSE`);
+  return dessin;
 }
 
 function page(s) {
@@ -206,66 +212,86 @@ function page(s) {
   <meta property="og:url" content="${url}" />
   <meta property="og:image" content="https://glsc.fr/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="theme-color" content="#FFFDF0" />
+  <meta name="theme-color" content="#DCE5EF" />
   <link rel="icon" href="/_glsc/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/_glsc/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="/_glsc/apple-touch-icon.png" />
-  <link rel="stylesheet" href="/_glsc/fonts.css" />
+  <link rel="preload" href="/_glsc/fonts/onest-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
   <style>
-    :root { --cream: #FFFDF0; --ink: #111; --banana: #FFD84D; --mint: #7BE0AD; --lilac: #C3A6FF; --sky: #8FD3FF; --coral: #FF9478; --peach: #FFC9A8;
-      --font-display: 'Fredoka', 'Arial Rounded MT Bold', system-ui, sans-serif; --font-body: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif; --bd: 3px solid #000; --sh: 4px 4px 0 #000; }
+    @font-face { font-family: 'Onest'; font-style: normal; font-weight: 100 900; font-display: swap; src: url(/_glsc/fonts/onest-latin-variable.woff2) format('woff2'); }
+    :root { --ciel: #DCE5EF; --marine: #16213F; --bleu: #2447D6; --marge: clamp(20px, 4.4vw, 60px); }
     *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; font-family: var(--font-body); color: var(--ink); background-color: var(--cream); background-image: radial-gradient(#00000014 1.2px, transparent 1.2px); background-size: 22px 22px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
-    h1, h2, h3, p, ul { margin: 0; } ul { padding: 0; list-style: none; } a { color: inherit; }
-    :focus-visible { outline: 3px dashed #000; outline-offset: 4px; }
-    .wrap { max-width: 56rem; margin: 0 auto; padding: 1.25rem 1rem 4rem; }
-    .back { display: inline-block; font: 700 .95rem/1 var(--font-display); text-decoration: none; background: #fff; border: var(--bd); border-radius: 999px; padding: .6rem 1rem; box-shadow: 2px 2px 0 #000; }
-    .back:hover { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #000; }
-    header.hero { margin-top: 1.5rem; padding: 1.5rem; background: var(--${s.color}); border: var(--bd); border-radius: 1.25rem; box-shadow: 6px 6px 0 #000; }
-    .eyebrow { font: 700 .8rem/1 var(--font-display); text-transform: uppercase; letter-spacing: .08em; }
-    h1 { font: 700 clamp(1.9rem, 6vw, 3rem)/1.1 var(--font-display); margin: .6rem 0 .8rem; }
-    .lead { font-size: 1.1rem; max-width: 42rem; }
-    .stack { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem; }
-    .stack span { font: 700 .8rem/1 var(--font-display); background: #fff; border: 2px solid #000; border-radius: 999px; padding: .35rem .7rem; }
-    .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; margin: 1.5rem 0; }
-    .fact { background: #fff; border: var(--bd); border-radius: 1rem; box-shadow: var(--sh); padding: .9rem 1rem; }
-    .fact:nth-child(2) { background: var(--sky); } .fact:nth-child(3) { background: var(--lilac); }
-    .fact strong { display: block; font: 700 1.9rem/1.1 var(--font-display); }
-    .fact span { font-size: .9rem; }
-    .block { margin-top: 2.25rem; }
-    h2 { font: 700 1.6rem/1.2 var(--font-display); margin-bottom: 1rem; }
-    .prose { display: grid; gap: .9rem; max-width: 44rem; }
-    .choices { display: grid; gap: 1rem; }
-    .choice { background: #fff; border: var(--bd); border-radius: 1rem; box-shadow: var(--sh); padding: 1rem 1.15rem; }
-    .choice:nth-child(4n+1) { background: var(--peach); } .choice:nth-child(4n+2) { background: #fff; } .choice:nth-child(4n+3) { background: var(--sky); } .choice:nth-child(4n) { background: var(--mint); }
-    .choice h3 { font: 700 1.15rem/1.3 var(--font-display); margin-bottom: .35rem; }
-    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9em; background: #0000000f; border-radius: .3em; padding: .05em .3em; }
-    .links { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2.5rem; }
-    .links a { font: 700 1rem/1 var(--font-display); text-decoration: none; background: var(--mint); border: var(--bd); border-radius: 999px; padding: .8rem 1.2rem; box-shadow: var(--sh); }
-    .links a + a { background: #fff; }
-    .links a:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #000; }
-    nav.more { margin-top: 2.5rem; font-size: .95rem; }
-    nav.more a { font-weight: 700; }
-    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--ciel); color: var(--marine); font: 400 18px/1.6 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+    ul { list-style: none; }
+    a { color: inherit; text-underline-offset: .18em; }
+    a:hover { color: var(--bleu); }
+    :focus-visible { outline: 3px solid var(--bleu); outline-offset: 3px; border-radius: 4px; }
+    .haut, .tete, main, .fin { max-width: 1120px; margin: 0 auto; padding-left: var(--marge); padding-right: var(--marge); }
+    .haut { display: flex; justify-content: space-between; gap: 20px; padding-top: 14px; font-weight: 700; }
+    .haut a { padding: 9px 0; }
+    .tete { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px 48px; padding-top: 26px; }
+    .objet { align-self: start; padding: 26px; background: #3A2410; border: 12px solid #D9822B; border-bottom-width: 18px; }
+    .objet svg { display: block; width: 100%; height: auto; }
+    h1 { font-size: clamp(2.1rem, 5vw, 3.6rem); font-weight: 800; line-height: 1.03; letter-spacing: -.04em; text-wrap: balance; }
+    .lead { margin-top: 16px; font-size: 1.2rem; line-height: 1.5; }
+    .stack { margin-top: 12px; font-weight: 700; }
+    .facts { grid-column: 2; display: flex; flex-wrap: wrap; gap: 14px 44px; margin-top: 12px; }
+    .facts div { display: flex; flex-direction: column-reverse; justify-content: flex-end; max-width: 13em; }
+    .facts dd { font-size: 2.1rem; font-weight: 800; line-height: 1.1; letter-spacing: -.03em; }
+    .facts dt { line-height: 1.35; }
+    .block { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px 48px; margin-top: 60px; }
+    h2 { font-size: 1.6rem; font-weight: 800; line-height: 1.15; letter-spacing: -.03em; }
+    .texte { display: grid; gap: 18px; max-width: 42rem; }
+    .choices { gap: 30px; }
+    h3 { font-size: 1.25rem; font-weight: 700; line-height: 1.3; margin-bottom: 6px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .88em; background: #FFF; border-radius: .25em; padding: .1em .35em; overflow-wrap: anywhere; }
+    .fin { padding-top: 56px; padding-bottom: 36px; }
+    .links { display: flex; flex-wrap: wrap; gap: 10px 14px; }
+    .links a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 6px; background: var(--marine); color: #FFF; font-weight: 700; text-decoration: none; }
+    .links a:hover { background: var(--bleu); }
+    .more { margin-top: 44px; }
+    .more ul { columns: 2; column-gap: 48px; margin-top: 8px; }
+    .more li { break-inside: avoid; }
+    .more a { display: block; padding: 9px 0; font-weight: 700; }
+    @media (max-width: 760px) {
+      body { font-size: 17px; }
+      .tete, .block { grid-template-columns: minmax(0, 1fr); }
+      .objet { width: 132px; padding: 14px; border-width: 8px; border-bottom-width: 12px; }
+      .facts { grid-column: 1; }
+      .block { margin-top: 44px; }
+      .more ul { columns: 1; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <a class="back" href="/">← Tous les projets</a>
-    <header class="hero">
-      <p class="eyebrow">Étude de cas</p>
+  <nav class="haut" aria-label="Liens">
+    <a href="/">Retour à l’atelier</a>
+    <a href="https://glsc.fr">Le quartier</a>
+  </nav>
+  <header class="tete">
+    <div class="objet" aria-hidden="true"><svg viewBox="0 0 80 80">${objet(s.slug)}</svg></div>
+    <div>
       <h1>${esc(s.title)}</h1>
       <p class="lead">${esc(s.lead)}</p>
-      <div class="stack">${s.stack.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
-    </header>
-    <div class="facts">
-      ${s.facts.map(([v, l]) => `<div class="fact"><strong>${esc(v)}</strong><span>${esc(l)}</span></div>`).join('\n      ')}
+      <p class="stack">${s.stack.map(esc).join(', ')}</p>
     </div>
-    <main>
+    <dl class="facts">
+      ${s.facts.map(([v, l]) => `<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join('\n      ')}
+    </dl>
+  </header>
+  <main>
 ${s.sections.map(section).join('\n')}
-    </main>
-    <div class="links">${s.links.map(([l, h]) => `<a href="${esc(h)}" target="_blank" rel="noopener noreferrer">${esc(l)}</a>`).join('')}</div>
-    <nav class="more" aria-label="Autres études de cas">Autres études de cas : ${STUDIES.filter((o) => o.slug !== s.slug).map((o) => `<a href="/etudes/${o.slug}/">${esc(o.title)}</a>`).join(' · ')}</nav>
+  </main>
+  <div class="fin">
+    <div class="links">${s.links.map(([l, h]) => `<a href="${esc(h)}">${esc(l)}</a>`).join('')}</div>
+    <nav class="more" aria-labelledby="autres">
+      <h2 id="autres">Les autres études de cas</h2>
+      <ul>
+        ${STUDIES.filter((o) => o.slug !== s.slug).map((o) => `<li><a href="/etudes/${o.slug}/">${esc(o.title)}</a></li>`).join('\n        ')}
+      </ul>
+    </nav>
   </div>
 </body>
 </html>
