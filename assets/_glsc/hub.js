@@ -1,87 +1,58 @@
 // Script de la page — glsc.fr (index.html)
+// Sans lui, tout marche déjà : les portes sont des <details>, les bâtiments des liens.
 (function () {
   'use strict';
 
-  // ⚙️ Adresse de contact (un seul endroit à modifier)
-  var EMAIL = 'pro@glsc.fr';
+  // ---------- Portes (liste) et bâtiments (dessin) bougent ensemble ----------
+  var portes = Array.prototype.slice.call(document.querySelectorAll('[data-porte]'));
+  var bats = Array.prototype.slice.call(document.querySelectorAll('[data-bat]'));
 
-  document.getElementById('mail-link').href = 'mailto:' + EMAIL;
-  document.getElementById('email-text').textContent = EMAIL;
-  document.getElementById('year').textContent = new Date().getFullYear();
+  function porte(cle) { return portes.filter(function (d) { return d.dataset.porte === cle; })[0]; }
 
-  // ---------- Copie de l'e-mail + bulle BD ----------
-  var copyBtn = document.getElementById('copy-btn');
-  var bubble = document.getElementById('copy-bubble');
-  var bubbleTimer;
-
-  function showBubble(text, ok) {
-    bubble.textContent = text;
-    bubble.classList.toggle('bg-mint', ok);
-    bubble.classList.toggle('bg-coral', !ok);
-    bubble.classList.remove('is-visible');
-    void bubble.offsetWidth; // relance l'animation
-    bubble.classList.add('is-visible');
-    clearTimeout(bubbleTimer);
-    bubbleTimer = setTimeout(function () { bubble.classList.remove('is-visible'); }, 2200);
+  function lever() {
+    bats.forEach(function (b) { b.classList.toggle('leve', porte(b.dataset.bat).open); });
   }
 
-  function fallbackCopy(text) {
-    var ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    var ok = false;
-    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-    document.body.removeChild(ta);
-    return ok;
+  function ouvrir(cle) {
+    portes.forEach(function (d) { d.open = d.dataset.porte === cle; });
   }
 
-  copyBtn.addEventListener('click', function () {
-    var done = function () { showBubble('Copié dans le presse-papier ! ✨', true); };
-    var fail = function () { showBubble('Oups, copie impossible 😅', false); };
-
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(EMAIL).then(done, function () {
-        fallbackCopy(EMAIL) ? done() : fail();
-      });
-    } else {
-      fallbackCopy(EMAIL) ? done() : fail();
-    }
-  });
-
-  // ---------- Stickers de la tech stack ----------
-  var stickers = document.querySelectorAll('#stack .sticker');
-  var note = document.getElementById('stack-note');
-
-  stickers.forEach(function (s) {
-    s.addEventListener('click', function () {
-      var wasActive = s.getAttribute('aria-pressed') === 'true';
-      stickers.forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
-
-      if (wasActive) {
-        note.textContent = '👆 Choisis un sticker !';
-        return;
-      }
-      s.setAttribute('aria-pressed', 'true');
-      note.textContent = s.dataset.note;
-
-      s.classList.remove('is-pop');
-      void s.offsetWidth;
-      s.classList.add('is-pop');
+  portes.forEach(function (d) {
+    d.addEventListener('toggle', function () {
+      // Navigateurs sans <details name> : on referme les autres nous-mêmes.
+      if (d.open) portes.forEach(function (o) { if (o !== d) o.open = false; });
+      lever();
     });
-    s.addEventListener('animationend', function () { s.classList.remove('is-pop'); });
   });
-})();
 
-// Photo absente : on garde le monogramme « GL » affiché derrière.
-(function () {
-  'use strict';
-  Array.prototype.forEach.call(document.querySelectorAll('img[data-fallback]'), function (img) {
-    function drop() { img.remove(); }
-    if (img.complete && img.naturalWidth === 0) drop();
-    else img.addEventListener('error', drop);
+  bats.forEach(function (b) {
+    var cle = b.dataset.bat;
+    // Souris : le survol choisit, le clic entre.
+    b.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') ouvrir(cle); });
+    // Doigt : le premier appui choisit, le second entre.
+    b.addEventListener('click', function (e) {
+      var d = porte(cle);
+      if (d.open) return;
+      e.preventDefault();
+      ouvrir(cle);
+      d.scrollIntoView({ block: 'nearest' });
+    });
   });
+  lever();
+
+  // ---------- Copier l'adresse ----------
+  var bouton = document.getElementById('copier');
+  var retour = document.getElementById('copie');
+  var minuteur;
+  if (navigator.clipboard && window.isSecureContext) {
+    bouton.hidden = false;
+    bouton.addEventListener('click', function () {
+      navigator.clipboard.writeText('pro@glsc.fr').then(
+        function () { retour.textContent = 'Adresse copiée.'; },
+        function () { retour.textContent = 'Copie impossible.'; }
+      );
+      clearTimeout(minuteur);
+      minuteur = setTimeout(function () { retour.textContent = ''; }, 3000);
+    });
+  }
 })();
