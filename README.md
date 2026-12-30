@@ -1,6 +1,6 @@
 # glsc.fr
 
-Sites statiques de [glsc.fr](https://glsc.fr), dans un style néo-brutaliste cartoon (sauf l'accueil, dessiné comme un quartier vu du ciel).
+Sites statiques de [glsc.fr](https://glsc.fr), dans un style néo-brutaliste cartoon (sauf l'accueil, un quartier vu du ciel, et le CV, l'immeuble de ce quartier).
 
 | Dossier du dépôt | Site | Racine sur le VPS |
 |---|---|---|
