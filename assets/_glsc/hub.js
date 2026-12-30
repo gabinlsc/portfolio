@@ -76,6 +76,7 @@
     plan.animate([{ transform: 'none' }, { transform: avance(p, 2.4) }], { duration: 640, easing: COURBE, fill: 'forwards' });
     p.el.animate([{ transform: p.pose }, { transform: 'matrix(1,0,0,1,0,0)' }], { duration: 640, easing: COURBE, fill: 'forwards' });
     setTimeout(function () { window.location.href = cle === 'studio' ? url : url.replace(/\/?$/, '/#porte'); }, 600);
+    setTimeout(range, 12000);                                          // chargement arrêté : on rend l'accueil
   }
 
   Array.prototype.slice.call(document.querySelectorAll('.portes .btn')).forEach(function (a) {
