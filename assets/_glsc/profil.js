@@ -4,7 +4,6 @@
   'use strict';
   var root = document.getElementById('profil');
   var GAMES = { uno: '+4', president: 'Le Président', petitbac: 'Petit Bac', vortex: 'Vortex', conquest: 'Conquest', casino: 'Casino', stellar: 'Stellar' };
-  var LOOK = { uno: ['c-coral', '🃏'], president: ['c-banana', '👑'], petitbac: ['c-mint', '✏️'], vortex: ['c-lilac', '🎯'], conquest: ['c-sky', '🌍'], casino: ['c-peach', '🎰'], stellar: ['c-lilac', '🚀'] };
   var state = { profile: null, fiches: null, achievements: [], daily: null, crews: [], openCrew: null, busy: false };
 
   function el(tag, cls, text) {
@@ -53,7 +52,7 @@
 
   // ---------------------------------------------------------------- invité : créer ou récupérer
   function viewGuest() {
-    var createBox = el('div', 'box c-banana');
+    var createBox = el('div', 'box');
     createBox.append(el('h3', null, 'Créer mon profil'),
       el('p', null, 'Ton pseudo est réservé : personne d’autre ne peut le prendre. Tes parties, tes stats et tes succès te suivent d’un jeu à l’autre.'));
     var name = field('Pseudo (2 à 16 caractères)', { type: 'text', maxlength: '16', minlength: '2', autocomplete: 'nickname', required: 'required' });
@@ -61,7 +60,7 @@
       return api('/create', { name: name.input.value }).then(function (r) { state.profile = r.profile; viewCode(r.recoveryCode, true); }, function (e) { fail(createBox, e); });
     }));
 
-    var recoverBox = el('div', 'box c-sky');
+    var recoverBox = el('div', 'box');
     recoverBox.append(el('h3', null, 'J’ai déjà un profil'),
       el('p', null, 'Nouvel appareil, navigateur vidé ? Entre ton code de récupération.'));
     var code = field('Code de récupération', { type: 'text', placeholder: 'GLSC-XXXX-XXXX-…', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false' });
@@ -76,7 +75,7 @@
 
   // ---------------------------------------------------------------- code de récupération (affiché une seule fois)
   function viewCode(code, first) {
-    var box = el('div', 'box c-mint');
+    var box = el('div', 'box');
     box.append(el('h3', null, first ? 'Profil créé. Note ton code !' : 'Ton nouveau code'),
       el('p', null, 'Ce code est affiché une seule fois. Il te permet de te reconnecter sur un autre appareil ou si tu vides ton navigateur. Le serveur n’en garde qu’une empreinte : nous ne pourrons pas te le redonner.'),
       el('div', 'code', code));
@@ -106,23 +105,23 @@
       if (!GAMES[g]) return;
       totals.played += fiche.games[g].played; totals.wins += fiche.games[g].wins;
     });
-    var head = el('div', 'box hero-card c-banana');
+    var head = el('div', 'box hero-card');
     var info = el('div');
     info.append(el('p', 'since', 'Profil créé le ' + dateFr(p.createdAt)), el('p', 'who-name', p.name));
     var chips = el('div', 'chips');
-    chips.append(el('span', 'pill', '🎮 ' + n(totals.played) + ' partie' + (totals.played > 1 ? 's' : '')),
-      el('span', 'pill', '🏆 ' + n(totals.wins) + ' victoire' + (totals.wins > 1 ? 's' : '')),
-      el('span', 'pill', '⭐ ' + n(fiche ? fiche.achievements.length : 0) + ' succès'));
+    chips.append(el('span', 'pill', n(totals.played) + ' partie' + (totals.played > 1 ? 's' : '')),
+      el('span', 'pill', n(totals.wins) + ' victoire' + (totals.wins > 1 ? 's' : '')),
+      el('span', 'pill', n(fiche ? fiche.achievements.length : 0) + ' succès'));
     info.append(chips);
     var titles = (fiche && fiche.titles) || [];
     if (titles.length) {
       var tl = el('div', 'chips');
-      titles.forEach(function (t) { tl.append(el('span', 'pill', '🏅 Champion ' + (GAMES[t.game] || t.game) + ' · ' + monthName(t.month))); });
+      titles.forEach(function (t) { tl.append(el('span', 'pill', 'Champion ' + (GAMES[t.game] || t.game) + ', ' + monthName(t.month))); });
       info.append(tl);
     }
-    head.append(el('div', 'avatar', p.name.slice(0, 1).toUpperCase()), info);
+    head.append(info);
 
-    var stats = el('div', 'box c-sky');
+    var stats = el('div', 'box');
     stats.append(el('h3', null, 'Mes statistiques'));
     var games = fiche && Object.keys(fiche.games).filter(function (g) { return GAMES[g]; });
     if (!games || !games.length) {
@@ -131,12 +130,11 @@
       var tiles = el('div', 'tiles');
       games.forEach(function (g) {
         var s = fiche.games[g];
-        var look = LOOK[g] || ['c-banana', '🎮'];
-        var tile = el('div', 'tile ' + look[0]);
-        var detail = g === 'vortex' ? n(s.kills) + ' élim. · ' + n(s.deaths) + ' morts' : g === 'president' ? n(s.president) + ' × président'
+        var tile = el('div', 'tile');
+        var detail = g === 'vortex' ? n(s.kills) + ' élim., ' + n(s.deaths) + ' morts' : g === 'president' ? n(s.president) + ' × président'
           : g === 'conquest' ? n(s.wins) + ' ville' + (s.wins > 1 ? 's' : '') + ' prise' + (s.wins > 1 ? 's' : '')
           : g === 'casino' ? n(s.wins) + ' gagnante' + (s.wins > 1 ? 's' : '') : n(s.wins) + ' victoire' + (s.wins > 1 ? 's' : '');
-        tile.append(el('span', 't-name', look[1] + ' ' + GAMES[g]), el('span', 't-big', n(s.played)),
+        tile.append(el('span', 't-name', GAMES[g]), el('span', 't-big', n(s.played)),
           el('span', 't-sub', g === 'conquest' ? 'attaque' + (s.played > 1 ? 's' : '') + ' menée' + (s.played > 1 ? 's' : '')
             : g === 'casino' ? 'séance' + (s.played > 1 ? 's' : '') + ' de jeu'
             : g === 'stellar' ? 'journée' + (s.played > 1 ? 's' : '') + ' ou duel' + (s.played > 1 ? 's' : '')
@@ -147,7 +145,7 @@
       stats.append(tiles);
     }
 
-    var ach = el('div', 'box c-lilac');
+    var ach = el('div', 'box');
     ach.append(el('h3', null, 'Mes succès'));
     var got = fiche ? fiche.achievements : [];
     if (!got.length) ach.append(el('p', null, 'Aucun succès pour l’instant. Ça viendra vite.'));
@@ -157,15 +155,14 @@
         var a = state.achievements.filter(function (d) { return d.id === x.id; })[0];
         if (!a) return;
         var card = el('div', 'ach got');
-        card.append(el('span', 'ach-emoji', a.emoji));
-        var tx = el('div', 'ach-text'); tx.append(el('strong', null, a.name), el('span', 'ach-desc', a.desc), el('span', 'ach-who', 'Débloqué le ' + dateFr(x.at * 1000)));
-        card.append(tx); list.append(card);
+        card.append(el('strong', null, a.name), el('span', 'ach-desc', a.desc), el('span', 'ach-who', 'Débloqué le ' + dateFr(x.at * 1000)));
+        list.append(card);
       });
       ach.append(list);
     }
 
     // défi du jour
-    var dailyBox = el('div', 'box c-peach');
+    var dailyBox = el('div', 'box');
     dailyBox.append(el('h3', null, 'Défi du jour'));
     var dl = fiche && fiche.daily;
     if (!state.daily) dailyBox.append(el('p', null, 'Le défi du jour apparaît ici dans un instant.'));
@@ -173,71 +170,68 @@
       dailyBox.append(el('p', null, state.daily.text + '.'));
       var prog = Math.min(dl ? dl.progress : 0, state.daily.goal);
       var bar = el('div', 'meter'); var fill = el('div', 'meter-fill'); fill.style.width = (prog / state.daily.goal * 100) + '%'; bar.append(fill);
-      dailyBox.append(bar, el('p', 'muted', dl && dl.done ? '✅ Défi relevé aujourd’hui !' : prog + ' / ' + state.daily.goal));
+      dailyBox.append(bar, el('p', 'muted', dl && dl.done ? 'Défi relevé aujourd’hui !' : prog + ' / ' + state.daily.goal));
       var dchips = el('div', 'chips');
-      dchips.append(el('span', 'pill', '🔥 ' + (dl ? dl.streak : 0) + ' jour' + (dl && dl.streak > 1 ? 's' : '') + ' d’affilée'),
-        el('span', 'pill', '🏆 record : ' + (dl ? dl.best : 0)));
+      dchips.append(el('span', 'pill', (dl ? dl.streak : 0) + ' jour' + (dl && dl.streak > 1 ? 's' : '') + ' d’affilée'),
+        el('span', 'pill', 'Record : ' + (dl ? dl.best : 0)));
       dailyBox.append(dchips);
     }
 
     // historique
-    var histBox = el('div', 'box c-sky');
+    var histBox = el('div', 'box');
     histBox.append(el('h3', null, 'Mes dernières parties'));
     var hist = (fiche && fiche.history) || [];
     if (!hist.length) histBox.append(el('p', null, 'Aucune partie enregistrée pour l’instant.'));
     else {
       var ul = el('ul', 'history');
       hist.forEach(function (h) {
-        var look = LOOK[h.game] || ['c-banana', '🎮'];
         var li = el('li', 'hist-row');
-        li.append(el('span', 'hist-emoji', look[1]),
-          el('span', 'hist-main', (GAMES[h.game] || h.game) + ' · ' + (h.game === 'conquest' ? (h.won ? '🏴 ville prise' : '⚔️ attaque, la ville tient encore')
-            : h.game === 'casino' && h.n <= 1 ? (h.won ? '💰 séance gagnante' : '🎲 séance de jeu')
-            : h.game === 'stellar' && h.n <= 1 ? (h.won ? '🛰️ 1er du jour' : '🚀 ' + h.rank + 'e du jour')
-            : h.won ? '🥇 victoire' : h.rank + (h.rank === 1 ? 'er' : 'e') + ' sur ' + h.n)),
-          el('span', 'hist-meta', dateFr(h.t * 1000) + (h.with.length ? ' · avec ' + h.with.join(', ') : '')));
+        li.append(el('span', 'hist-main', (GAMES[h.game] || h.game) + ', ' + (h.game === 'conquest' ? (h.won ? 'ville prise' : 'attaque, la ville tient encore')
+            : h.game === 'casino' && h.n <= 1 ? (h.won ? 'séance gagnante' : 'séance de jeu')
+            : h.game === 'stellar' && h.n <= 1 ? (h.won ? '1er du jour' : '' + h.rank + 'e du jour')
+            : h.won ? 'victoire' : h.rank + (h.rank === 1 ? 'er' : 'e') + ' sur ' + h.n)),
+          el('span', 'hist-meta', dateFr(h.t * 1000) + (h.with.length ? ', avec ' + h.with.join(', ') : '')));
         ul.append(li);
       });
       histBox.append(ul);
     }
 
     // rivalités
-    var rivBox = el('div', 'box c-coral');
+    var rivBox = el('div', 'box');
     rivBox.append(el('h3', null, 'Mes rivalités'));
     var rv = (fiche && fiche.rivals) || {};
     if (!rv.nemesis && !rv.victim) rivBox.append(el('p', null, 'Joue au moins 3 parties contre le même joueur pour voir apparaître ton meilleur ennemi ou ta victime favorite.'));
-    [['nemesis', '😈 Meilleur ennemi'], ['victim', '🎯 Victime favorite']].forEach(function (k) {
+    [['nemesis', 'Meilleur ennemi'], ['victim', 'Victime favorite']].forEach(function (k) {
       var r = rv[k[0]];
       if (!r) return;
       var line = el('p', 'rival');
-      line.append(el('strong', null, k[1] + ' : ' + r.name), el('span', 'muted', ' · ' + r.wins + ' victoire' + (r.wins > 1 ? 's' : '') + ' – ' + r.losses + ' défaite' + (r.losses > 1 ? 's' : '') + ' en face à face'));
+      line.append(el('strong', null, k[1] + ' : ' + r.name), el('span', 'muted', ', ' + r.wins + ' victoire' + (r.wins > 1 ? 's' : '') + ' – ' + r.losses + ' défaite' + (r.losses > 1 ? 's' : '') + ' en face à face'));
       rivBox.append(line);
     });
 
     // carte à partager
-    var cardBox = el('div', 'box c-lilac span-2');
+    var cardBox = el('div', 'box span-2');
     cardBox.append(el('h3', null, 'Ma carte à partager'));
     if (fiche && /^[0-9a-f]{16}$/.test(p.pid || '')) {
       var link = 'https://games.glsc.fr/j/' + p.pid + '/';
       var img = el('img', 'share-card'); img.src = '/cartes/' + p.pid + '.png'; img.alt = 'Ma carte de profil'; img.width = 1200; img.height = 630; img.loading = 'lazy';
-      img.style.cssText = 'width:100%;height:auto;border:3px solid #111;box-shadow:5px 5px 0 #111;background:#FFFDF0';
       img.addEventListener('error', function () { img.hidden = true; });
       var share = el('div', 'btn-row');
-      share.append(button('Copier le lien 📋', 'primary', function (b) {
+      share.append(button('Copier le lien', 'primary', function (b) {
         return (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () {
-          b.textContent = 'Lien copié ✓'; setTimeout(function () { b.textContent = 'Copier le lien 📋'; }, 1500);
+          b.textContent = 'Lien copié ✓'; setTimeout(function () { b.textContent = 'Copier le lien'; }, 1500);
         }, function () { window.prompt('Copie ce lien :', link); });
       }));
-      var dl = el('a', 'pbtn', 'Télécharger l’image'); dl.href = '/cartes/' + p.pid + '.png'; dl.download = 'ma-carte-glsc.png'; dl.style.cssText = 'text-decoration:none;display:inline-block';
+      var dl = el('a', 'pbtn', 'Télécharger l’image'); dl.href = '/cartes/' + p.pid + '.png'; dl.download = 'ma-carte-glsc.png';
       share.append(dl);
       cardBox.append(el('p', null, 'Colle le lien dans Discord ou WhatsApp : la carte s’affiche toute seule. Elle se met à jour après chaque partie.'), img, share);
-    } else cardBox.append(el('p', null, 'Ta carte apparaît ici après ta première partie (comptez quelques minutes).'));
+    } else cardBox.append(el('p', null, 'Ta carte apparaît ici après ta première partie (compte quelques minutes).'));
 
     // équipes
     var crewsBox = viewCrews();
 
     // gestion
-    var manage = el('div', 'box c-mint');
+    var manage = el('div', 'box');
     manage.append(el('h3', null, 'Mon compte'));
     var rn = field('Changer de pseudo', { type: 'text', maxlength: '16', minlength: '2', autocomplete: 'off' });
     var wait = p.canRenameAt > Date.now();
@@ -258,7 +252,7 @@
       }));
     manage.append(row1, row2);
 
-    var danger = el('div', 'box c-coral');
+    var danger = el('div', 'box');
     danger.append(el('h3', null, 'Supprimer mon profil'),
       el('p', null, 'Efface ton profil, tes sessions et ton code, et retire tes parties des classements et de ta fiche. Définitif.'));
     var conf = field('Tape ton pseudo (« ' + p.name + ' ») pour confirmer', { type: 'text', autocomplete: 'off' });
@@ -273,7 +267,7 @@
 
   // ---------------------------------------------------------------- équipes entre amis
   function viewCrews() {
-    var box = el('div', 'box c-banana span-2');
+    var box = el('div', 'box span-2');
     box.append(el('h3', null, 'Mes équipes'),
       el('p', 'muted', 'Une équipe, c’est un classement privé entre amis : seuls ses membres le voient. Partage le code pour inviter.'));
 
@@ -281,10 +275,10 @@
       var card = el('div', 'crew');
       var head = el('div', 'crew-head');
       head.append(el('strong', 'crew-name', c.name), el('span', 'pill', c.members + ' membre' + (c.members > 1 ? 's' : '')),
-        el('span', 'pill', c.owner ? '👑 créateur' : 'membre'));
-      var code = button(c.code + ' 📋', null, function (b) {
+        el('span', 'pill', c.owner ? 'créateur' : 'membre'));
+      var code = button('Copier le code ' + c.code, null, function (b) {
         return (navigator.clipboard ? navigator.clipboard.writeText(c.code) : Promise.reject()).then(function () {
-          b.textContent = 'Copié ✓'; setTimeout(function () { b.textContent = c.code + ' 📋'; }, 1500);
+          b.textContent = 'Copié ✓'; setTimeout(function () { b.textContent = 'Copier le code ' + c.code; }, 1500);
         }, function () { });
       });
       code.title = 'Code d’invitation : copier';
@@ -343,16 +337,16 @@
     var tb = el('tbody');
     rows.forEach(function (r, i) {
       var row = el('tr');
-      var who = el('td', null, (r.owner ? '👑 ' : '') + r.name + (r.me ? ' (toi)' : '') + (r.titles ? ' 🏅' : ''));
+      var who = el('td', null, r.name + (r.me ? ' (toi)' : '') + (r.owner ? ', créateur' : '') + (r.titles ? ', champion' : ''));
       if (crew.owner && !r.me) {
-        var kick = el('button', 'kick', '✕'); kick.type = 'button'; kick.title = 'Retirer de l’équipe';
+        var kick = el('button', 'kick', '✕'); kick.type = 'button'; kick.title = 'Retirer de l’équipe'; kick.setAttribute('aria-label', 'Retirer ' + r.name + ' de l’équipe');
         kick.addEventListener('click', function () {
           if (!confirm('Retirer ' + r.name + ' de l’équipe ?')) return;
           api('/crews/kick', { id: crew.id, pid: r.pid }).then(function (x) { fillCrew(panel, x.crew, card); }, function (e) { fail(card, e); });
         });
         who.append(' ', kick);
       }
-      row.append(el('td', null, ['🥇', '🥈', '🥉'][i] || String(i + 1)), who,
+      row.append(el('td', 'pos', String(i + 1)), who,
         el('td', 'num', n(r.month.wins) + ' vic. / ' + n(r.month.played)), el('td', 'num', n(r.all.wins) + ' vic. / ' + n(r.all.played)));
       tb.append(row);
     });

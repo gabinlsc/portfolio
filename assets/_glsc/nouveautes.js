@@ -3,7 +3,6 @@
 (function () {
   'use strict';
   var root = document.getElementById('news');
-  var LOOK = { portfolio: 'var(--sky)', plus4: 'var(--coral)', president: 'var(--banana)', petitbac: 'var(--mint)', 'vortex-fps': 'var(--lilac)' };
   var state = { filter: '', entries: [] };
 
   function el(tag, cls, text) {
@@ -12,15 +11,21 @@
     if (text != null) e.textContent = text;
     return e;
   }
+  // Titres des pull requests, sans le jargon « feat(site): » ni les noms de jeux en capitales.
+  function titre(t) {
+    t = t.replace(/^(feat|fix|chore|docs|refactor|style|perf)(\([^)]*\))?!?:\s*/i, '').replace(/\b(STELLAR|CASINO|CONQUEST)\b/g, function (m) { return m[0] + m.slice(1).toLowerCase(); });
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
   function dayLabel(ms) { return new Date(ms).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
 
   function draw() {
     root.textContent = '';
     var labels = {};
     state.entries.forEach(function (e) { labels[e.repo] = e.label; });
-    var filters = el('div', 'news-filters');
+    var filters = el('div', 'choix');
     [['', 'Tout']].concat(Object.keys(labels).map(function (k) { return [k, labels[k]]; })).forEach(function (f) {
-      var b = el('button', 'pbtn' + (state.filter === f[0] ? ' primary' : ''), f[1]);
+      var b = el('button', null, f[1]);
+      b.setAttribute('aria-pressed', String(state.filter === f[0]));
       b.type = 'button';
       b.addEventListener('click', function () { state.filter = f[0]; draw(); });
       filters.append(b);
@@ -41,8 +46,7 @@
       byDay[k].forEach(function (e) {
         var a = el('a', 'news-item');
         a.href = e.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-        var tag = el('span', 'news-tag', e.label); tag.style.background = LOOK[e.repo] || '#fff';
-        a.append(tag, el('span', 'news-title', e.title), el('span', 'news-meta', 'PR n° ' + e.number + ' · voir le détail'));
+        a.append(el('span', 'news-tag', e.label), el('span', 'news-title', titre(e.title)), el('span', 'news-meta', 'Voir le détail'));
         sec.append(a);
       });
       root.append(sec);
