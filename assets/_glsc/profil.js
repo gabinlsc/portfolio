@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var root = document.getElementById('profil');
-  var GAMES = { uno: '+4', president: 'Le Président', petitbac: 'Petit Bac', vortex: 'Vortex', conquest: 'CONQUEST', casino: 'CASINO', stellar: 'STELLAR' };
+  var GAMES = { uno: '+4', president: 'Le Président', petitbac: 'Petit Bac', vortex: 'Vortex', conquest: 'Conquest', casino: 'Casino', stellar: 'Stellar' };
   var LOOK = { uno: ['c-coral', '🃏'], president: ['c-banana', '👑'], petitbac: ['c-mint', '✏️'], vortex: ['c-lilac', '🎯'], conquest: ['c-sky', '🌍'], casino: ['c-peach', '🎰'], stellar: ['c-lilac', '🚀'] };
   var state = { profile: null, fiches: null, achievements: [], daily: null, crews: [], openCrew: null, busy: false };
 

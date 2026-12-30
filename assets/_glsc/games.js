@@ -12,9 +12,9 @@
     president: { label: 'Le Président', url: 'https://president.glsc.fr' },
     petitbac: { label: 'Petit Bac', url: 'https://petitbac.glsc.fr' },
     vortex: { label: 'Vortex', url: 'https://vortex.glsc.fr' },
-    conquest: { label: 'CONQUEST', url: 'https://conquest.glsc.fr' },
-    casino: { label: 'CASINO', url: 'https://casino.glsc.fr' },
-    stellar: { label: 'STELLAR', url: 'https://stellar.glsc.fr' }
+    conquest: { label: 'Conquest', url: 'https://conquest.glsc.fr' },
+    casino: { label: 'Casino', url: 'https://casino.glsc.fr' },
+    stellar: { label: 'Stellar', url: 'https://stellar.glsc.fr' }
   };
   var PERIODS = { week: '7 derniers jours', month: 'Ce mois-ci', all: 'Depuis toujours' };
   var MEDALS = ['🥇', '🥈', '🥉'];

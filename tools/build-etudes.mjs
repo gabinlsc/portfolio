@@ -99,7 +99,7 @@ const STUDIES = [
   },
   {
     slug: 'conquest',
-    title: 'CONQUEST, la carte du monde en jeu',
+    title: 'Conquest, la carte du monde en jeu',
     lead: 'Un jeu de conquête de territoire sur une vraie carte du monde : chaque ville se prend en gagnant une épreuve de 30 secondes, et tout le monde voit la carte changer en direct. Le défi : que ça reste juste et fluide avec beaucoup de joueurs, sur un seul VPS.',
     stack: ['TypeScript', 'Next.js', 'MapLibre', 'Fastify', 'Socket.IO', 'Redis', 'PostgreSQL / PostGIS', 'Docker'],
     facts: [['34 000+', 'villes à conquérir'], ['219', 'tests automatisés'], ['3', 'épreuves de 30 s']],
@@ -123,7 +123,7 @@ const STUDIES = [
   },
   {
     slug: 'casino',
-    title: 'CASINO, un casino où rien ne vaut rien',
+    title: 'Casino, un casino où rien ne vaut rien',
     lead: 'Seize jeux de casino, des tables en direct et du poker entre joueurs, avec des jetons 100 % virtuels. Les jetons n’ont aucune valeur, mais je les ai traités comme de l’argent : chaque jeton est tracé, et chaque tirage peut être vérifié par le joueur.',
     stack: ['TypeScript', 'Next.js', 'Fastify', 'Socket.IO', 'PostgreSQL', 'Redis', 'Docker'],
     facts: [['16', 'jeux'], ['360+', 'tests automatisés'], ['0', 'jeton qui s’achète ou se retire']],
@@ -147,7 +147,7 @@ const STUDIES = [
   },
   {
     slug: 'stellar',
-    title: 'STELLAR, le jeu des réponses rares',
+    title: 'Stellar, le jeu des réponses rares',
     lead: 'Un jeu quotidien de culture générale où une bonne réponse ne suffit pas : plus elle est rare, plus elle rapporte. Le score se lit comme une distance parcourue depuis la Terre, jusqu’à Voyager 1.',
     stack: ['TypeScript', 'Next.js', 'Fastify', 'Socket.IO', 'PostgreSQL', 'Redis', 'Docker'],
     facts: [['21', 'questions par jour'], ['200+', 'tests automatisés'], ['0', 'réponse envoyée au navigateur']],
@@ -213,9 +213,9 @@ function page(s) {
   <meta property="og:image" content="https://glsc.fr/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#DCE5EF" />
-  <link rel="icon" href="/_glsc/favicon.svg" type="image/svg+xml" />
-  <link rel="icon" href="/_glsc/favicon-32.png" sizes="32x32" type="image/png" />
-  <link rel="apple-touch-icon" href="/_glsc/apple-touch-icon.png" />
+  <link rel="icon" href="/_glsc/favicon.svg?v=2" type="image/svg+xml" />
+  <link rel="icon" href="/_glsc/favicon-32.png?v=2" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/_glsc/apple-touch-icon.png?v=2" />
   <link rel="preload" href="/_glsc/fonts/onest-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
   <style>
     @font-face { font-family: 'Onest'; font-style: normal; font-weight: 100 900; font-display: swap; src: url(/_glsc/fonts/onest-latin-variable.woff2) format('woff2'); }

@@ -40,7 +40,7 @@ function page_head(string $title, bool $csrf = false): void
   <meta name="csrf-token" content="<?= e(csrf_token()) ?>" />
 <?php endif; ?>
   <title><?= e($title) ?></title>
-  <link rel="icon" href="/assets/<?= $gst ? 'favicon-gst.svg' : 'favicon.svg' ?>" type="image/svg+xml" />
+  <link rel="icon" href="/assets/<?= $gst ? 'favicon-gst.svg' : 'favicon.svg?v=2' ?>" type="image/svg+xml" />
 <?php if ($gst): ?>
   <link rel="stylesheet" href="<?= asset('/assets/gst.css') ?>" />
 <?php else: ?>
