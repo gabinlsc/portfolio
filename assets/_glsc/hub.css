@@ -56,8 +56,8 @@ details[open] summary svg { transform: rotate(180deg); }
 .loupe { outline: none; -webkit-tap-highlight-color: transparent; }
 .loupe polygon { opacity: .5; transition: opacity .3s; }
 .loupe.encore polygon { opacity: .8; }
-.loupe text { fill: var(--marine); text-anchor: start; letter-spacing: -.01em; text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .18em; }
-.loupe:hover text, .loupe.encore text { fill: var(--bleu); }
+.loupe > circle { transition: fill .2s; }
+.loupe:hover > circle, .loupe.encore > circle { fill: var(--bleu); }
 .loupe .rue { transform-box: fill-box; animation: rue 16s cubic-bezier(.45, 0, .35, 1) .8s 1; }
 .loupe.encore .rue { animation: encore 22s linear infinite; }
 @keyframes rue { to { transform: translateX(-50%); } }

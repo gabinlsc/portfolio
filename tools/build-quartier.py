@@ -248,8 +248,8 @@ BATIMENTS = {
 }
 
 
-def loupe(classe, x, y, r, texte):
-    """La loupe « Visiter en 3D » : ce que voit Gabin depuis la rue. rue.webp défile (hub.css), images : tools/build-loupe.cjs."""
+def loupe(classe, x, y, r):
+    """La loupe, qui mène à la visite en 3D : ce que voit Gabin depuis la rue. rue.webp défile (hub.css), images : tools/build-loupe.cjs."""
     gx, gy = p(262, 470, 30)
     d, a = hypot(gx - x, gy - y), atan2(gy - y, gx - x)
     t = acos(r / d)                                                     # le faisceau touche le cercle sur ses deux tangentes
@@ -257,11 +257,10 @@ def loupe(classe, x, y, r, texte):
     h = r * 2
     l = h * 1932 / 300
     rue = ''.join(f'<image href="/_glsc/quartier/rue.webp" x="{n(x - r + k * l)}" y="{n(y - r)}" width="{n(l + .5)}" height="{n(h)}" preserveAspectRatio="none"/>' for k in (0, 1))
-    tx, ty, taille = texte
     return (f'<a class="loupe {classe}" href="https://3d.glsc.fr" tabindex="-1">{poly([(gx, gy), *bords], "#FFFFFF")}'
             f'{rond(x, y, r + 6, "#FFFFFF")}<clipPath id="{classe}"><circle cx="{n(x)}" cy="{n(y)}" r="{n(r)}"/></clipPath>'
             f'<g clip-path="url(#{classe})"><g class="rue">{rue}</g><image href="/_glsc/quartier/gabin.webp" x="{n(x - r)}" y="{n(y - r)}" width="{n(h)}" height="{n(h)}"/></g>'
-            f'<text x="{tx}" y="{ty}" style="font-size:{taille}px">Visiter en 3D</text></a>')
+            '</a>')
 
 
 def quartier():
@@ -272,7 +271,7 @@ def quartier():
         s += avant + f'<a class="bat" data-bat="{cle}" data-seuil="{seuil(cle)}" href="{url}" tabindex="-1"><g class="pose" style="--i:{i}">{sort_de_terre(cle, ETAPE[cle], dessin())}</g></a>'
     s += arbre(582, 384, .9) + arbre(582, 584) + arbre(374, 582, .9, HERBE_CLAIRE) + arbre(240, 584, .9) + arbre(20, 584)
     a, b = p(262, 470)
-    s += '<!--loupe-->' + des(6, loupe('ordi', 138, 690, 88, (246, 770, 27)) + loupe('tel', 128, 716, 104, (254, 822, 43))) + '<!--/loupe-->'
+    s += '<!--loupe-->' + des(6, loupe('ordi', 138, 690, 88) + loupe('tel', 128, 716, 104)) + '<!--/loupe-->'
     s += f'<a class="lui" href="https://3d.glsc.fr" tabindex="-1">{gabin(a - 20, b - 62, 44)}</a>'
     # Décoratif : la liste à côté donne les mêmes liens, lisibles au clavier et au lecteur d'écran.
     return f'<svg class="plan" viewBox="10 10 1020 780" aria-hidden="true" focusable="false">{s}</svg>'

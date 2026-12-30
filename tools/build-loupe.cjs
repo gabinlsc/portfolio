@@ -1,4 +1,4 @@
-// Refait les deux images de la loupe de l'accueil (« Visiter en 3D »), prises dans le vrai quartier en 3D :
+// Refait les deux images de la loupe de l’accueil, prises dans le vrai quartier en 3D :
 //   assets/_glsc/quartier/rue.webp    le tour complet de la rue, qui défile en boucle
 //   assets/_glsc/quartier/gabin.webp  Gabin de dos et le chat, fond transparent
 //   npm run build:3d, puis npm run build:loupe      (demande Playwright et Chromium)
