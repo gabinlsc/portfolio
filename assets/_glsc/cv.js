@@ -58,3 +58,12 @@
     if (e) track(e);
   });
 })();
+
+// Polices de la version A4 : absentes de l'écran, donc chargées d'avance pour que la première impression soit bonne.
+(function () {
+  'use strict';
+  if (!document.fonts) return;
+  window.addEventListener('load', function () {
+    ['600 1em Fredoka', '700 1em Fredoka', '400 1em "Space Grotesk"', '500 1em "Space Grotesk"', '700 1em "Space Grotesk"'].forEach(function (f) { document.fonts.load(f); });
+  });
+})();
