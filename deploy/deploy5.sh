@@ -277,7 +277,7 @@ for url in https://admin.glsc.fr/ https://click.glsc.fr/ https://gst.glsc.fr/; d
   case "$code" in 200|302) ok "$code  $url" ;; *) warn "$code  $url" ;; esac
 done
 # la 404 commune doit répondre partout (« s'est perdue » est dans errors/404.html)
-for host in glsc.fr cv.glsc.fr share.glsc.fr old.glsc.fr games.glsc.fr status.glsc.fr \
+for host in glsc.fr cv.glsc.fr share.glsc.fr old.glsc.fr games.glsc.fr status.glsc.fr 3d.glsc.fr \
             plus4.glsc.fr president.glsc.fr petitbac.glsc.fr vortex.glsc.fr admin.glsc.fr click.glsc.fr gst.glsc.fr; do
   url="https://$host/cette-page-n-existe-pas.png"
   code="$(curl -s -o "$WORK/404" -w '%{http_code}' --max-time 8 "$url" || true)"

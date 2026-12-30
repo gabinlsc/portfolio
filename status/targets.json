@@ -38,6 +38,15 @@
       "description": "games.glsc.fr"
     },
     {
+      "id": "quartier3d",
+      "name": "Quartier 3D",
+      "group": "Sites web",
+      "type": "http",
+      "url": "https://3d.glsc.fr/",
+      "link": "https://3d.glsc.fr",
+      "description": "3d.glsc.fr"
+    },
+    {
       "id": "studio",
       "name": "Studio GLSC",
       "group": "Sites web",
