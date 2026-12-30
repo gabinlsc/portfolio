@@ -61,6 +61,10 @@ details[open] summary svg { transform: rotate(180deg); }
 @keyframes encore { to { transform: translateX(-50%); } }
 .loupe.tel { display: none; }
 
+/* Départ par une porte : le texte s'efface, le plan avance vers la porte (hub.js, portes.css) */
+.sort .haut, .sort .intro, .sort .portes, .sort .bas { opacity: 0; transition: opacity .3s; pointer-events: none; }
+.sort { overflow: hidden; }
+
 /* Départ vers la 3D : tout s'efface, le plan se place comme la première image de 3d.glsc.fr (hub.js) */
 .depart { transition: background-color .7s; overflow: hidden; }
 .depart .haut, .depart .intro, .depart .portes, .depart .bas, .depart .loupe { opacity: 0; transition: opacity .3s; pointer-events: none; }

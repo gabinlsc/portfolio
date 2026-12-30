@@ -118,6 +118,7 @@ Une fois deploy5 lancé une première fois, chaque push sur `main` met le serveu
 - Sources dans `3d/src/` : `ville.js` (le décor, aux coordonnées du plan), `salle.js` (l'intérieur de la salle de jeux), `etres.js` (visiteur, chat, voitures, pigeons, ballon), `main.js` (commandes, caméra, portes). Après une modification : `npm install`, puis `npm run build:3d`, qui refait `3d/monde.js`.
 - `deploy/deploy-3d.sh` pose le site, lancé par deploy3. Il faut un enregistrement DNS A pour 3d.glsc.fr ; tant qu'il manque, seul ce site est en attente.
 - L'accueil y mène par une loupe accrochée à Gabin (`loupe()` dans `tools/build-quartier.py`). Ses deux images viennent du monde 3D : `npm run build:loupe` les reprend après un changement de décor. Au clic, le plan se place comme la première image de la 3D (`hub.js`) : si la vue d'arrivée change dans `main.js`, ajuster les deux nombres dans `hub.js`.
+- Les autres bâtiments s'ouvrent par leur porte : elle grandit sur l'accueil (`hub.js`), puis le site s'ouvre derrière (`portes.js` et `portes.css`, communs aux cinq pages). La place des portes sur le dessin est dans `SEUILS` (`tools/build-quartier.py`).
 - `https://3d.glsc.fr/#essai` expose `window.quartier` dans la console, pour les vérifications.
 
 ## status.glsc.fr

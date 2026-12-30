@@ -207,6 +207,16 @@ def boite_aux_lettres():
     return s + gauche(257, 357, 368, 30, 33, MARINE)
 
 
+# La porte de chaque bâtiment (y, x de gauche, x de droite, bas, haut) : c'est elle qui grandit au clic (hub.js, portes.css)
+SEUILS = {'cv': (128, 160, 186, 0, 40), 'archives': (234, 40, 60, 0, 34), 'jeux': (234, 460, 500, 0, 24), 'projets': (560, 164, 204, 0, 50), 'studio': (558, 494, 528, 0, 58)}
+
+
+def seuil(cle):
+    """Trois coins de la porte sur le dessin : haut gauche, haut droit, bas gauche."""
+    y, a, b, bas, haut = SEUILS[cle]
+    return ' '.join(n(v) for q in ((a, y, haut), (b, y, haut), (a, y, bas)) for v in p(*q))
+
+
 BATIMENTS = {
     'cv': ('https://cv.glsc.fr', cv, ''),
     'archives': ('https://old.glsc.fr', archives, ''),
@@ -237,7 +247,7 @@ def quartier():
     for i, (cle, (url, dessin, avant)) in enumerate(BATIMENTS.items()):    # du plus loin au plus proche
         if cle == 'studio':
             s += f'<a href="mailto:pro@glsc.fr" tabindex="-1">{boite_aux_lettres()}</a>' + voiture(150, 312, '#C4553B') + voiture(470, 276, '#F0B429')
-        s += avant + f'<a class="bat" data-bat="{cle}" href="{url}" tabindex="-1"><g class="pose" style="--i:{i}">{dessin()}</g></a>'
+        s += avant + f'<a class="bat" data-bat="{cle}" data-seuil="{seuil(cle)}" href="{url}" tabindex="-1"><g class="pose" style="--i:{i}">{dessin()}</g></a>'
     s += arbre(582, 384, .9) + arbre(582, 584) + arbre(374, 582, .9, HERBE_CLAIRE) + arbre(240, 584, .9) + arbre(20, 584)
     a, b = p(262, 470)
     s += '<!--loupe-->' + loupe('ordi', 138, 690, 88, (246, 770, 27)) + loupe('tel', 128, 716, 104, (254, 822, 43)) + '<!--/loupe-->'
