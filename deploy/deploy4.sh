@@ -61,8 +61,16 @@ save() {
 
 # ---------------------------------------------------------------- 0. téléchargement
 info "0/7 Téléchargement du dépôt"
-curl -fsSL "$REPO_TGZ" | tar -xz -C "$WORK"
-SRC="$(find "$WORK" -mindepth 1 -maxdepth 1 -type d | head -1)"
+# GitHub garde parfois l'archive de « main » en retard d'une version : on demande d'abord le numéro du dernier commit, puis son archive.
+# GLSC_SRC : dépôt déjà téléchargé (par le script appelant ou le déploiement automatique), pour que tous posent la même version.
+if [ -n "${GLSC_SRC:-}" ]; then
+  SRC="$GLSC_SRC"
+else
+  SHA="$(GIT_TERMINAL_PROMPT=0 timeout 20 git ls-remote https://github.com/gabinlsc/portfolio.git refs/heads/main 2>/dev/null | cut -f1 || true)"
+  curl -fsSL "${REPO_TGZ/refs\/heads\/main/${SHA:-refs/heads/main}}" | tar -xz -C "$WORK"
+  SRC="$(find "$WORK" -mindepth 1 -maxdepth 1 -type d | head -1)"
+  export GLSC_SRC="$SRC"
+fi
 for f in deploy/deploy3.sh deploy/games/compose.yml deploy/games/profiles/server.mjs deploy/games/profiles/discord.mjs deploy/games/profiles/Dockerfile deploy/studio/server.mjs deploy/studio/Dockerfile deploy/games/president.Dockerfile deploy/games/vortex.Dockerfile \
          deploy/nginx/glsc-games.conf deploy/nginx/game-proxy.conf.tpl deploy/nginx/game-vortex.conf.tpl deploy/nginx/acme-only.conf.tpl deploy/install-404.sh; do
   [ -s "$SRC/$f" ] || die "Archive incomplète : $f manquant. Rien n'a été modifié."

@@ -43,8 +43,16 @@ save() {
 
 # ---------------------------------------------------------------- 0. téléchargement
 info "0/5 Téléchargement du dépôt"
-curl -fsSL "$REPO_TGZ" | tar -xz -C "$WORK"
-SRC="$(find "$WORK" -mindepth 1 -maxdepth 1 -type d | head -1)"
+# GitHub garde parfois l'archive de « main » en retard d'une version : on demande d'abord le numéro du dernier commit, puis son archive.
+# GLSC_SRC : dépôt déjà téléchargé (par le script appelant ou le déploiement automatique), pour que tous posent la même version.
+if [ -n "${GLSC_SRC:-}" ]; then
+  SRC="$GLSC_SRC"
+else
+  SHA="$(GIT_TERMINAL_PROMPT=0 timeout 20 git ls-remote https://github.com/gabinlsc/portfolio.git refs/heads/main 2>/dev/null | cut -f1 || true)"
+  curl -fsSL "${REPO_TGZ/refs\/heads\/main/${SHA:-refs/heads/main}}" | tar -xz -C "$WORK"
+  SRC="$(find "$WORK" -mindepth 1 -maxdepth 1 -type d | head -1)"
+  export GLSC_SRC="$SRC"
+fi
 for f in deploy/deploy2.sh status/index.html status/targets.json status/collector/glsc_status.py \
          status/systemd/glsc-status.service status/systemd/glsc-status.timer \
          deploy/nginx/status.glsc.fr.conf deploy/nginx/status.glsc.fr.http.conf \

@@ -2,7 +2,8 @@
 
 Appelé par la sonde (glsc_admin_collect.py) : une carte n'est redessinée que si les chiffres du profil ont changé.
 Dépendance : Pillow (paquet python3-pil). Sans Pillow, la sonde saute simplement cette étape.
-Polices : Fredoka et Space Grotesk (licence OFL), converties en TTF dans deploy/games/cards/fonts."""
+Polices : Onest (licence OFL), convertie en TTF dans deploy/games/cards/fonts.
+Fonds : la borne du jeu préféré, dessinée par tools/build-cartes.cjs dans deploy/games/cards/fonds."""
 import datetime as dt
 import hashlib
 import html
@@ -15,10 +16,10 @@ from PIL import Image, ImageDraw, ImageFont  # absent → ImportError : la sonde
 
 PID_RE = re.compile(r"^[0-9a-f]{16}$")
 W, H = 1200, 630
-INK, CREAM = (17, 17, 17), (255, 253, 240)
-COLORS = {"banana": (255, 216, 77), "mint": (123, 224, 173), "lilac": (195, 166, 255), "sky": (143, 211, 255),
-          "coral": (255, 148, 120), "peach": (255, 201, 168), "pink": (255, 179, 217)}
-GAMES = {"uno": "+4", "president": "Le Président", "petitbac": "Petit Bac", "vortex": "Vortex"}
+DESIGN = 2  # à augmenter quand le dessin change : toutes les cartes sont alors refaites
+WHITE, LAVENDER, BULB = (255, 255, 255), (211, 204, 240), (255, 230, 168)
+GAMES = {"uno": "+4", "president": "Le Président", "petitbac": "Petit Bac", "vortex": "Vortex", "conquest": "Conquest", "casino": "Casino", "stellar": "Stellar"}
+PLAIN = str.maketrans("ŁłĐđĦħŦŧ", "LlDdHhTt")  # lettres barrées, que NFKD ne décompose pas
 MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
 SITE = "https://games.glsc.fr"
 
@@ -26,8 +27,8 @@ SITE = "https://games.glsc.fr"
 def clean(text):
     """Pillow dessine un carré pour un caractère absent de la police : on ramène ces caractères à de l'ASCII."""
     out = []
-    for ch in unicodedata.normalize("NFC", str(text)):
-        if ord(ch) <= 0x24F:
+    for ch in unicodedata.normalize("NFC", str(text).translate(PLAIN)):
+        if ord(ch) <= 0xFF or ch in "Œœ":  # ce que contient Onest latin
             out.append(ch)
         else:
             plain = unicodedata.normalize("NFKD", ch).encode("ascii", "ignore").decode()
@@ -49,76 +50,67 @@ def summary(entry):
 
 
 def fingerprint(s):
-    return hashlib.sha1(json.dumps(s, sort_keys=True).encode()).hexdigest()[:12]
+    return hashlib.sha1(json.dumps([DESIGN, s], sort_keys=True).encode()).hexdigest()[:12]
 
 
-def render(s, fonts_dir):
-    """Dessine la carte et renvoie l'image Pillow."""
-    def font(name, size):
-        return ImageFont.truetype(os.path.join(fonts_dir, name), size)
+def count(n, word):
+    """« 1 victoire », « 3 victoires » (les mots en s, comme « succès », ne changent pas)."""
+    return word if n < 2 or word.endswith("s") else word + "s"
 
-    title, strong, body, bold = (font("fredoka-latin-700-normal.ttf", 112), font("fredoka-latin-600-normal.ttf", 64),
-                                 font("space-grotesk-latin-500-normal.ttf", 30), font("space-grotesk-latin-700-normal.ttf", 30))
-    img = Image.new("RGB", (W, H), COLORS["banana"])
+
+def render(s, cards_dir):
+    """Dessine la carte et renvoie l'image Pillow : la borne du jeu préféré à droite, le pseudo et les chiffres à gauche."""
+    def font(weight, size):
+        return ImageFont.truetype(os.path.join(cards_dir, "fonts", f"onest-latin-{weight}-normal.ttf"), size)
+
+    game = s["favourite"] if s["favourite"] in GAMES else "uno"
+    with Image.open(os.path.join(cards_dir, "fonds", game + ".png")) as base:
+        img = base.convert("RGB")
     d = ImageDraw.Draw(img)
+    left, width = 64, 690
 
-    def box(xy, color, shadow=8, width=5):
-        x0, y0, x1, y1 = xy
-        d.rectangle((x0 + shadow, y0 + shadow, x1 + shadow, y1 + shadow), fill=INK)
-        d.rectangle(xy, fill=color, outline=INK, width=width)
+    name, size = clean(s["name"]), 112
+    while size > 28 and d.textlength(name, font=font(800, size)) > width:
+        size -= 4
+    d.text((left - 4, 176), name, font=font(800, size), fill=WHITE, anchor="ls")
+    d.text((left, 232), f"Dans la salle depuis {s['since']}", font=font(400, 30), fill=LAVENDER, anchor="ls")
 
-    d.rectangle((0, 0, W - 1, H - 1), outline=INK, width=10)
-    box((50, 46, 520, 100), CREAM, shadow=6, width=4)
-    d.text((72, 56), "GLSC · SALLE DE JEUX", font=bold, fill=INK)
-
-    name = clean(s["name"])
-    size = 112
-    while size > 56 and d.textlength(name, font=font("fredoka-latin-700-normal.ttf", size)) > W - 140:
-        size -= 6
-    d.text((60, 118), name, font=font("fredoka-latin-700-normal.ttf", size), fill=INK)
-    d.text((64, 118 + size + 14), f"joueur depuis {s['since']}", font=body, fill=INK)
-
-    tiles = [("parties", s["played"], "sky"), ("victoires", s["wins"], "mint"),
-             ("% de victoires", f"{s['rate']} %", "lilac"), ("succès", s["achievements"], "coral")]
-    tw, gap, y0 = 250, 28, 318
-    for i, (label, value, color) in enumerate(tiles):
-        x0 = 60 + i * (tw + gap)
-        box((x0, y0, x0 + tw, y0 + 150), COLORS[color])
-        d.text((x0 + 22, y0 + 18), str(value), font=strong, fill=INK)
-        d.text((x0 + 22, y0 + 100), label, font=bold, fill=INK)
+    x = left
+    for value, word in ((s["wins"], "victoire"), (s["played"], "partie"), (s["achievements"], "succès")):
+        number, label = str(value), count(value, word)
+        d.text((x - 3, 378), number, font=font(800, 92), fill=BULB, anchor="ls")
+        d.text((x, 422), label, font=font(700, 30), fill=WHITE, anchor="ls")
+        x += max(d.textlength(number, font=font(800, 92)), d.textlength(label, font=font(700, 30)), 150) + 56
 
     bits = []
-    if s["favourite"]:
-        bits.append(f"Jeu préféré : {GAMES.get(s['favourite'], s['favourite'])}")
     if s["streak"]:
-        bits.append(f"{s['streak']} jour{'s' if s['streak'] > 1 else ''} de défi d'affilée")
+        bits.append(f"{s['streak']} {count(s['streak'], 'jour')} de défi d’affilée")
     if s["titles"]:
-        bits.append(f"{s['titles']} titre{'s' if s['titles'] > 1 else ''} de champion")
-    box((60, 494, 1140, 550), CREAM, shadow=6, width=4)
-    d.text((82, 507), "  ·  ".join(bits) or "Viens jouer avec moi !", font=bold, fill=INK)
-    d.text((W - 60 - d.textlength("games.glsc.fr", font=bold), 570), "games.glsc.fr", font=bold, fill=INK)
+        bits.append(f"{s['titles']} {count(s['titles'], 'titre')} de champion")
+    d.text((left, 488), " et ".join(bits) or f"{s['rate']} % de victoires", font=font(400, 30), fill=LAVENDER, anchor="ls")
+    d.text((left, 596), "games.glsc.fr", font=font(700, 32), fill=WHITE, anchor="ls")
     return img
 
 
 def share_page(pid, s):
     """Page de partage : aperçu Open Graph (Discord, WhatsApp…) puis lien vers la salle de jeux."""
     name = html.escape(clean(s["name"]))
-    desc = html.escape(f"{s['played']} parties, {s['wins']} victoires ({s['rate']} %), {s['achievements']} succès sur la salle de jeux GLSC.")
-    img = f"{SITE}/cartes/{pid}.png"
+    desc = html.escape(f"{s['played']} parties, {s['wins']} victoires ({s['rate']} %), {s['achievements']} succès dans la salle de jeux de Gabin.")
+    img = f"{SITE}/cartes/{pid}.png?v={fingerprint(s)}"  # Discord et les autres gardent l'image : une nouvelle adresse à chaque changement
     url = f"{SITE}/j/{pid}/"
     return f"""<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{name} · Salle de jeux GLSC</title>
+<title>{name} · Salle de jeux GLSC.fr</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{url}">
 <link rel="icon" href="/_glsc/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/_glsc/apple-touch-icon.png?v=2">
 <meta property="og:type" content="profile">
-<meta property="og:site_name" content="GLSC · Salle de jeux">
-<meta property="og:title" content="{name} sur la salle de jeux GLSC">
+<meta property="og:site_name" content="La salle de jeux de Gabin">
+<meta property="og:title" content="{name} dans la salle de jeux de Gabin">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{img}">
@@ -128,23 +120,23 @@ def share_page(pid, s):
 <meta name="twitter:image" content="{img}">
 <meta name="robots" content="noindex">
 <style>
-  body {{ margin: 0; background: #FFD84D; color: #111; font-family: system-ui, sans-serif; display: grid; min-height: 100vh; place-items: center; padding: 16px; box-sizing: border-box; }}
-  main {{ max-width: 640px; text-align: center; }}
-  img {{ width: 100%; height: auto; border: 4px solid #111; box-shadow: 8px 8px 0 #111; background: #FFFDF0; }}
-  a.btn {{ display: inline-block; margin-top: 28px; padding: 12px 22px; background: #7BE0AD; color: #111; border: 4px solid #111; box-shadow: 5px 5px 0 #111; font-weight: 700; text-decoration: none; }}
+  @font-face {{ font-family: Onest; font-weight: 100 900; font-display: swap; src: url(/_glsc/fonts/onest-latin-variable.woff2) format("woff2"); }}
+  body {{ margin: 0; min-height: 100vh; box-sizing: border-box; padding: 24px 20px; display: grid; place-content: center; justify-items: start; gap: 24px; background: #DCE5EF; color: #16213F; font: 400 18px/1.5 Onest, system-ui, sans-serif; }}
+  img {{ display: block; width: 100%; max-width: 900px; height: auto; border-radius: 6px; }}
+  a {{ display: inline-block; padding: 13px 22px; border-radius: 6px; background: #16213F; color: #FFF; font-weight: 700; text-decoration: none; }}
+  a:hover {{ background: #2447D6; }}
+  a:focus-visible {{ outline: 3px solid #2447D6; outline-offset: 3px; }}
 </style>
 </head>
 <body>
-<main>
-<img src="/cartes/{pid}.png" width="{W}" height="{H}" alt="Carte de profil de {name}">
-<p><a class="btn" href="/">Jouer avec {name} →</a></p>
-</main>
+<img src="{img[len(SITE):]}" width="{W}" height="{H}" alt="{name} : {desc}">
+<a href="/">Entrer dans la salle de jeux</a>
 </body>
 </html>
 """
 
 
-def publish(players, root, fonts_dir, state, limit=40):
+def publish(players, root, cards_dir, state, limit=40):
     """Écrit cartes/<pid>.png et j/<pid>/index.html pour chaque profil public dont les chiffres ont changé ; efface celles des profils partis.
     `state` (dict conservé par la sonde) retient l'empreinte de chaque carte. Au plus `limit` cartes par passage (le reste suit à la minute suivante). Renvoie le nombre de cartes redessinées."""
     cards, shares = os.path.join(root, "cartes"), os.path.join(root, "j")
@@ -159,7 +151,7 @@ def publish(players, root, fonts_dir, state, limit=40):
             continue
         if done >= limit:
             break
-        img = render(s, fonts_dir)
+        img = render(s, cards_dir)
         tmp = png + ".tmp"
         img.save(tmp, "PNG", optimize=True)
         os.chmod(tmp, 0o644)

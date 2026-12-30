@@ -10,7 +10,9 @@ DOMAIN="${GLSC_COMPTA_DOMAIN:-compta.glsc.fr}"
 EMAIL="${GLSC_COMPTA_EMAIL:-pro@glsc.fr}"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 echo "▸ Téléchargement de gabinlsc/compta@main"
-curl -fsSL --retry 3 --max-time 120 "https://codeload.github.com/gabinlsc/compta/tar.gz/refs/heads/main" | tar -xz -C "$TMP"
+# numéro du dernier commit d'abord : l'archive de « main » peut avoir une version de retard
+SHA="$(GIT_TERMINAL_PROMPT=0 timeout 20 git ls-remote https://github.com/gabinlsc/compta.git refs/heads/main 2>/dev/null | cut -f1 || true)"
+curl -fsSL --retry 3 --max-time 120 "https://codeload.github.com/gabinlsc/compta/tar.gz/${SHA:-refs/heads/main}" | tar -xz -C "$TMP"
 SRC="$(find "$TMP" -mindepth 1 -maxdepth 1 -type d | head -1)"
 [ -s "$SRC/deploy.sh" ] || { echo "✗ deploy.sh introuvable dans le dépôt compta" >&2; exit 1; }
 COMPTA_SRC="$SRC" exec bash "$SRC/deploy.sh" --domain "$DOMAIN" --email "$EMAIL"
