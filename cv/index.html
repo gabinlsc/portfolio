@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cv.glsc.fr; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
   <title>CV · Gabin Lescoat</title>
   <meta name="description" content="CV de Gabin Lescoat, alternant développeur informatique, étudiant en Bachelor à Sup de Vinci Rennes." />
-  <meta name="theme-color" content="#FFFDF0" />
+  <meta name="theme-color" content="#DCE5EF" />
   <meta property="og:title" content="CV · Gabin Lescoat" />
   <meta property="og:description" content="Alternant développeur informatique · Bachelor Sup de Vinci Rennes." />
   <meta property="og:url" content="https://cv.glsc.fr/" />
@@ -17,7 +17,7 @@
   <meta property="og:image" content="https://glsc.fr/og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Gabin Lescoat, alternant développeur informatique à Rennes — glsc.fr" />
+  <meta property="og:image:alt" content="Le quartier de Gabin, vu du ciel : StudioGLSC, la salle de jeux, les projets, le CV et les archives" />
   <meta property="profile:first_name" content="Gabin" />
   <meta property="profile:last_name" content="Lescoat" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -155,8 +155,130 @@
   <link rel="apple-touch-icon" href="/_glsc/apple-touch-icon.png" />
 
   <link rel="stylesheet" href="/_glsc/fonts.css" />
+  <link rel="preload" href="/_glsc/fonts/onest-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
+  <style media="screen">
+    @font-face { font-family: 'Onest'; font-style: normal; font-weight: 100 900; font-display: swap; src: url(/_glsc/fonts/onest-latin-variable.woff2) format('woff2'); }
+    :root { --ciel: #DCE5EF; --marine: #16213F; --bleu: #2447D6; --brique: #C4553B; --ombre: #9E3F2A; --pierre: #E9D8C4; --marge: clamp(20px, 4.4vw, 60px); --facade: 290px; --jour: 44px; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; overflow-x: hidden; overflow-x: clip; }
+    body { margin: 0; background: var(--ciel); color: var(--marine); font: 400 18px/1.5 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif; overflow-x: hidden; overflow-x: clip; }
+    h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+    ul { list-style: none; }
+    a { color: inherit; text-underline-offset: .18em; }
+    a:hover { color: var(--bleu); }
+    :focus-visible { outline: 3px solid var(--bleu); outline-offset: 3px; border-radius: 4px; }
+    .feuille { display: none; }
 
-  <style>
+    .haut, .page, .bas { max-width: 1400px; margin: 0 auto; padding-left: var(--marge); padding-right: var(--marge); }
+    .haut { display: flex; align-items: center; justify-content: space-between; padding-top: 14px; font-weight: 700; }
+    .haut a, .bas a { display: inline-block; padding: 10px 0; }
+    .haut button, .btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border: 0; border-radius: 6px; background: var(--marine); color: #FFF; font: 700 1.05rem 'Onest', system-ui, sans-serif; text-decoration: none; white-space: nowrap; cursor: pointer; }
+    .haut button:hover, .btn:hover { background: var(--bleu); color: #FFF; }
+
+    /* ---------- L'immeuble : l'en-tête et le parcours partagent la même façade ---------- */
+    .page { display: grid; grid-template: 'tete cote' auto 'parcours cote' auto 'sol sol' auto 'projets projets' auto / minmax(0, 1fr) 260px; column-gap: var(--jour); }
+    .tete { grid-area: tete; margin-top: 92px; }
+    .parcours { grid-area: parcours; }
+    .tete, .parcours { position: relative; }
+    .tete::before, .parcours::before { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--facade); background: linear-gradient(90deg, var(--brique) calc(100% - 16px), var(--ombre) 0); }
+    .tete, .etage { display: grid; grid-template-columns: var(--facade) minmax(0, 1fr); column-gap: var(--jour); }
+    .toit { position: absolute; left: -12px; top: -14px; width: calc(var(--facade) + 24px); height: 26px; background: linear-gradient(90deg, var(--pierre) calc(100% - 28px), #B7A794 0); }
+    .toit span { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); margin-bottom: 26px; padding: 3px 18px; border-radius: 5px; background: var(--marine); color: #FFF; font-weight: 700; font-size: 1.25rem; }
+    .toit::after { content: ''; position: absolute; left: calc(50% - 2px); bottom: 100%; width: 4px; height: 28px; background: var(--marine); }
+    .photo { position: relative; width: 62%; margin: 48px auto 40px; aspect-ratio: 1; border: 9px solid #F4E8D8; background: #4A1D13; }
+    .photo::after { content: ''; position: absolute; left: -20px; right: -20px; bottom: -21px; height: 12px; background: var(--pierre); }
+    .photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .nom { align-self: center; padding: 22px 0; }
+    h1 { font-size: clamp(2.3rem, 5vw, 4.4rem); font-weight: 800; line-height: 1; letter-spacing: -.04em; }
+    .role { margin-top: 14px; font-size: 1.3rem; font-weight: 700; line-height: 1.3; }
+    .pitch { margin-top: 8px; max-width: 32em; }
+    .liens { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 0 26px; font-weight: 700; }
+    .liens a { padding: 9px 0; }
+
+    /* ---------- Les étages ---------- */
+    .parcours section { position: relative; }
+    .parcours h2 { position: relative; margin-left: calc(var(--facade) + var(--jour)); }
+    .parcours section::before { content: ''; position: absolute; left: -6px; top: 0; width: calc(var(--facade) + 12px); height: 14px; background: linear-gradient(90deg, var(--pierre) calc(100% - 22px), #B7A794 0); }
+    h2 { font-size: 1.9rem; font-weight: 800; line-height: 1.15; letter-spacing: -.03em; }
+    h3 { font-size: 1.2rem; font-weight: 700; line-height: 1.3; }
+    .parcours h2 { padding-top: 0; margin-bottom: -8px; }
+    .etage { padding: 26px 0; align-items: center; }
+    .piece { position: relative; width: 74%; margin: 0 auto; }
+    .formation .etage { padding: 20px 0; }
+    .formation .piece { width: 54%; }
+    .piece > svg { display: block; width: 100%; height: auto; }
+    .piece::after { content: ''; position: absolute; left: -10px; right: -10px; top: 100%; height: 9px; background: var(--pierre); }
+    .ligne { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 18px; }
+    .quand, .bloc { white-space: nowrap; }
+    .lieu { font-weight: 700; color: var(--bleu); }
+    .texte ul { margin-top: 6px; }
+    .texte li { position: relative; padding-left: 18px; }
+    .texte li::before { content: ''; position: absolute; left: 0; top: .62em; width: 7px; height: 7px; background: var(--brique); }
+    /* Les fenêtres s'allument du bas vers le haut, une seule fois. */
+    .nuit { opacity: 0; animation: allume .35s linear backwards; animation-delay: calc(.25s + var(--i) * .16s); }
+    @keyframes allume { from { opacity: 1; } }
+
+    /* ---------- À droite ---------- */
+    .cote { grid-area: cote; margin-top: 92px; display: flex; flex-direction: column; gap: 34px; }
+    .cote h2 { font-size: 1.4rem; margin-bottom: 8px; }
+    dt { font-weight: 700; }
+    dd + dt { margin-top: 10px; }
+    .cote-a-cote { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; }
+    .cote-a-cote dt { margin: 0; }
+
+    /* ---------- Le trottoir et la rue ---------- */
+    .arbres { grid-area: cote; align-self: end; width: 100%; height: auto; display: block; }
+    .sol { grid-area: sol; height: 74px; margin: 0 -100vw; background: linear-gradient(#D9DDE6 14px, transparent 0), repeating-linear-gradient(90deg, #FFF 0 34px, transparent 34px 72px) 0 41px / 100% 5px no-repeat, #4A5368; }
+
+    /* ---------- Projets ---------- */
+    .projets { grid-area: projets; padding: 48px 0 28px; }
+    .grille { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px var(--jour); margin: 22px 0 30px; }
+    .projet { display: flex; flex-direction: column; align-items: flex-start; }
+    .projet .ligne { width: 100%; }
+    .projet p { margin-top: 6px; }
+    .projet .techno { font-weight: 700; font-size: 1rem; }
+    .code { padding: 9px 0; font-weight: 700; }
+
+    .bas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; padding-bottom: 16px; font-size: 1rem; }
+
+    @media (max-width: 1180px) {
+      :root { --facade: 220px; --jour: 32px; }
+      .page { grid-template-columns: minmax(0, 1fr) 220px; }
+      .grille { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 900px) {
+      :root { --facade: 200px; }
+      .page { grid-template: 'tete' 'parcours' 'sol' 'cote' 'projets' / minmax(0, 1fr); }
+      .cote { margin-top: 40px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px var(--jour); }
+      .cote section:first-child { grid-row: span 2; }
+      .arbres { display: none; }
+    }
+    @media (max-width: 600px) {
+      :root { --facade: 104px; --jour: 18px; }
+      body { font-size: 17px; }
+      .tete { margin-top: 74px; }
+      .photo { width: 78px; margin: 34px auto 26px; border-width: 5px; }
+      .photo::after { left: -9px; right: -9px; bottom: -13px; height: 8px; }
+      .tete::before, .parcours::before { background: linear-gradient(90deg, var(--brique) calc(100% - 8px), var(--ombre) 0); }
+      .toit { left: -8px; width: calc(var(--facade) + 16px); height: 20px; }
+      .toit span { font-size: 1.05rem; padding: 2px 13px; margin-bottom: 18px; }
+      .toit::after { height: 20px; }
+      .role { font-size: 1.1rem; }
+      .quand { white-space: normal; }
+      .piece, .formation .piece { width: 82px; }
+      .piece::after { left: -5px; right: -5px; height: 6px; }
+      .etage, .formation .etage { align-items: start; padding: 22px 0; }
+      /* Le texte est plus haut que la fenêtre : des fenêtres éteintes remplissent la façade. */
+      .etage, .tete { position: relative; }
+      .tete::after, .experience .etage::after { content: ''; position: absolute; left: 0; top: 94px; bottom: 6px; width: 96px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='62'%3E%3Cpath fill='%235A2417' d='M16 20h24v34H16zM56 20h24v34H56z'/%3E%3Cpath fill='%23E9D8C4' d='M13 54h30v4H13zM53 54h30v4H53z'/%3E%3C/svg%3E") 0 0 / 96px 62px space; }
+      .tete::after { top: 142px; bottom: 14px; }
+      .cote, .grille { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) { .nuit { animation: none; } }
+  </style>
+  <!-- La version A4 garde son propre style -->
+  <style media="print">
+    .site { display: none !important; }
     /* ================= TOKENS ================= */
     :root {
       --cream: #FFFDF0;
@@ -481,33 +603,170 @@
     }
   </style>
 </head>
-
 <body>
-  <!-- ============ DÉCOR DE FOND (écran) ============ -->
-  <div class="deco" aria-hidden="true">
-    <svg style="top:-6rem;left:-6rem;width:22rem;height:22rem" viewBox="0 0 200 200"><path d="M150 40c30 25 35 75 10 110s-80 45-115 20S0 90 25 55 120 15 150 40Z" fill="#7BE0AD" stroke="#000" stroke-width="4"/></svg>
-    <svg style="bottom:-7rem;right:-5rem;width:26rem;height:26rem" viewBox="0 0 200 200"><path d="M160 50c25 30 25 80-5 110s-85 30-115 0-25-90 10-120 85-20 110 10Z" fill="#FFC9A8" stroke="#000" stroke-width="4"/></svg>
-    <svg class="md-only" style="top:45%;left:-3.5rem;width:10rem;height:10rem" viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="#8FD3FF" stroke="#000" stroke-width="5"/></svg>
-    <svg class="doodle" style="top:6%;right:5%;width:4.5rem;height:4.5rem;--r:12deg;--d:6s" viewBox="0 0 100 100"><path d="M50 5 61 38h34L67 58l11 34-28-21-28 21 11-34L5 38h34Z" fill="#FFD84D" stroke="#000" stroke-width="5" stroke-linejoin="round"/></svg>
-    <svg class="doodle md-only" style="top:58%;right:3%;width:3.5rem;height:3.5rem;--r:-10deg;--d:6.5s" viewBox="0 0 100 100"><path d="M50 88S8 62 8 34a21 21 0 0 1 42-6 21 21 0 0 1 42 6c0 28-42 54-42 54Z" fill="#FF9478" stroke="#000" stroke-width="5" stroke-linejoin="round"/></svg>
-    <svg class="doodle md-only" style="top:30%;right:2%;width:3rem;height:4rem;--r:10deg;--d:7s" viewBox="0 0 60 90"><path d="M36 4 8 50h20l-8 36 34-50H32Z" fill="#C3A6FF" stroke="#000" stroke-width="4" stroke-linejoin="round"/></svg>
-    <svg class="doodle" style="top:85%;left:4%;width:2.6rem;height:2.6rem;--r:0deg;--d:5s" viewBox="0 0 60 60"><path d="M30 2c3 18 10 25 28 28-18 3-25 10-28 28-3-18-10-25-28-28 18-3 25-10 28-28Z" fill="#FFD84D" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/></svg>
-    <svg class="doodle md-only" style="top:20%;left:2%;width:7rem;height:3rem;--r:-8deg;--d:8s" viewBox="0 0 160 60"><path d="M8 40c14-30 28-30 36 0s22 30 36 0 22-30 36 0 22 30 36 0" fill="none" stroke="#FF9478" stroke-width="9" stroke-linecap="round"/></svg>
-  </div>
+<div class="site">
+  <nav class="haut" aria-label="Actions">
+    <a href="https://glsc.fr">Retour au quartier</a>
+    <button type="button" id="print-btn">Version PDF</button>
+  </nav>
 
+  <main class="page">
+    <!-- Dernier étage&nbsp;: la photo est à la fenêtre -->
+    <header class="tete">
+      <div class="toit" aria-hidden="true"><span>CV</span></div>
+      <div class="photo"><img src="photocv.jpg" alt="Photo de Gabin Lescoat" width="400" height="400" data-fallback /></div>
+      <div class="nom">
+        <h1>Gabin Lescoat</h1>
+        <p class="role">Développeur informatique en alternance</p>
+        <p class="pitch">En Bachelor à Sup de Vinci Rennes. Je développe des sites, des applications et les serveurs qui les font tourner.</p>
+        <p class="liens"><a href="mailto:pro@glsc.fr">pro@glsc.fr</a> <a href="https://github.com/gabinlsc">GitHub</a></p>
+      </div>
+    </header>
+
+    <aside class="cote" aria-label="En bref">
+      <section>
+        <h2>Compétences</h2>
+        <dl>
+          <dt>Web</dt><dd>HTML, CSS, PHP, JavaScript, TypeScript, React, Vue.js</dd>
+          <dt>Backend</dt><dd>Java (POO), Python, SQL, Node.js</dd>
+          <dt>Systèmes</dt><dd>Linux, Bash, Nginx, Podman, Git</dd>
+          <dt>Bas niveau</dt><dd>C++, Rust</dd>
+        </dl>
+      </section>
+      <section>
+        <h2>Langues</h2>
+        <dl class="cote-a-cote">
+          <dt>Français</dt><dd>maternelle</dd>
+          <dt>Anglais</dt><dd>B2, technique</dd>
+          <dt>Espagnol</dt><dd>A2</dd>
+        </dl>
+      </section>
+      <section>
+        <h2>À côté</h2>
+        <p>Street art, badminton, musique.</p>
+        <p>Ploemeur (56), mobile.<br />Permis&nbsp;B.</p>
+      </section>
+    </aside>
+
+    <div class="parcours">
+      <section class="experience" aria-labelledby="t-exp">
+        <h2 id="t-exp">Expérience</h2>
+        <article class="etage">
+          <div class="piece" aria-hidden="true"><svg viewBox="0 0 200 130"><path fill="#F4E8D8" d="M0 0h200v130H0z"/><svg x="8" y="8" width="184" height="114" viewBox="0 0 184 114"><path fill="#FFE6A8" d="M0 0h184v114H0z"/><path fill="#8E5A32" d="M0 92h184v22H0z"/><path fill="#2447D6" d="M22 92q0-36 26-36t26 36z"/><circle cx="48" cy="38" r="18" fill="#F2C9A0"/><path fill="#5A3420" d="M28 40q-4-26 20-26t20 24q-8-10-20-9T28 40z"/><path stroke="#2447D6" stroke-width="10" stroke-linecap="round" fill="none" d="M66 74l24 14"/><path fill="#16213F" d="M98 30h70v48H98zM128 78h10v14h-10zM116 88h34v5h-34z"/><path fill="#DCE8F5" d="M103 35h60v38h-60z"/><path fill="#714B67" d="M108 40h22v13h-22z"/><path fill="#F0B429" d="M134 40h24v13h-24z"/><path fill="#3E8F4F" d="M108 57h50v11h-50z"/><path class="nuit" style="--i:5" fill="#4A1D13" d="M0 0h184v114H0z"/></svg></svg></div>
+          <div class="texte">
+            <div class="ligne"><h3>Alternant SI et développement</h3><span class="quand">Depuis sept. 2026</span></div>
+            <p class="lieu">Famille Beaulieu, Hirel</p>
+            <ul>
+              <li>Administration, paramétrage et évolution de l’ERP Odoo.</li>
+              <li>Conception et développement d’applications internes.</li>
+              <li>Support informatique aux utilisateurs et maintien du parc matériel.</li>
+              <li>Analyse des besoins et participation aux projets d’évolution du SI.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="etage">
+          <div class="piece" aria-hidden="true"><svg viewBox="0 0 200 130"><path fill="#F4E8D8" d="M0 0h200v130H0z"/><svg x="8" y="8" width="184" height="114" viewBox="0 0 184 114"><path fill="#FFE6A8" d="M0 0h184v114H0z"/><path fill="#C4553B" d="M0 96h184v18H0z"/><path fill="#D9822B" d="M34 46q4-28 40-28t40 28z"/><path fill="#3E8F4F" d="M30 48h88q4 10-6 10-8 6-16 0-8 6-16 0-8 6-16 0-8 6-16 0-8 4-14 0-8 0-4-10z"/><path fill="#5A2417" d="M34 60h80v12H34z"/><path fill="#F0B429" d="M34 72h80l-14 9-12-9z"/><path fill="#D9822B" d="M34 78h80q0 18-14 18H48q-14 0-14-18z"/><g fill="#FFF3D0"><circle cx="58" cy="32" r="2.5"/><circle cx="74" cy="27" r="2.5"/><circle cx="90" cy="33" r="2.5"/></g><g fill="#F0B429" stroke="#D9982B"><path d="M134 34h7v34h-7zM143 26h7v42h-7zM152 32h7v36h-7z"/></g><path fill="#FFF" d="M128 56h37l-5 40h-27z"/><path fill="#C4553B" d="M129.5 68h34l-1.5 12h-31z"/><path class="nuit" style="--i:4" fill="#4A1D13" d="M0 0h184v114H0z"/></svg></svg></div>
+          <div class="texte">
+            <div class="ligne"><h3>Équipier polyvalent</h3><span class="quand">Oct. 2025 à juil. 2026</span></div>
+            <p class="lieu">Quick, Lanester</p>
+            <p>Travail en équipe, gestion du stress et réactivité.</p>
+          </div>
+        </article>
+        <article class="etage">
+          <div class="piece" aria-hidden="true"><svg viewBox="0 0 200 130"><path fill="#F4E8D8" d="M0 0h200v130H0z"/><svg x="8" y="8" width="184" height="114" viewBox="0 0 184 114"><path fill="#DCE8F5" d="M0 0h184v114H0z"/><path fill="#A9B8CC" d="M0 102h184v12H0z"/><path fill="#16213F" d="M18 12h46v90H18z"/><path fill="#33415F" d="M23 18h36v11h-36z"/><circle cx="29" cy="23.5" r="2.5" fill="#7BE08E"/><path stroke="#7F8FB0" stroke-width="2" d="M37 23.5h17"/><path fill="#33415F" d="M23 34h36v11h-36z"/><circle cx="29" cy="39.5" r="2.5" fill="#F0B429"/><path stroke="#7F8FB0" stroke-width="2" d="M37 39.5h17"/><path fill="#33415F" d="M23 50h36v11h-36z"/><circle cx="29" cy="55.5" r="2.5" fill="#7BE08E"/><path stroke="#7F8FB0" stroke-width="2" d="M37 55.5h17"/><path fill="#33415F" d="M23 66h36v11h-36z"/><circle cx="29" cy="71.5" r="2.5" fill="#7BE08E"/><path stroke="#7F8FB0" stroke-width="2" d="M37 71.5h17"/><path fill="#33415F" d="M23 82h36v11h-36z"/><circle cx="29" cy="87.5" r="2.5" fill="#7BE08E"/><path stroke="#7F8FB0" stroke-width="2" d="M37 87.5h17"/><path fill="#16213F" d="M70 12h46v90H70z"/><path fill="#33415F" d="M75 18h36v11h-36z"/><circle cx="81" cy="23.5" r="2.5" fill="#7BE08E"/><path stroke="#7F8FB0" stroke-width="2" d="M89 23.5h17"/><path fill="#33415F" d="M75 34h36v11h-36z"/><circle cx="81" cy="39.5" r="2.5" fill="#F0B429"/><path stroke="#7F8FB0" stroke-width="2" d="M89 39.5h17"/><path fill="#33415F" d="M75 50h36v11h-36z"/><circle cx="81" cy="55.5" r="2.5" fill="#7BE08E"/><path stroke="#7F8FB0" stroke-width="2" d="M89 55.5h17"/><path fill="#33415F" d="M75 66h36v11h-36z"/><circle cx="81" cy="71.5" r="2.5" fill="#7BE08E"/><path stroke="#7F8FB0" stroke-width="2" d="M89 71.5h17"/><path fill="#33415F" d="M75 82h36v11h-36z"/><circle cx="81" cy="87.5" r="2.5" fill="#7BE08E"/><path stroke="#7F8FB0" stroke-width="2" d="M89 87.5h17"/><path fill="#2F7FC9" d="M128 74h40v28h-40z"/><path fill="#D9822B" d="M134 46h34v28h-34z"/><path stroke="#fff" stroke-opacity=".5" stroke-width="2" d="M136 78v20M144 78v20M152 78v20M160 78v20M142 50v20M150 50v20M158 50v20"/><path class="nuit" style="--i:3" fill="#4A1D13" d="M0 0h184v114H0z"/></svg></svg></div>
+          <div class="texte">
+            <div class="ligne"><h3>Stagiaire développement et système</h3><span class="quand">Mai à juin 2025</span></div>
+            <p class="lieu">CGI, Larmor-Plage</p>
+            <ul>
+              <li>Migration d’applications sous Podman (rootless).</li>
+              <li>Configuration d’un serveur Nginx (reverse proxy).</li>
+              <li>Développement d’interfaces web internes.</li>
+            </ul>
+          </div>
+        </article>
+      </section>
+      <section class="formation" aria-labelledby="t-form">
+        <h2 id="t-form">Formation</h2>
+        <article class="etage">
+          <div class="piece" aria-hidden="true"><svg viewBox="0 0 200 130"><path fill="#F4E8D8" d="M0 0h200v130H0z"/><svg x="8" y="8" width="184" height="114" viewBox="0 0 184 114"><path fill="#FFE6A8" d="M0 0h184v114H0z"/><path fill="#B4641A" d="M0 100h184v14H0z"/><path fill="#8E5A32" d="M22 10h140v66H22z"/><path fill="#2A5B45" d="M27 15h130v56H27z"/><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M62 29q-8 0-8 7t-7 7q7 0 7 7t8 7M122 29q8 0 8 7t7 7q-7 0-7 7t-8 7M100 30l-14 27"/></g><path fill="#16213F" d="M64 82h52l6 18H58z"/><path fill="#fff" d="M86 90h8v4h-8z"/><path fill="#C4553B" d="M136 88h30v6h-30z"/><path fill="#2447D6" d="M139 94h28v6h-28z"/><path class="nuit" style="--i:2" fill="#4A1D13" d="M0 0h184v114H0z"/></svg></svg></div>
+          <div class="texte">
+            <div class="ligne"><h3>Bachelor Développeur Informatique</h3><span class="quand">2026 à 2027</span></div>
+            <p class="lieu">Sup de Vinci, Rennes</p>
+          </div>
+        </article>
+        <article class="etage">
+          <div class="piece" aria-hidden="true"><svg viewBox="0 0 200 130"><path fill="#F4E8D8" d="M0 0h200v130H0z"/><svg x="8" y="8" width="184" height="114" viewBox="0 0 184 114"><path fill="#FFE6A8" d="M0 0h184v114H0z"/><path fill="#8E5A32" d="M0 92h184v22H0z"/><path fill="#16213F" d="M26 50h132v34H26z"/><path fill="#DCE8F5" d="M36 60h13v13h-13z"/><path fill="#16213F" d="M39 60h7v5h-7z"/><path fill="#DCE8F5" d="M55 60h13v13h-13z"/><path fill="#16213F" d="M58 60h7v5h-7z"/><path fill="#DCE8F5" d="M74 60h13v13h-13z"/><path fill="#16213F" d="M77 60h7v5h-7z"/><path fill="#DCE8F5" d="M93 60h13v13h-13z"/><path fill="#16213F" d="M96 60h7v5h-7z"/><path fill="#DCE8F5" d="M112 60h13v13h-13z"/><path fill="#16213F" d="M115 60h7v5h-7z"/><path fill="#DCE8F5" d="M131 60h13v13h-13z"/><path fill="#16213F" d="M134 60h7v5h-7z"/><g fill="none" stroke-width="5" stroke-linecap="round"><path stroke="#2447D6" d="M42.5 70q0 34 38 30t60 14"/><path stroke="#F0B429" d="M80.5 70q0 26-30 28t-34 16"/><path stroke="#C4553B" d="M137.5 70q0 26 20 30t26-4"/></g><g stroke="#16213F" stroke-width="4" stroke-linecap="round"><path d="M44 50L34 16M140 50l10-34"/></g><g fill="#7BE08E"><circle cx="150" cy="54" r="0"/></g><path class="nuit" style="--i:1" fill="#4A1D13" d="M0 0h184v114H0z"/></svg></svg></div>
+          <div class="texte">
+            <div class="ligne"><h3>BTS CIEL, informatique et réseaux</h3><span class="quand">2024 à 2026</span></div>
+            <p class="lieu">Lycée Saint-Joseph, Lorient</p>
+          </div>
+        </article>
+        <article class="etage">
+          <div class="piece" aria-hidden="true"><svg viewBox="0 0 200 130"><path fill="#F4E8D8" d="M0 0h200v130H0z"/><svg x="8" y="8" width="184" height="114" viewBox="0 0 184 114"><path fill="#FFE6A8" d="M0 0h184v114H0z"/><path fill="#8E5A32" d="M0 92h184v22H0z"/><path fill="#2447D6" d="M22 76h58v16H22z"/><path fill="#fff" d="M70 79h10v10H70z"/><path fill="#C4553B" d="M28 62h52v14H28z"/><path fill="#fff" d="M70 65h10v8H70z"/><path fill="#3E8F4F" d="M24 49h50v13H24z"/><path fill="#fff" d="M64 52h10v7H64z"/><path fill="#16213F" d="M92 44l40-16 40 16-40 16zM110 54v18q22 12 44 0V54l-22 9z"/><path fill="none" stroke="#F0B429" stroke-width="4" stroke-linecap="round" d="M166 47v26"/><circle cx="166" cy="77" r="5" fill="#F0B429"/><path class="nuit" style="--i:0" fill="#4A1D13" d="M0 0h184v114H0z"/></svg></svg></div>
+          <div class="texte">
+            <div class="ligne"><h3>Baccalauréat général</h3><span class="quand">2024</span></div>
+            <p class="lieu">Lycée Dupuy de Lôme, Lorient</p>
+          </div>
+        </article>
+      </section>
+    </div>
+
+    <svg class="arbres" viewBox="0 0 260 200" aria-hidden="true"><path fill="#6B4A2E" d="M48 104h8v96h-8z"/><circle cx="52" cy="104" r="44" fill="#3E8F4F"/><path fill="#000" opacity=".13" d="M52 60a44 44 0 0 1 0 88z"/><path fill="#6B4A2E" d="M192 80h8v120h-8z"/><circle cx="196" cy="80" r="56" fill="#2F7A45"/><path fill="#000" opacity=".13" d="M196 24a56 56 0 0 1 0 112z"/><path fill="#6B4A2E" d="M122 138h8v62h-8z"/><circle cx="126" cy="138" r="32" fill="#2F7A45"/><path fill="#000" opacity=".13" d="M126 106a32 32 0 0 1 0 64z"/></svg>
+    <div class="sol" aria-hidden="true"></div>
+
+    <section class="projets" aria-labelledby="t-proj">
+      <h2 id="t-proj">Projets</h2>
+      <div class="grille">
+        <article class="projet">
+          <div class="ligne"><h3>Sticker Finder</h3><span class="quand">Sept. 2026</span></div>
+          <p>Réseau social cartographique pour collectionneurs de stickers&nbsp;: comptes JWT, upload photo, likes, XP et back-office admin.</p>
+          <p class="techno">Vue 3, Express, MariaDB, Leaflet</p>
+          <a class="code" href="https://github.com/gabinlsc/sticker-finder" aria-label="Voir le code de Sticker Finder">Voir le code</a>
+        </article>
+        <article class="projet">
+          <div class="ligne"><h3>Vortex, FPS multijoueur</h3><span class="quand">Oct. 2026</span></div>
+          <p>FPS jouable dans le navigateur&nbsp;: rendu Three.js, physique Rapier (WASM) et serveur autoritaire à 128 Hz.</p>
+          <p class="techno">TypeScript, Three.js, NestJS, WebSocket</p>
+          <a class="code" href="https://github.com/gabinlsc/vortex-fps" aria-label="Voir le code de Vortex, FPS multijoueur">Voir le code</a>
+        </article>
+        <article class="projet">
+          <div class="ligne"><h3>+4 et Le Président</h3><span class="quand">Oct. 2026</span></div>
+          <p>Jeux de cartes multijoueur avec bots et salons privés&nbsp;: serveur autoritaire, moteur de règles testé en TDD.</p>
+          <p class="techno">React, Vue 3, Socket.IO, TypeScript</p>
+          <a class="code" href="https://github.com/gabinlsc/plus4" aria-label="Voir le code de +4 et Le Président">Voir le code</a>
+        </article>
+        <article class="projet">
+          <div class="ligne"><h3>Émulateur CHIP-8</h3><span class="quand">Sept. 2026</span></div>
+          <p>Émulation complète de la machine <span class="bloc">CHIP-8</span>&nbsp;: CPU, mémoire, pile, timers 60 Hz et affichage Raylib.</p>
+          <p class="techno">C++20, Raylib, CMake</p>
+          <a class="code" href="https://github.com/gabinlsc/chip-8" aria-label="Voir le code de Émulateur CHIP-8">Voir le code</a>
+        </article>
+        <article class="projet">
+          <div class="ligne"><h3>HoneyBoard</h3><span class="quand">Projet scolaire</span></div>
+          <p>Déploiement d’un honeypot réseau, développement du backend en Python vers MariaDB.</p>
+          <p class="techno">Python, C++, Mosquitto, API REST</p>
+        </article>
+        <article class="projet">
+          <div class="ligne"><h3>Gestion VPS et portail web</h3><span class="quand">Déc. 2025</span></div>
+          <p>Infra Ubuntu, routage sécurisé via le reverse proxy Nginx et gestion des sous-domaines.</p>
+          <p class="techno">Linux, Nginx, Web</p>
+        </article>
+      </div>
+      <a class="btn" href="https://share.glsc.fr">Voir les dix-sept projets</a>
+    </section>
+  </main>
+
+  <footer class="bas">
+    <p>© <span id="year">2026</span> Gabin Lescoat</p>
+    <a href="https://glsc.fr">Retour au quartier</a>
+  </footer>
+</div>
+
+<!-- ============ VERSION A4 (Ctrl + P) ============
+     Invisible à l'écran, seule à s'imprimer. Une nouveauté du parcours se note ici ET plus haut.
+     Coordonnées remplies par cv.js. -->
+<div class="feuille">
   <div class="page">
-
-    <!-- ============ BARRE D'ACTIONS (écran) ============ -->
-    <nav class="topbar rise" style="--i:0" aria-label="Actions">
-      <a href="https://glsc.fr" class="btn press group">
-        <i data-lucide="arrow-left" class="icon wiggle-in"></i> Retour au Hub
-      </a>
-      <button type="button" id="print-btn" class="btn btn-primary press group">
-        <i data-lucide="printer" class="icon wiggle-in"></i> Imprimer / PDF
-      </button>
-    </nav>
-
-    <!-- ============ EN-TÊTE ============ -->
     <header class="hero card rise" style="--i:1">
       <svg class="hero-star" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5 61 38h34L67 58l11 34-28-21-28 21 11-34L5 38h34Z" fill="#FFD84D" stroke="#000" stroke-width="4" stroke-linejoin="round"/></svg>
 
@@ -549,8 +808,8 @@
           <li><i data-lucide="car" class="icon"></i> Permis B</li>
         </ul>
 
-        <section class="card block rise" style="--i:2" aria-labelledby="t-skills">
-          <h2 id="t-skills" class="sec-title"><span class="sec-icon" style="background:var(--coral)" aria-hidden="true">🛠️</span>Compétences</h2>
+        <section class="card block rise" style="--i:2">
+          <h2 class="sec-title"><span class="sec-icon" style="background:var(--coral)" aria-hidden="true">🛠️</span>Compétences</h2>
 
           <div class="skill-group">
             <p class="skill-label"><i data-lucide="terminal" class="icon"></i> Backend</p>
@@ -631,10 +890,10 @@
       </aside>
 
       <!-- ============ COLONNE PRINCIPALE ============ -->
-      <main class="col col-main">
+      <div class="col col-main">
 
-        <section class="card block rise" style="--i:2" aria-labelledby="t-exp">
-          <h2 id="t-exp" class="sec-title"><span class="sec-icon" style="background:var(--banana)" aria-hidden="true">💼</span>Expérience professionnelle</h2>
+        <section class="card block rise" style="--i:2">
+          <h2 class="sec-title"><span class="sec-icon" style="background:var(--banana)" aria-hidden="true">💼</span>Expérience professionnelle</h2>
 
           <div class="timeline">
             <article class="exp" style="background:var(--mint);--dot:var(--mint)">
@@ -675,8 +934,8 @@
           </div>
         </section>
 
-        <section class="card block rise" style="--i:3" aria-labelledby="t-proj">
-          <h2 id="t-proj" class="sec-title"><span class="sec-icon" style="background:var(--lilac)" aria-hidden="true">🚀</span>Projets réalisés</h2>
+        <section class="card block rise" style="--i:3">
+          <h2 class="sec-title"><span class="sec-icon" style="background:var(--lilac)" aria-hidden="true">🚀</span>Projets réalisés</h2>
 
           <div class="projects">
             <article class="proj" style="background:var(--mint)">
@@ -687,37 +946,6 @@
               <p class="proj-date">Sept. 2026</p>
               <p class="proj-desc">Réseau social cartographique pour collectionneurs de stickers : comptes JWT, upload photo, likes, XP et back-office admin.</p>
               <div class="mini-tags"><span>Vue 3</span><span>Express</span><span>MariaDB</span><span>Leaflet</span></div>
-              <a class="proj-link" href="https://github.com/gabinlsc/sticker-finder" target="_blank" rel="noopener noreferrer"><i data-lucide="github" class="icon"></i> Voir le code</a>
-            </article>
-            <article class="proj screen-only" style="background:var(--lilac)">
-              <div class="proj-head">
-                <h3>STELLAR</h3>
-                <span class="badge">Jeu en ligne</span>
-              </div>
-              <p class="proj-date">Déc. 2026</p>
-              <p class="proj-desc">Jeu quotidien de culture générale où les réponses rares rapportent le plus : rareté recalculée chaque nuit, duels en temps réel.</p>
-              <div class="mini-tags"><span>TypeScript</span><span>Next.js</span><span>PostgreSQL</span><span>Socket.IO</span></div>
-              <a class="proj-link" href="https://github.com/gabinlsc/stellar" target="_blank" rel="noopener noreferrer"><i data-lucide="github" class="icon"></i> Voir le code</a>
-            </article>
-            <article class="proj screen-only" style="background:var(--peach)">
-              <div class="proj-head">
-                <h3>CASINO</h3>
-                <span class="badge">Jeu en ligne</span>
-              </div>
-              <p class="proj-date">Déc. 2026</p>
-              <p class="proj-desc">Casino à jetons virtuels : 16 jeux, poker et tables en direct, grand livre en partie double et tirages vérifiables.</p>
-              <div class="mini-tags"><span>TypeScript</span><span>Next.js</span><span>PostgreSQL</span><span>Socket.IO</span></div>
-              <a class="proj-link" href="https://github.com/gabinlsc/casino" target="_blank" rel="noopener noreferrer"><i data-lucide="github" class="icon"></i> Voir le code</a>
-            </article>
-            <article class="proj screen-only" style="background:var(--mint)">
-              <div class="proj-head">
-                <h3>CONQUEST</h3>
-                <span class="badge">Jeu en ligne</span>
-              </div>
-              <p class="proj-date">Nov. 2026</p>
-              <p class="proj-desc">Conquête de territoire multijoueur sur une carte du monde : serveur autoritaire, captures atomiques dans Redis et temps réel par zone.</p>
-              <div class="mini-tags"><span>TypeScript</span><span>Next.js</span><span>Redis</span><span>PostGIS</span></div>
-              <a class="proj-link" href="https://github.com/gabinlsc/conquest" target="_blank" rel="noopener noreferrer"><i data-lucide="github" class="icon"></i> Voir le code</a>
             </article>
             <article class="proj" style="background:var(--lilac)">
               <div class="proj-head">
@@ -727,7 +955,6 @@
               <p class="proj-date">Oct. 2026</p>
               <p class="proj-desc">FPS jouable dans le navigateur : rendu Three.js, physique Rapier (WASM) et serveur autoritaire à 128 Hz.</p>
               <div class="mini-tags"><span>TypeScript</span><span>Three.js</span><span>NestJS</span><span>WebSocket</span></div>
-              <a class="proj-link" href="https://github.com/gabinlsc/vortex-fps" target="_blank" rel="noopener noreferrer"><i data-lucide="github" class="icon"></i> Voir le code</a>
             </article>
             <article class="proj" style="background:var(--banana)">
               <div class="proj-head">
@@ -737,7 +964,6 @@
               <p class="proj-date">Oct. 2026</p>
               <p class="proj-desc">Jeux de cartes multijoueur avec bots et salons privés : serveur autoritaire, moteur de règles testé en TDD.</p>
               <div class="mini-tags"><span>React</span><span>Vue 3</span><span>Socket.IO</span><span>TypeScript</span></div>
-              <a class="proj-link" href="https://github.com/gabinlsc/plus4" target="_blank" rel="noopener noreferrer"><i data-lucide="github" class="icon"></i> Voir le code</a>
             </article>
             <article class="proj" style="background:var(--coral)">
               <div class="proj-head">
@@ -747,37 +973,6 @@
               <p class="proj-date">Sept. 2026</p>
               <p class="proj-desc">Émulation complète de la machine CHIP-8 : CPU, mémoire, pile, timers 60 Hz et affichage Raylib.</p>
               <div class="mini-tags"><span>C++20</span><span>Raylib</span><span>CMake</span></div>
-              <a class="proj-link" href="https://github.com/gabinlsc/chip-8" target="_blank" rel="noopener noreferrer"><i data-lucide="github" class="icon"></i> Voir le code</a>
-            </article>
-            <article class="proj screen-only" style="background:var(--sky)">
-              <div class="proj-head">
-                <h3>Carte API</h3>
-                <span class="badge">API</span>
-              </div>
-              <p class="proj-date">Févr. – oct. 2026</p>
-              <p class="proj-desc">Refonte en TypeScript d'une application PHP de mesures géolocalisées : API authentifiée, carte Leaflet, données météo.</p>
-              <div class="mini-tags"><span>TypeScript</span><span>Express</span><span>SQLite</span><span>Zod</span></div>
-              <a class="proj-link" href="https://github.com/gabinlsc/carte-api" target="_blank" rel="noopener noreferrer"><i data-lucide="github" class="icon"></i> Voir le code</a>
-            </article>
-            <article class="proj screen-only" style="background:var(--peach)">
-              <div class="proj-head">
-                <h3>img-modifier</h3>
-                <span class="badge">CLI</span>
-              </div>
-              <p class="proj-date">Sept. 2026</p>
-              <p class="proj-desc">Outil en ligne de commande de retouche d'images en lot, multithread, avec export PDF.</p>
-              <div class="mini-tags"><span>Rust</span><span>Rayon</span><span>Clap</span></div>
-              <a class="proj-link" href="https://github.com/gabinlsc/img-modifier" target="_blank" rel="noopener noreferrer"><i data-lucide="github" class="icon"></i> Voir le code</a>
-            </article>
-            <article class="proj screen-only" style="background:var(--mint)">
-              <div class="proj-head">
-                <h3>Serv-Pulse</h3>
-                <span class="badge">Monitoring</span>
-              </div>
-              <p class="proj-date">Sept. 2026</p>
-              <p class="proj-desc">Moniteur réseau asynchrone : sondes TCP/HTTP en parallèle, taux de disponibilité et alertes Discord.</p>
-              <div class="mini-tags"><span>Python</span><span>asyncio</span></div>
-              <a class="proj-link" href="https://github.com/gabinlsc/serv-pulse" target="_blank" rel="noopener noreferrer"><i data-lucide="github" class="icon"></i> Voir le code</a>
             </article>
             <article class="proj" style="background:var(--coral)">
               <div class="proj-head">
@@ -797,22 +992,11 @@
               <p class="proj-desc">Infra Ubuntu, routage sécurisé via le reverse proxy Nginx et gestion des sous-domaines.</p>
               <div class="mini-tags"><span>Linux</span><span>Nginx</span><span>Web</span></div>
             </article>
-            <article class="proj screen-only" style="background:var(--banana)">
-              <div class="proj-head">
-                <h3>Gestionnaire d'étudiants</h3>
-                <span class="badge">Java</span>
-              </div>
-              <p class="proj-date">Févr. 2026</p>
-              <p class="proj-desc">Application console en POO : saisie des notes, moyennes, mentions et sauvegarde CSV.</p>
-              <div class="mini-tags"><span>Java SE</span><span>Eclipse</span><span>Git</span></div>
-              <a class="proj-link" href="https://github.com/gabinlsc/gestion-etudiants" target="_blank" rel="noopener noreferrer"><i data-lucide="github" class="icon"></i> Voir le code</a>
-            </article>
           </div>
-          <a class="all-proj screen-only" href="https://share.glsc.fr">🚀 Voir tous mes projets <i data-lucide="arrow-up-right" class="icon"></i></a>
         </section>
 
-        <section class="card block rise" style="--i:4" aria-labelledby="t-edu">
-          <h2 id="t-edu" class="sec-title"><span class="sec-icon" style="background:var(--mint)" aria-hidden="true">🎓</span>Formations</h2>
+        <section class="card block rise" style="--i:4">
+          <h2 class="sec-title"><span class="sec-icon" style="background:var(--mint)" aria-hidden="true">🎓</span>Formations</h2>
 
           <div class="edu">
             <div class="edu-item">
@@ -838,16 +1022,12 @@
             </div>
           </div>
         </section>
-      </main>
+      </div>
     </div>
-
-    <footer class="foot">
-      <p>© <span id="year">2026</span> GLSC.fr • Fait avec ❤️ par <a href="https://studio.glsc.fr">studio.glsc.fr</a></p>
-      <p>Astuce : <strong>Ctrl + P</strong> pour la version PDF 🖨️</p>
-    </footer>
   </div>
+</div>
 
-  <script src="/_glsc/icons.js"></script>
-  <script src="/_glsc/cv.js"></script>
+  <script src="/_glsc/icons.js?v=2"></script>
+  <script src="/_glsc/cv.js?v=2"></script>
 </body>
 </html>

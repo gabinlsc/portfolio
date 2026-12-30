@@ -1,6 +1,6 @@
 # glsc.fr
 
-Sites statiques de [glsc.fr](https://glsc.fr), dans un style néo-brutaliste cartoon (sauf l'accueil, dessiné comme un quartier vu du ciel).
+Sites statiques de [glsc.fr](https://glsc.fr), dans un style néo-brutaliste cartoon (sauf l'accueil, un quartier vu du ciel, et le CV, l'immeuble de ce quartier).
 
 | Dossier du dépôt | Site | Racine sur le VPS |
 |---|---|---|
@@ -102,6 +102,7 @@ Une fois deploy5 lancé une première fois, chaque push sur `main` met le serveu
 - Le Hub : textes et liens dans `index.html`, styles dans `assets/_glsc/hub.css` (écrits à la main). Quand un de ces fichiers change, augmenter le `?v=` dans `index.html` pour passer outre le cache des navigateurs.
 - Le dessin du quartier est généré : modifier `tools/build-quartier.py` (Python 3, sans dépendance), puis `npm run build:quartier`. Le logo vient de `branding/studioglsc-logo.svg`, à ne pas retoucher.
 - L'image de partage `og.png` reprend ce dessin : `npm run build:og` (demande Playwright et son Chromium).
+- Le CV contient deux versions dans `cv/index.html` : l'immeuble à l'écran, et la feuille A4 (`.feuille`) à l'impression. Une nouvelle expérience se note dans les deux.
 - Après avoir ajouté une icône (`<i data-lucide="nom">`), lancer `npm run build:icons`.
 - `npm run build` redessine le quartier, puis refait les icônes et la 404.
 
