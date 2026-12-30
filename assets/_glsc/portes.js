@@ -36,5 +36,6 @@
     racine.setAttribute('data-sens', 'ferme');
     racine.setAttribute('data-entree', ici);
     setTimeout(function () { window.location.href = 'https://glsc.fr/#porte-' + ici; }, 560);
+    setTimeout(ote, 12000);                                             // chargement arrêté : on rend la page
   });
 })();
