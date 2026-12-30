@@ -1,0 +1,54 @@
+/* Les portes du quartier. Au clic sur l'accueil, la porte du bâtiment grandit jusqu'à remplir l'écran (hub.js) ;
+   le site d'arrivée s'ouvre derrière la même porte (portes.js). Un seul dessin pour les deux côtés, en % de l'écran. */
+.battant { position: fixed; inset: 0; z-index: 90; overflow: hidden; transform-origin: 0 0; will-change: transform; pointer-events: none; }
+.battant::before, .battant::after { position: absolute; }
+html[data-entree]::before, html[data-entree]::after { position: fixed; z-index: 90; }
+.battant::before, .battant::after, html[data-entree]::before, html[data-entree]::after { content: ''; top: 0; left: 0; width: 100%; height: 100%; }
+
+/* Salle de jeux : un rideau de fer, une rangée d'ampoules en bas */
+.battant[data-porte="jeux"]::before, html[data-entree="jeux"]::before {
+  background: radial-gradient(circle, #FFE6A8 0 5px, transparent 5.6px) 50% 100% / 36px 44px repeat-x, linear-gradient(#1A1446, #1A1446) 0 100% / 100% 44px no-repeat,
+    linear-gradient(#463A88 0 6%, #372D69 6% 90%, #241D49 90%) 0 0 / 100% 10%; }
+/* Atelier : une porte de garage et sa poignée */
+.battant[data-porte="projets"]::before, html[data-entree="projets"]::before {
+  background: linear-gradient(#3A2410, #3A2410) 50% calc(100% - 7%) / clamp(90px, 12%, 170px) 14px no-repeat,
+    linear-gradient(#E69A4F 0 3%, #D9822B 3% 94%, #A85B16 94%) 0 0 / 100% 20%; }
+/* Studio : la porte bleue, qui devient le fond du site */
+.battant[data-porte="studio"]::before { background: #2447D6; }
+.battant[data-porte="studio"]::after { left: 82%; top: 42%; width: 9%; height: 14%; background: #FFF; animation: poignee .3s .28s forwards; }
+@keyframes poignee { to { opacity: 0; } }
+/* CV : l'ascenseur de l'immeuble */
+.battant[data-porte="cv"]::before, html[data-entree="cv"]::before, .battant[data-porte="cv"]::after, html[data-entree="cv"]::after,
+.battant[data-porte="archives"]::before, html[data-entree="archives"]::before, .battant[data-porte="archives"]::after, html[data-entree="archives"]::after { width: 50.1%; }
+.battant[data-porte="cv"]::after, html[data-entree="cv"]::after, .battant[data-porte="archives"]::after, html[data-entree="archives"]::after { left: 49.9%; transform: scaleX(-1); }
+.battant[data-porte="cv"]::before, html[data-entree="cv"]::before, .battant[data-porte="cv"]::after, html[data-entree="cv"]::after {
+  background: linear-gradient(#7A2F20, #7A2F20) 100% 0 / 5px 100% no-repeat, linear-gradient(#FFE6A8, #FFE6A8) 50% 32% / 34% 30% no-repeat, linear-gradient(#8E3B2A, #8E3B2A) 50% 32% / calc(34% + 20px) calc(30% + 20px) no-repeat, #C4553B; }
+/* Archives : les volets du grenier */
+.battant[data-porte="archives"]::before, html[data-entree="archives"]::before, .battant[data-porte="archives"]::after, html[data-entree="archives"]::after {
+  background: radial-gradient(circle, #F0B429 0 9px, transparent 9.6px) calc(100% - 22px) 52% / 30px 30px no-repeat, linear-gradient(#44512F, #44512F) 100% 0 / 5px 100% no-repeat,
+    linear-gradient(#4B5A39, #4B5A39) 0 14% / 100% 7% no-repeat, linear-gradient(#4B5A39, #4B5A39) 0 86% / 100% 7% no-repeat,
+    linear-gradient(90deg, #6E8059 0 3%, #5B6B4A 3% 94%, #465437 94%) 0 0 / 25% 100%; }
+
+/* ---------- Côté site : ça s'ouvre en arrivant, ça se ferme en repartant ---------- */
+html[data-entree] { --sens: normal; }
+html[data-entree][data-sens="ferme"] { --sens: reverse; }
+html[data-entree="jeux"]::before, html[data-entree="projets"]::before { animation: monte .62s cubic-bezier(.6, 0, .3, 1) var(--retard, .1s) both var(--sens); }
+html[data-entree="cv"]::before { animation: glisse .6s cubic-bezier(.6, 0, .3, 1) var(--retard, .1s) both var(--sens); }
+html[data-entree="cv"]::after { animation: glisse-droite .6s cubic-bezier(.6, 0, .3, 1) var(--retard, .1s) both var(--sens); }
+html[data-entree="archives"]::before { transform-origin: 0 50%; animation: volet .7s cubic-bezier(.5, 0, .3, 1) var(--retard, .1s) both var(--sens); }
+html[data-entree="archives"]::after { transform-origin: 100% 50%; animation: volet-droit .7s cubic-bezier(.5, 0, .3, 1) var(--retard, .1s) both var(--sens); }
+html[data-entree="jeux"]::after, html[data-entree="projets"]::after { display: none; }
+html[data-sens="ferme"] { --retard: 0s; }
+@keyframes monte { to { transform: translateY(-100.5%); } }
+@keyframes glisse { to { transform: translateX(-101%); } }
+@keyframes glisse-droite { from { transform: scaleX(-1); } to { transform: translateX(101%) scaleX(-1); } }
+@keyframes volet { from { transform: perspective(1400px) rotateY(0); } to { transform: perspective(1400px) rotateY(92deg); } }
+@keyframes volet-droit { from { transform: perspective(1400px) rotateY(0) translateX(-100%) scaleX(-1); } to { transform: perspective(1400px) rotateY(-92deg) translateX(-100%) scaleX(-1); } }
+
+/* ---------- Côté accueil : la porte couvre l'écran dès la première image, hub.js la remet à sa place ---------- */
+html[data-entree][data-sens="rentre"]::before, html[data-entree][data-sens="rentre"]::after { animation: none; transform-origin: 50% 50%; }
+html[data-sens="rentre"] .pose { animation: none; }
+html[data-sens="rentre"] .bat { transition: none; }
+
+@media print { .battant, html[data-entree]::before, html[data-entree]::after { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .battant, html[data-entree]::before, html[data-entree]::after { display: none !important; } }
