@@ -4,187 +4,89 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <!-- CSP : style et script en ligne autorisés par empreinte (npm run build:404 les recalcule) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'sha256-zwsv1WiZ6HkKZ9ALNvESWEbKsygD+Uh7QtPyHW7GGqU='; script-src 'sha256-kc43CXtakCjaeiDM8gfgEfsJyaKyc0cM/65kDDzdp28='; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'sha256-KReMdV13L5mao5CoMYofem7DgQCp0dsylFpfKpwbr/A='; script-src 'sha256-00lXPhRQZkMpyLPS3PUYzWMGPNIInWOSwJfacD4qbZk='; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'" />
   <title>Page introuvable · GLSC.fr</title>
   <meta name="robots" content="noindex" />
-  <meta name="theme-color" content="#FFFDF0" />
+  <meta name="theme-color" content="#DCE5EF" />
   <link rel="icon" href="/_glsc/favicon.svg?v=2" type="image/svg+xml" />
   <link rel="icon" href="/_glsc/favicon-32.png?v=2" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="/_glsc/apple-touch-icon.png?v=2" />
-  <link rel="stylesheet" href="/_glsc/fonts.css" />
   <style>
-    :root {
-      --cream: #FFFDF0; --ink: #111111; --banana: #FFD84D; --mint: #7BE0AD; --lilac: #C3A6FF; --sky: #8FD3FF; --coral: #FF9478; --peach: #FFC9A8;
-      --font-display: 'Fredoka', 'Arial Rounded MT Bold', system-ui, sans-serif;
-      --font-body: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
-      --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-      --spring: cubic-bezier(.34, 1.56, .64, 1);
-    }
+    @font-face { font-family: 'Onest'; font-weight: 100 900; font-display: swap; src: url(/_glsc/fonts/onest-latin-variable.woff2) format('woff2'); }
+    :root { --ciel: #DCE5EF; --marine: #16213F; --bleu: #2447D6; --jaune: #FFD84D; --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
     *, *::before, *::after { box-sizing: border-box; }
-    html { overflow-x: hidden; }
-    body {
-      margin: 0; min-height: 100vh; display: grid; place-items: center;
-      font-family: var(--font-body); color: var(--ink); line-height: 1.5;
-      background-color: var(--cream);
-      background-image: radial-gradient(#00000014 1.2px, transparent 1.2px); background-size: 22px 22px;
-      padding: 2rem 1rem 3rem; overflow-x: hidden;
-    }
-    :focus-visible { outline: 3px dashed #000; outline-offset: 4px; }
-    .card {
-      position: relative; width: 100%; max-width: 40rem; text-align: center;
-      background: var(--lilac); border: 4px solid #000; border-radius: 1.5rem; box-shadow: 8px 8px 0 #000;
-      padding: 2.5rem 1.5rem 2rem;
-    }
-    .party .digit { animation: hue 1.2s linear infinite; }
-    @keyframes hue { to { filter: hue-rotate(360deg); } }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px 16px 40px; background: var(--ciel); color: var(--marine); font: 400 18px/1.45 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif; overflow-x: hidden; }
+    a { color: var(--bleu); font-weight: 600; text-underline-offset: 3px; }
+    :focus-visible { outline: 3px solid var(--bleu); outline-offset: 3px; border-radius: 4px; }
+    [hidden] { display: none !important; }
 
-    /* 4 0 4 */
-    .code { display: flex; justify-content: center; gap: .6rem; }
-    .digit {
-      position: relative; display: grid; place-items: center; width: 5.5rem; height: 6.5rem; padding: 0;
-      font: 700 4.5rem/1 var(--font-display); color: var(--ink); cursor: pointer;
-      background: #fff; border: 4px solid #000; border-radius: 1.1rem; box-shadow: 5px 5px 0 #000;
-      transition: transform 200ms var(--spring);
-    }
-    .digit:nth-child(1) { background: var(--banana); transform: rotate(-6deg); }
-    .digit:nth-child(2) { background: var(--mint); transform: translateY(-.6rem) rotate(3deg); }
-    .digit:nth-child(3) { background: var(--coral); transform: rotate(7deg); }
-    .digit.hit { animation: wobble 400ms ease-in-out; }
-    @keyframes wobble { 0%, 100% { rotate: 0deg; } 25% { rotate: -12deg; } 75% { rotate: 12deg; } }
-    .digit.fall { animation: fall 1s cubic-bezier(.5, 0, .9, .5) forwards; pointer-events: none; }
-    @keyframes fall { to { translate: 0 120vh; rotate: 200deg; } }
+    /* ---------- L'affiche, le chat dessus, les languettes dessous ---------- */
+    .affiche { width: 100%; max-width: 640px; }
+    .haut { display: flex; align-items: flex-end; min-height: 158px; padding: 0 clamp(20px, 5vw, 40px); }
+    .chat { flex: none; width: 104px; padding: 0; border: 0; background: none; cursor: pointer; }
+    .chat svg { display: block; width: 100%; height: auto; }
+    .dodo, .sleep .yeux { display: none; }
+    .sleep .dodo { display: inline; }
+    .bulle { position: relative; margin: 0 0 58px 18px; padding: 12px 16px; border-radius: 6px; background: var(--marine); color: #fff; font-size: 1rem; line-height: 1.35; }
+    .bulle::before { content: ''; position: absolute; left: -9px; bottom: 12px; border: solid transparent; border-width: 7px 10px 7px 0; border-right-color: var(--marine); }
+    .papier { background: #fff; border-radius: 6px 6px 0 0; padding: clamp(24px, 5vw, 40px); padding-bottom: 28px; }
+    h1 { margin: 0; font-size: clamp(2.1rem, 8.4vw, 3.6rem); font-weight: 800; line-height: 1.02; letter-spacing: -.035em; text-wrap: balance; }
+    .papier p { margin: 14px 0 0; max-width: 34em; }
+    .vue { font-size: 1rem; }
+    .where { display: block; margin-top: 4px; font: 600 1rem/1.4 var(--mono); overflow-wrap: anywhere; }
+    .languettes { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .languettes a { display: grid; place-items: center; min-height: 92px; padding: 10px 6px; background: #fff; border-top: 2px dashed #9AA8BC; border-left: 2px dashed #9AA8BC; color: var(--marine); font-size: clamp(1rem, 3.6vw, 1.12rem); line-height: 1.15; font-weight: 700; text-align: center; text-decoration: none; transform-origin: 50% 0; transition: transform .18s ease-out; }
+    .languettes a:first-child { border-left-color: transparent; border-radius: 0 0 0 6px; }
+    .languettes a:last-child { border-radius: 0 0 6px 0; }
+    .languettes a:focus-visible { position: relative; z-index: 1; }
+    @media (hover: hover) { .languettes a:hover { transform: rotate(-3deg) translateY(5px); color: var(--bleu); } .languettes a:nth-child(even):hover { transform: rotate(3deg) translateY(5px); } }
+    .foot { margin: 24px 0 0; font-size: 1rem; text-align: center; user-select: none; -webkit-user-select: none; }
 
-    /* les yeux du 0 */
-    .eyes { position: absolute; left: 50%; top: 42%; display: flex; gap: 2px; translate: -50% -50%; pointer-events: none; }
-    .eye {
-      position: relative; width: 15px; height: 15px; background: #fff; border: 2.5px solid #000; border-radius: 50%;
-      overflow: hidden; transition: height 180ms ease-out, margin 180ms ease-out;
-    }
-    .pupil { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; background: #000; border-radius: 50%; }
-    .sleep .eye { height: 3.5px; margin-top: 6px; }
-    .sleep .pupil { opacity: 0; }
-    .zzz {
-      position: absolute; right: -.6rem; top: -1.4rem; font: 700 1.1rem/1 var(--font-display); opacity: 0; pointer-events: none;
-    }
-    .sleep .zzz { animation: zzz 2.4s ease-in-out infinite; }
-    @keyframes zzz { 0% { opacity: 0; translate: 0 6px; } 40% { opacity: 1; } 100% { opacity: 0; translate: 10px -14px; } }
-
-    h1 { margin: 1.75rem 0 .5rem; font: 700 clamp(1.8rem, 6vw, 2.6rem)/1.1 var(--font-display); }
-    p { margin: 0 auto; max-width: 30rem; font-weight: 500; font-size: 1.05rem; }
-    .where {
-      display: inline-block; max-width: 100%; margin: 1rem 0 0; padding: .35rem .7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-      font: 600 .9rem/1.3 var(--font-mono); background: #fff; border: 3px solid #000; border-radius: .6rem; vertical-align: top;
-    }
-    .note { margin-top: .6rem; font-size: .98rem; }
-    .note a { color: inherit; font-weight: 700; }
-
-    /* excuse officielle */
-    .excuse {
-      margin: 1.4rem auto 0; max-width: 30rem; padding: .9rem 1rem; text-align: left;
-      background: var(--cream); border: 3px solid #000; border-radius: 1rem; box-shadow: 4px 4px 0 #000;
-    }
-    .excuse b { display: block; font: 700 .8rem/1.2 var(--font-display); letter-spacing: .06em; text-transform: uppercase; }
-    .excuse span { display: block; margin-top: .25rem; min-height: 3em; font-weight: 500; }
-    .excuse button { margin-top: .5rem; }
-
-    .btn {
-      display: inline-flex; align-items: center; gap: .45rem; cursor: pointer;
-      font: 700 1rem/1 var(--font-display); text-decoration: none; color: var(--ink);
-      padding: .8rem 1.1rem; background: #fff; border: 3px solid #000; border-radius: .9rem; box-shadow: 4px 4px 0 #000;
-      transition: transform 150ms var(--spring), box-shadow 150ms ease-out;
-    }
-    .btn.small { padding: .5rem .8rem; font-size: .9rem; border-radius: .7rem; box-shadow: 3px 3px 0 #000; }
-    .btn:hover, .btn:focus-visible { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #000; }
-    .btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 #000; }
-    .links { margin-top: 1.6rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
-    .links .btn:first-child { background: var(--banana); }
-    .btn.hint { background: var(--sky); }
-    .icon { width: 1.15em; height: 1.15em; flex: none; }
-
-    .foot { margin-top: 1.4rem; font-size: .85rem; font-weight: 600; opacity: .75; user-select: none; -webkit-user-select: none; }
-
-    /* message éphémère */
-    .toast {
-      position: fixed; left: 50%; bottom: 1.25rem; z-index: 30; max-width: calc(100% - 2rem); translate: -50% 0;
-      padding: .7rem 1rem; font: 700 1rem/1.3 var(--font-display); text-align: center;
-      background: var(--banana); border: 3px solid #000; border-radius: .9rem; box-shadow: 4px 4px 0 #000;
-      opacity: 0; transform: translateY(1rem); transition: opacity 200ms, transform 250ms var(--spring); pointer-events: none;
-    }
+    /* ---------- Les secrets ---------- */
+    .toast { position: fixed; left: 50%; bottom: 20px; z-index: 30; width: max-content; max-width: calc(100% - 32px); translate: -50% 0; padding: 12px 18px; border-radius: 6px; background: var(--marine); color: #fff; font-weight: 600; text-align: center; opacity: 0; transform: translateY(14px); transition: opacity .2s, transform .2s; pointer-events: none; }
     .toast.on { opacity: 1; transform: none; }
-
-    /* confettis */
-    .confetti { position: fixed; top: -2rem; z-index: 20; width: 12px; height: 16px; border: 2px solid #000; pointer-events: none;
-      animation: drop linear forwards; }
+    .party { animation: fete 1s linear infinite; }
+    @keyframes fete { 33% { background: #FFE9A6; } 66% { background: #CDEBD8; } }
+    .confetti { position: fixed; top: -2rem; z-index: 20; width: 10px; height: 15px; pointer-events: none; animation: drop linear forwards; }
     @keyframes drop { to { translate: var(--dx, 0) 115vh; rotate: var(--r, 540deg); } }
-
-    /* terminal caché */
-    .term {
-      position: fixed; left: 50%; bottom: 1rem; z-index: 40; width: min(42rem, calc(100% - 1.5rem)); translate: -50% 0;
-      background: #111; color: #E8FFE8; border: 4px solid #000; border-radius: 1rem; box-shadow: 8px 8px 0 #000;
-      font: 500 .9rem/1.45 var(--font-mono); text-align: left; overflow: hidden;
-    }
-    .term[hidden] { display: none; }
-    .term-bar {
-      display: flex; align-items: center; gap: .4rem; padding: .45rem .7rem; background: var(--banana); color: var(--ink);
-      border-bottom: 3px solid #000; font: 700 .85rem/1 var(--font-display);
-    }
-    .term-bar i { width: .8rem; height: .8rem; border: 2px solid #000; border-radius: 50%; background: var(--coral); }
-    .term-bar i + i { background: #fff; }
-    .term-bar i + i + i { background: var(--mint); }
-    .term-bar span { margin-left: .4rem; }
-    .term-bar button { margin-left: auto; padding: .15rem .45rem; font: 700 .8rem/1 var(--font-display); background: #fff; border: 2px solid #000; border-radius: .4rem; cursor: pointer; }
-    .term-out { max-height: min(16rem, 45vh); overflow-y: auto; padding: .7rem .85rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .term-out a { color: var(--banana); }
-    .term-out .cmd { color: var(--mint); }
-    .term-out .err { color: var(--coral); }
-    .term-line { display: flex; gap: .5rem; padding: .3rem .85rem .75rem; }
-    .term-line label { color: var(--mint); white-space: nowrap; }
-    .term-line input { flex: 1; min-width: 0; font: inherit; color: inherit; background: none; border: 0; outline: 0; caret-color: var(--banana); }
-
-    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    @media (max-width: 420px) {
-      .digit { width: 4.4rem; height: 5.4rem; font-size: 3.6rem; }
-      .eye { width: 13px; height: 13px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; }
-      .confetti { display: none; }
-    }
+    .term { position: fixed; left: 50%; bottom: 16px; z-index: 40; width: min(680px, calc(100% - 24px)); translate: -50% 0; border-radius: 6px; background: var(--marine); color: #E6ECF5; font: 500 .95rem/1.45 var(--mono); overflow: hidden; }
+    .term-bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 4px 16px; background: #0E1730; font: 700 1rem/1.2 'Onest', system-ui, sans-serif; }
+    .term-bar button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; cursor: pointer; }
+    .term-out { max-height: min(16rem, 45vh); overflow-y: auto; padding: 12px 16px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .term-out a, .term-out .cmd { color: var(--jaune); }
+    .term-out .err { color: #FFB3A1; }
+    .term-line { display: flex; gap: 8px; align-items: center; padding: 4px 16px 10px; }
+    .term-line input { flex: 1; min-width: 0; min-height: 44px; font: inherit; font-size: 1rem; color: inherit; background: none; border: 0; outline: 0; caret-color: var(--jaune); }
+    .term :focus-visible { outline-color: var(--jaune); outline-offset: -3px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; } .confetti { display: none; } }
   </style>
 </head>
 <body>
-  <main class="card">
-    <div class="code" aria-label="Erreur 404">
-      <button class="digit" type="button" aria-label="Le chiffre 4">4</button>
-      <button class="digit" type="button" aria-label="Le chiffre 0, qui te regarde" id="zero">0<span class="eyes" aria-hidden="true"><span class="eye"><span class="pupil"></span></span><span class="eye"><span class="pupil"></span></span><span class="zzz">z</span></span></button>
-      <button class="digit" type="button" aria-label="Le chiffre 4, l'autre">4</button>
+  <main class="affiche">
+    <div class="haut">
+      <button class="chat" type="button" id="chat" aria-label="Demander au chat où est la page"><svg viewBox="-150 -450 300 449" aria-hidden="true"><path d="M-120 0C-140 -150 -90 -250 0 -250C90 -250 140 -150 120 0Z M-104 -320L-96 -436L-34 -382Z M104 -320L96 -436L34 -382Z" fill="#111"/><ellipse cy="-296" rx="116" ry="98" fill="#111"/><g class="yeux"><circle cx="-48" cy="-300" r="31" fill="#FFD84D"/><circle cx="48" cy="-300" r="31" fill="#FFD84D"/><ellipse class="pupille" cx="-48" cy="-300" rx="11" ry="24" fill="#111"/><ellipse class="pupille" cx="48" cy="-300" rx="11" ry="24" fill="#111"/></g><g class="dodo" fill="none" stroke="#FFD84D" stroke-width="9" stroke-linecap="round"><path d="M-74 -298q26 18 52 0M22 -298q26 18 52 0"/></g></svg></button>
+      <p class="bulle" id="bulle" aria-live="polite">Demande-moi, j’ai tout vu.</p>
     </div>
-    <h1>Cette page s'est perdue</h1>
-    <p id="joke">Elle a peut-être déménagé, ou elle n'a jamais existé. Voici de quoi retrouver ton chemin.</p>
-    <code class="where" id="where" hidden></code>
-    <p class="note" id="note" hidden></p>
-
-    <div class="excuse" id="excuse" hidden aria-live="polite">
-      <b id="excuse-title">Excuse officielle</b>
-      <span id="excuse-text"></span>
-      <button class="btn small" type="button" id="excuse-next">Une autre excuse</button>
+    <div class="papier">
+      <h1>Cette page s'est perdue</h1>
+      <p id="joke">Elle a peut-être déménagé, ou elle n’a jamais existé.</p>
+      <p class="vue" id="vue" hidden>Vue pour la dernière fois ici : <span class="where" id="where"></span></p>
+      <p class="note" id="note" hidden></p>
     </div>
-
-    <nav class="links" aria-label="Pages principales">
-      <a class="btn" href="https://glsc.fr"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Le Hub</a>
-      <a class="btn" href="https://share.glsc.fr"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg> Projets</a>
-      <a class="btn" href="https://cv.glsc.fr"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><circle cx="12" cy="13" r="2.5"/><path d="M8 19a4 4 0 0 1 8 0"/></svg> CV</a>
-      <a class="btn" href="https://games.glsc.fr"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" x2="10" y1="12" y2="12"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="15" x2="15.01" y1="13" y2="13"/><line x1="18" x2="18.01" y1="11" y2="11"/><rect width="20" height="12" x="2" y="6" rx="2"/></svg> Jeux</a>
+    <nav class="languettes" aria-label="Où aller">
+      <a href="https://glsc.fr" id="retour">Accueil</a>
+      <a href="https://games.glsc.fr">Jeux</a>
+      <a href="https://share.glsc.fr">Projets</a>
+      <a href="https://cv.glsc.fr">CV</a>
     </nav>
-
-    <p class="foot" id="foot">Psst : cette page cache au moins quatre secrets.</p>
   </main>
+  <p class="foot" id="foot">Erreur 404, avec trois secrets dedans.</p>
 
   <section class="term" id="term" hidden aria-label="Terminal">
-    <div class="term-bar"><i></i><i></i><i></i><span>visiteur@glsc ~ 404</span><button type="button" id="term-close" aria-label="Fermer le terminal">✕</button></div>
+    <div class="term-bar"><span>Terminal de secours</span><button type="button" id="term-close">Fermer</button></div>
     <div class="term-out" id="term-out" aria-live="polite"></div>
     <form class="term-line" id="term-form" autocomplete="off">
-      <label for="term-in">$</label>
+      <label for="term-in" aria-label="Commande">$</label>
       <input id="term-in" name="cmd" spellcheck="false" autocapitalize="off" enterkeyhint="send" />
     </form>
   </section>
@@ -217,7 +119,7 @@
 
   // ---- 1. une blague selon le site
   const HOST_JOKES = {
-    'glsc.fr': 'Même le Hub ne sait pas où elle est passée. Et pourtant, il connaît tout le monde.',
+    'glsc.fr': 'Tout le quartier l’a cherchée. Le chat dit qu’il sait, mais il dit toujours ça.',
     'cv.glsc.fr': 'Mon CV tient sur une page. Celle-ci n’en fait pas partie.',
     'share.glsc.fr': 'Ce projet n’existe pas… encore. Reviens dans quelques commits.',
     'old.glsc.fr': 'Même les archives n’en ont gardé aucune trace. Et pourtant, elles gardent tout.',
@@ -231,9 +133,12 @@
     'admin.glsc.fr': 'Rien à voir ici. Circulez.',
   };
   if (HOST_JOKES[host]) $('joke').textContent = HOST_JOKES[host];
+  // sur un jeu ou un site sans languette, la première ramène à son accueil
+  const ICI = { 'plus4.glsc.fr': '+4', 'president.glsc.fr': 'Le Président', 'petitbac.glsc.fr': 'Petit Bac', 'vortex.glsc.fr': 'Vortex', 'old.glsc.fr': 'Archives', 'status.glsc.fr': 'État', 'admin.glsc.fr': 'Admin' };
+  if (ICI[host]) { $('retour').textContent = ICI[host]; $('retour').href = '/'; }
 
   // ---- 2. une réponse selon l'adresse demandée
-  if (path.length > 1) { $('where').textContent = host + path; $('where').hidden = false; }
+  if (path.length > 1) { $('where').textContent = host + path; $('vue').hidden = false; }
   const p = path.toLowerCase();
   const note = $('note');
   const say = (text, key) => {
@@ -288,70 +193,34 @@
     'Elle a été mergée sans test. On ne l’a jamais revue.',
     'Elle attend toujours que le CSS soit centré.',
   ];
-  let excuse = Math.floor(Math.random() * EXCUSES.length), excuseCount = 1;
-  const showExcuse = () => {
-    $('excuse-title').textContent = `Excuse officielle n°${excuseCount}`;
-    $('excuse-text').textContent = EXCUSES[excuse];
-  };
-  showExcuse();
-  $('excuse').hidden = false;
-  $('excuse-next').addEventListener('click', () => {
-    excuse = (excuse + 1 + Math.floor(Math.random() * (EXCUSES.length - 1))) % EXCUSES.length;
+  const chat = $('chat'), bulle = $('bulle');
+  let excuse = Math.floor(Math.random() * EXCUSES.length), excuseCount = 0;
+  chat.addEventListener('click', () => {
+    if (chat.classList.contains('sleep')) { wake(); bulle.textContent = 'Hé ! Je dormais.'; return; }
+    excuse = (excuse + 1) % EXCUSES.length;
     excuseCount++;
-    showExcuse();
+    bulle.textContent = EXCUSES[excuse];
     if (excuseCount === EXCUSES.length) toast('Tu as lu toutes les excuses. Respect.');
   });
 
-  // ---- 5. le 0 te regarde (et s'endort)
-  const zero = $('zero');
-  const pupils = zero.querySelectorAll('.pupil');
+  // ---- 5. le chat te suit des yeux (et s'endort)
+  const pupils = chat.querySelectorAll('.pupille');
   let idle;
   const wake = () => {
-    zero.classList.remove('sleep');
+    chat.classList.remove('sleep');
     clearTimeout(idle);
-    idle = setTimeout(() => zero.classList.add('sleep'), 15000);
+    idle = setTimeout(() => chat.classList.add('sleep'), 15000);
   };
   const look = (x, y) => {
-    for (const pupil of pupils) {
-      const r = pupil.parentElement.getBoundingClientRect();
-      const a = Math.atan2(y - (r.top + r.height / 2), x - (r.left + r.width / 2));
-      pupil.style.transform = `translate(${Math.cos(a) * 2.6}px, ${Math.sin(a) * 2.6}px)`;
-    }
+    const r = chat.getBoundingClientRect();
+    const a = Math.atan2(y - (r.top + r.height / 3), x - (r.left + r.width / 2));
+    for (const pupil of pupils) pupil.style.transform = `translate(${Math.cos(a) * 13}px, ${Math.sin(a) * 6}px)`;
   };
   addEventListener('pointermove', (e) => { look(e.clientX, e.clientY); wake(); }, { passive: true });
   addEventListener('keydown', wake);
   wake();
 
-  // ---- 6. taper sur les chiffres finit par les casser
-  const digits = [...document.querySelectorAll('.digit')];
-  let hits = 0, broken = false;
-  const HIT_LINES = { 3: 'Aïe.', 6: 'Arrête, ça chatouille.', 9: 'Encore un et je casse tout.' };
-  digits.forEach((d) => d.addEventListener('click', () => {
-    if (broken) return;
-    if (d === zero && zero.classList.contains('sleep')) { wake(); toast('Hé ! Je dormais.'); return; }
-    d.classList.remove('hit'); void d.offsetWidth; d.classList.add('hit');
-    hits++;
-    if (HIT_LINES[hits]) toast(HIT_LINES[hits]);
-    if (hits >= 10) breakDigits();
-  }));
-  function breakDigits() {
-    broken = true;
-    digits.forEach((d, i) => setTimeout(() => d.classList.add('fall'), i * 160));
-    setTimeout(() => {
-      toast('Bravo, tu as cassé la 404.');
-      const fix = document.createElement('button');
-      fix.type = 'button'; fix.className = 'btn small'; fix.textContent = 'Réparer';
-      fix.addEventListener('click', () => {
-        digits.forEach((d) => d.classList.remove('fall', 'hit'));
-        fix.remove(); hits = 0; broken = false;
-        toast('Réparée. Enfin, elle reste introuvable.');
-      });
-      $('foot').before(fix);
-      fix.focus();
-    }, reduce ? 50 : 1100);
-  }
-
-  // ---- 7. code Konami : la fête
+  // ---- 6. code Konami : la fête
   const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
   let kpos = 0;
   addEventListener('keydown', (e) => {
@@ -364,12 +233,12 @@
     document.body.classList.add('party');
     toast('Code Konami accepté : +30 vies (inutilisables ici).');
     if (!reduce) {
-      const colors = ['--banana', '--mint', '--lilac', '--sky', '--coral', '--peach'];
+      const colors = ['#FFD84D', '#2447D6', '#C8553D', '#6BB265', '#FFFFFF', '#16213F'];
       for (let i = 0; i < 90; i++) {
         const c = document.createElement('i');
         c.className = 'confetti';
         c.style.left = Math.random() * 100 + 'vw';
-        c.style.background = `var(${colors[i % colors.length]})`;
+        c.style.background = colors[i % colors.length];
         c.style.animationDuration = 1.8 + Math.random() * 2.2 + 's';
         c.style.animationDelay = Math.random() * .8 + 's';
         c.style.setProperty('--dx', (Math.random() * 30 - 15) + 'vw');
@@ -381,7 +250,7 @@
     setTimeout(() => document.body.classList.remove('party'), 5000);
   }
 
-  // ---- 8. le terminal caché (touche «\u00a0:\u00a0» ou «\u00a0`\u00a0», ou 5 tapes sur le pied de page)
+  // ---- 7. le terminal caché (touche «\u00a0:\u00a0» ou «\u00a0`\u00a0», ou 5 tapes sur le pied de page)
   const term = $('term'), out = $('term-out'), input = $('term-in');
   const history = [];
   let hpos = 0;
@@ -466,8 +335,8 @@
     if (taps >= 5) { taps = 0; openTerm(); }
   });
 
-  // ---- 9. pour celles et ceux qui ouvrent la console
-  console.log('%c404', 'font: 700 48px Fredoka, sans-serif; color: #111; background: #FFD84D; padding: 4px 16px; border: 4px solid #111; border-radius: 12px');
+  // ---- 8. pour celles et ceux qui ouvrent la console
+  console.log('%c404', 'font: 800 48px Onest, sans-serif; color: #16213F; background: #FFD84D; padding: 4px 16px');
   console.log('Tu fouilles ? Bonne idée. Indices : tape «\u00a0:\u00a0» sur la page, ou ↑ ↑ ↓ ↓ ← → ← → B A. Sur mobile, tape cinq fois sur le pied de page.');
 })();
   </script>

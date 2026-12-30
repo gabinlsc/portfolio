@@ -15,7 +15,7 @@ Sites statiques de [glsc.fr](https://glsc.fr), dans un style néo-brutaliste car
 
 Fichiers communs copiés dans chaque racine : `assets/_glsc/` (polices, icônes, CSS et JS des pages), `errors/404.html`, `seo/<site>/robots.txt` et `sitemap.xml`.
 
-La page 404 (`errors/404.html`) sert à tous les sites : copiée dans chaque racine statique, et dans `/var/www/glsc-errors/` pour les jeux, l'admin et les liens courts (`deploy/nginx/glsc-404.inc`). Elle s'adapte au site et à l'adresse demandée, et cache quelques secrets (code Konami, terminal avec « : », chiffres à casser…). Elle est autonome : après l'avoir modifiée, `npm run build:404` recalcule les empreintes de sa CSP.
+La page 404 (`errors/404.html`) sert à tous les sites : copiée dans chaque racine statique, et dans `/var/www/glsc-errors/` pour les jeux, l'admin et les liens courts (`deploy/nginx/glsc-404.inc`). C'est une affiche « page perdue » : les languettes à arracher sont les liens, le chat invente des excuses. Elle s'adapte au site et à l'adresse demandée, et cache quelques secrets (code Konami, terminal avec « : »). `errors/panne.html` s'affiche quand un jeu redémarre (`deploy/nginx/glsc-panne.inc`), et `errors/gst.glsc.fr.html` est la 404 propre à gst.glsc.fr. Après une modification, `npm run build:404` recalcule les empreintes de leur CSP.
 Aucune ressource externe : tout est servi depuis le VPS.
 
 La page Projets affiche l'activité GitHub de chaque dépôt (dernier commit, langages, commits sur 30 jours) : la sonde de l'admin écrit `/var/www/share.glsc.fr/github.json` toutes les 15 minutes, sans jeton, en ne redemandant le détail d'un dépôt qu'après un nouveau push.

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Servie avec les erreurs 502, 503 et 504 des jeux (deploy/nginx/glsc-panne.inc). npm run build:404 recalcule la CSP. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'sha256-nJEu/t+TDvjhgp3QudmQu6cgO/V9XEyc9n4MvhLy9Q4='; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="refresh" content="8" />
+  <title>Le jeu redémarre · GLSC.fr</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#DCE5EF" />
+  <style>
+    @font-face { font-family: 'Onest'; font-weight: 100 900; font-display: swap; src: url(/_glsc/fonts/onest-latin-variable.woff2) format('woff2'); }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 28px 16px; background: #DCE5EF; color: #16213F; font: 400 18px/1.45 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    main { width: 100%; max-width: 640px; }
+    svg { display: block; width: 104px; margin-left: clamp(20px, 5vw, 40px); }
+    .yeux { display: none; }
+    div { padding: clamp(24px, 5vw, 40px); border-radius: 6px; background: #fff; }
+    h1 { margin: 0; font-size: clamp(2.1rem, 8.4vw, 3.6rem); font-weight: 800; line-height: 1.02; letter-spacing: -.035em; }
+    p { margin: 14px 0 0; }
+    a { display: inline-flex; align-items: center; min-height: 48px; margin-top: 22px; padding: 0 20px; border-radius: 6px; background: #16213F; color: #fff; font-weight: 700; text-decoration: none; }
+    a:hover { background: #2447D6; }
+    :focus-visible { outline: 3px solid #2447D6; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <svg viewBox="-150 -450 300 449" aria-hidden="true"><path d="M-120 0C-140 -150 -90 -250 0 -250C90 -250 140 -150 120 0Z M-104 -320L-96 -436L-34 -382Z M104 -320L96 -436L34 -382Z" fill="#111"/><ellipse cy="-296" rx="116" ry="98" fill="#111"/><g class="yeux"><circle cx="-48" cy="-300" r="31" fill="#FFD84D"/><circle cx="48" cy="-300" r="31" fill="#FFD84D"/><ellipse class="pupille" cx="-48" cy="-300" rx="11" ry="24" fill="#111"/><ellipse class="pupille" cx="48" cy="-300" rx="11" ry="24" fill="#111"/></g><g class="dodo" fill="none" stroke="#FFD84D" stroke-width="9" stroke-linecap="round"><path d="M-74 -298q26 18 52 0M22 -298q26 18 52 0"/></g></svg>
+    <div>
+      <h1>Le jeu redémarre</h1>
+      <p>Ça prend moins d’une minute. Cette page réessaie toute seule.</p>
+      <a href="https://games.glsc.fr">Voir les autres jeux</a>
+    </div>
+  </main>
+</body>
+</html>

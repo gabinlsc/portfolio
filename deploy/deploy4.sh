@@ -64,7 +64,7 @@ info "0/7 Téléchargement du dépôt"
 curl -fsSL "$REPO_TGZ" | tar -xz -C "$WORK"
 SRC="$(find "$WORK" -mindepth 1 -maxdepth 1 -type d | head -1)"
 for f in deploy/deploy3.sh deploy/games/compose.yml deploy/games/profiles/server.mjs deploy/games/profiles/discord.mjs deploy/games/profiles/Dockerfile deploy/studio/server.mjs deploy/studio/Dockerfile deploy/games/president.Dockerfile deploy/games/vortex.Dockerfile \
-         deploy/nginx/glsc-games.conf deploy/nginx/game-proxy.conf.tpl deploy/nginx/game-vortex.conf.tpl deploy/nginx/acme-only.conf.tpl; do
+         deploy/nginx/glsc-games.conf deploy/nginx/game-proxy.conf.tpl deploy/nginx/game-vortex.conf.tpl deploy/nginx/acme-only.conf.tpl deploy/install-404.sh; do
   [ -s "$SRC/$f" ] || die "Archive incomplète : $f manquant. Rien n'a été modifié."
 done
 ok "archive complète"
@@ -272,6 +272,7 @@ fi
 # ---------------------------------------------------------------- 5. nginx commun
 info "5/7 nginx : réglages communs des jeux"
 install -d -m 755 "$ACME_ROOT"
+bash "$SRC/deploy/install-404.sh" "$SRC"   # pages d'erreur incluses par les vhosts des jeux
 COMMON="$NGX/conf.d/glsc-games.conf"
 had_common=0; [ -f "$COMMON" ] && { cp -a "$COMMON" "$WORK/common.before"; had_common=1; save "$COMMON"; }
 install -m 644 "$SRC/deploy/nginx/glsc-games.conf" "$COMMON"
