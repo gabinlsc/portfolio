@@ -9,6 +9,7 @@ Sites statiques de [glsc.fr](https://glsc.fr), dans un style néo-brutaliste car
 | `projets/` | [share.glsc.fr](https://share.glsc.fr) — Projets | `/var/www/share.glsc.fr/` |
 | `games/` | [games.glsc.fr](https://games.glsc.fr) — Salle de jeux | `/var/www/games.glsc.fr/` |
 | `old/` | [old.glsc.fr](https://old.glsc.fr) — Archives | `/var/www/old.glsc.fr/` |
+| `3d/` | [3d.glsc.fr](https://3d.glsc.fr) — le quartier en 3D, où l'on se promène | `/var/www/3d.glsc.fr/` |
 | `status/` | [status.glsc.fr](https://status.glsc.fr) — Statut des services | `/var/www/status.glsc.fr/` |
 | `deploy/games/` | [plus4](https://plus4.glsc.fr), [president](https://president.glsc.fr), [petitbac](https://petitbac.glsc.fr), [vortex](https://vortex.glsc.fr).glsc.fr — jeux en ligne (uno.glsc.fr redirige vers plus4) | `/opt/glsc-games/` (Docker) |
 | `admin/` | [admin.glsc.fr](https://admin.glsc.fr) — espace privé (le lien « Espace pro » en bas du Hub mène à [pro.glsc.fr](https://pro.glsc.fr), le portail du dépôt `gabinlsc/pro`), [click.glsc.fr](https://click.glsc.fr) — liens courts, et [gst.glsc.fr](https://gst.glsc.fr) — admin pro (StudioGLSC) (devis, factures, compta, demandes clients ; identifiants à part) | `/var/www/admin.glsc.fr/`, `/opt/glsc-admin/` |
@@ -110,6 +111,13 @@ Une fois deploy5 lancé une première fois, chaque push sur `main` met le serveu
 - Les études de cas : textes et gabarit dans `tools/build-etudes.mjs`, puis `node tools/build-etudes.mjs`. deploy2 installe tout ce qui se trouve dans `projets/etudes/`.
 - Après avoir ajouté une icône (`<i data-lucide="nom">`), lancer `npm run build:icons`.
 - `npm run build` redessine le quartier, puis refait les icônes et la 404.
+
+## 3d.glsc.fr
+
+- Le quartier de l'accueil, en 3D (three.js) : on marche, on saute, le chat suit après une caresse, chaque porte mène à son site, et sept sardines sont cachées.
+- Sources dans `3d/src/` : `ville.js` (le décor, aux coordonnées du plan), `salle.js` (l'intérieur de la salle de jeux), `etres.js` (visiteur, chat, voitures, pigeons, ballon), `main.js` (commandes, caméra, portes). Après une modification : `npm install`, puis `npm run build:3d`, qui refait `3d/monde.js`.
+- `deploy/deploy-3d.sh` pose le site, lancé par deploy3. Il faut un enregistrement DNS A pour 3d.glsc.fr ; tant qu'il manque, seul ce site est en attente.
+- `https://3d.glsc.fr/#essai` expose `window.quartier` dans la console, pour les vérifications.
 
 ## status.glsc.fr
 

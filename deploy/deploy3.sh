@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# deploy3 — tout ce que fait deploy2, plus status.glsc.fr (page de statut + sonde chaque minute).
+# deploy3 — tout ce que fait deploy2, plus status.glsc.fr (page de statut + sonde chaque minute) et 3d.glsc.fr (deploy-3d.sh).
 #
 # Usage (en root sur le VPS) :
 #   curl -fsSL https://raw.githubusercontent.com/gabinlsc/portfolio/main/deploy/deploy3.sh | bash
@@ -53,7 +53,7 @@ else
   SRC="$(find "$WORK" -mindepth 1 -maxdepth 1 -type d | head -1)"
   export GLSC_SRC="$SRC"
 fi
-for f in deploy/deploy2.sh status/index.html status/targets.json status/collector/glsc_status.py \
+for f in deploy/deploy2.sh deploy/deploy-3d.sh status/index.html status/targets.json status/collector/glsc_status.py \
          status/systemd/glsc-status.service status/systemd/glsc-status.timer \
          deploy/nginx/status.glsc.fr.conf deploy/nginx/status.glsc.fr.http.conf \
          assets/_glsc/status.js assets/_glsc/favicon.ico assets/_glsc/apple-touch-icon.png errors/404.html seo/status.glsc.fr/robots.txt; do
@@ -180,6 +180,10 @@ for s in d["services"]:
 PY
 fi
 systemctl is-active --quiet glsc-status.timer && ok "glsc-status.timer actif" || warn "glsc-status.timer inactif"
+
+# ---------------------------------------------------------------- quartier en 3D
+# À part et sans bloquer : un souci sur 3d.glsc.fr ne doit pas faire échouer le déploiement des autres sites.
+bash "$SRC/deploy/deploy-3d.sh" || warn "3d.glsc.fr n'a pas pu être mis à jour (voir au-dessus), les autres sites ne sont pas touchés."
 
 info "Terminé. Sauvegardes : $BACKUP"
 echo "  Alertes Discord (optionnel) : echo 'URL_DU_WEBHOOK' > $ETC/discord-webhook puis relance deploy3."

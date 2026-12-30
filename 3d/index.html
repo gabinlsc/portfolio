@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Le quartier en 3D · GLSC.fr</title>
+  <meta name="description" content="Le quartier de Gabin, en 3D : promène-toi, suis le chat, tape dans le ballon et pousse la porte de la salle de jeux." />
+  <link rel="canonical" href="https://3d.glsc.fr/" />
+  <meta property="og:title" content="Le quartier de Gabin, en 3D" />
+  <meta property="og:description" content="Promène-toi, suis le chat, tape dans le ballon et pousse la porte de la salle de jeux." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://3d.glsc.fr/" />
+  <meta property="og:image" content="https://3d.glsc.fr/og.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#9CC9EC" />
+  <link rel="icon" href="/_glsc/favicon.svg?v=2" type="image/svg+xml" />
+  <link rel="stylesheet" href="monde.css" />
+</head>
+<body>
+  <canvas id="monde" aria-label="Le quartier en 3D" tabindex="0"></canvas>
+
+  <header class="haut">
+    <h1>Le quartier de Gabin</h1>
+    <details class="aller">
+      <summary>Raccourcis</summary>
+      <ul>
+        <li><a href="https://studio.glsc.fr">StudioGLSC</a></li>
+        <li><a href="https://games.glsc.fr">Salle de jeux</a></li>
+        <li><a href="https://share.glsc.fr">Projets</a></li>
+        <li><a href="https://cv.glsc.fr">CV</a></li>
+        <li><a href="https://old.glsc.fr">Archives</a></li>
+        <li><a href="https://glsc.fr">Le plan du quartier</a></li>
+      </ul>
+    </details>
+  </header>
+
+  <div class="reglages">
+    <button id="heure" type="button" title="Changer l’heure">Nuit</button>
+    <button id="tenue" type="button" title="Changer de tenue">Tenue</button>
+  </div>
+
+  <p id="sardines" class="sardines" hidden></p>
+  <p id="bulle" class="bulle" role="status" hidden></p>
+  <p id="aide" class="aide"></p>
+  <a id="action" class="action" href="#" hidden></a>
+  <button id="saut" class="saut" type="button">Sauter</button>
+  <div id="manche" class="manche" hidden><i></i></div>
+  <div id="voile" class="voile"></div>
+
+  <div id="secours" class="secours" hidden>
+    <p>Ton navigateur n’affiche pas la 3D. Le quartier se visite aussi à plat.</p>
+    <a href="https://glsc.fr">Voir le plan du quartier</a>
+  </div>
+  <noscript><div class="secours"><p>Le quartier en 3D a besoin de JavaScript.</p><a href="https://glsc.fr">Voir le plan du quartier</a></div></noscript>
+
+  <script src="monde.js" defer></script>
+</body>
+</html>
