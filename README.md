@@ -99,6 +99,7 @@ Une fois deploy5 lancé une première fois, chaque push sur `main` met le serveu
 
 ## Modifier les pages
 
+- L’état du serveur : `status/index.html`, `assets/_glsc/status.css` et `assets/_glsc/status.js` (augmenter leur `?v=` quand ils changent). Les disjoncteurs viennent de `status.json` : ajouter un service dans `status/targets.json` suffit.
 - La salle de jeux : une borne par jeu dans `games/index.html` (`data-jeu` = la clé du jeu dans `leaderboard.json`), images d’écran dans `assets/_glsc/salle/` et `assets/_glsc/quartier/` (344 × 280). Les styles communs à l’accueil, au profil et aux nouveautés sont dans `assets/_glsc/salle.css` (augmenter son `?v=` dans les trois pages quand il change).
 - Les Archives : tout est dans `old/index.html`, un `<li>` par objet du grenier. Un projet en panne est un `<div class="piece drap">` sans lien, avec un objet sous un drap ; un projet réparé redevient un `<a class="piece">`. Le chat est dans `assets/_glsc/old.js` (augmenter son `?v=` quand il change).
 - Le Hub : textes et liens dans `index.html`, styles dans `assets/_glsc/hub.css` (écrits à la main). Quand un de ces fichiers change, augmenter le `?v=` dans `index.html` pour passer outre le cache des navigateurs.
