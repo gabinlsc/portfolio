@@ -3,8 +3,8 @@
 // Chargé dans le <head> pour couvrir la page dès la première image au retour. Sans lui, les bornes sont de simples liens.
 (function () {
   'use strict';
-  // Couleur de fond de chaque jeu (celle de sa première image) : à changer ici si le jeu en change.
-  var FONDS = { plus4: '#22325F', president: '#6B1E2C', petitbac: '#D8A56C', vortex: '#12393C', conquest: '#5B3524', casino: '#2C1B2E', stellar: '#86C2B8' };
+  // Ce que montre chaque jeu pendant qu'il démarre (son <body> avant le script) : à changer ici si le jeu en change.
+  var FONDS = { plus4: '#F1EFE6', president: '#1D4A4E', petitbac: '#D8A56C', vortex: '#12393C', conquest: '#5B3524', casino: '#2C1B2E', stellar: '#86C2B8' };
   var DUREE = 900, ZOOM = 620;                       // ms ; le jeu est demandé dès que l'écran remplit la page
   var racine = document.documentElement;
   var calme = window.matchMedia('(prefers-reduced-motion: reduce)');
