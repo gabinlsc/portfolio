@@ -1,0 +1,40 @@
+/* 3d.glsc.fr/table : la maquette du quartier, à poser devant soi. */
+@font-face { font-family: Onest; src: url("/_glsc/fonts/onest-latin-variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --marine: #16213F; --ciel: #CFE6F5; --bleu: #2447D6; }
+*, *::before, *::after { box-sizing: border-box; }
+html { height: 100%; background: var(--ciel); }
+body { margin: 0; min-height: 100%; color: var(--marine); font: 400 18px/1.45 Onest, system-ui, sans-serif; }
+[hidden] { display: none !important; }
+h1, p { margin: 0; }
+a, button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--bleu); outline-offset: 3px; }
+
+main { display: grid; grid-template-columns: minmax(330px, 440px) 1fr; min-height: 100vh; min-height: 100svh; }
+.cote { grid-area: 1 / 1; display: grid; align-content: center; justify-items: start; gap: 26px; padding: 48px 0 48px clamp(24px, 5vw, 84px); }
+#maquette { grid-area: 1 / 2; position: sticky; top: 0; width: 100%; height: 100vh; min-height: 420px; display: block; cursor: grab; touch-action: pan-y; opacity: 0; transition: opacity .6s; outline-offset: -8px; }
+#maquette:active { cursor: grabbing; }
+.prete #maquette { opacity: 1; }
+
+h1 { font-size: clamp(2.3rem, 4.4vw, 3.9rem); font-weight: 800; line-height: 1; letter-spacing: -.045em; text-wrap: balance; }
+.intro { max-width: 24em; font-size: 1.15rem; }
+.scanner { display: flex; align-items: center; gap: 20px; }
+.scanner img { flex: none; padding: 22px; border-radius: 10px; background: #FFF; }
+.scanner p, .petit { font-size: 1rem; line-height: 1.4; }
+.scanner strong { display: block; font-size: 1.15rem; line-height: 1.2; margin-bottom: 6px; }
+.poser { min-height: 64px; padding: 0 32px; border: 0; border-radius: 10px; background: var(--marine); color: #FFF; font-size: 1.3rem; font-weight: 700; cursor: pointer; }
+.poser:hover, .poser:active { background: var(--bleu); }
+.suite { display: flex; flex-wrap: wrap; gap: 6px 24px; }
+.suite a { padding: 10px 0; font-weight: 700; text-underline-offset: .25em; text-decoration-thickness: 2px; }
+.suite a:hover { color: var(--bleu); }
+.ancre { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+
+@media (max-width: 860px), (max-aspect-ratio: 1/1) {
+  main { grid-template-columns: 1fr; grid-template-rows: minmax(300px, 1fr) auto; }
+  #maquette { grid-area: 1 / 1; position: static; height: 100%; min-height: 300px; }
+  .cote { grid-area: 2 / 1; gap: 16px; padding: 0 22px max(22px, env(safe-area-inset-bottom)); }
+  h1 { font-size: clamp(2.1rem, 10vw, 3.4rem); }
+  .intro { font-size: 1.05rem; }
+  .poser { width: 100%; }
+  .scanner img { width: 150px; height: 150px; padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { #maquette { transition: none; } }

@@ -37,6 +37,9 @@ summary h2 { font-size: 1.4rem; font-weight: 700; line-height: 1.2; letter-spaci
 summary svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
 summary:hover { color: var(--bleu); }
 details[open] summary svg { transform: rotate(180deg); }
+.surtable { margin: 10px 20px 0; }
+.surtable a { display: inline-block; padding: 11px 0; font-weight: 700; text-underline-offset: .25em; text-decoration-thickness: 2px; }
+.surtable a:hover { color: var(--bleu); }
 .btn { display: inline-flex; align-items: center; min-height: 48px; margin-top: 14px; padding: 0 20px; border-radius: 6px; background: var(--marine); color: var(--blanc); font-weight: 700; font-size: 1.05rem; text-decoration: none; }
 .btn:hover { background: var(--bleu); color: var(--blanc); }
 

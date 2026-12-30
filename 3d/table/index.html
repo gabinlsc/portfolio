@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Le quartier sur ta table · GLSC.fr</title>
+  <meta name="description" content="Pose le quartier de Gabin sur ta table, en 3D, avec l’appareil photo de ton téléphone. Rien à installer." />
+  <link rel="canonical" href="https://3d.glsc.fr/table/" />
+  <meta property="og:title" content="Le quartier de Gabin, sur ta table" />
+  <meta property="og:description" content="Pose-le devant toi, en 3D, avec l’appareil photo de ton téléphone. Rien à installer." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://3d.glsc.fr/table/" />
+  <meta property="og:image" content="https://3d.glsc.fr/table/og.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#CFE6F5" />
+  <link rel="icon" href="/_glsc/favicon.svg?v=2" type="image/svg+xml" />
+  <link rel="preload" href="/_glsc/fonts/onest-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="table.css" />
+</head>
+<body>
+  <main>
+    <canvas id="maquette" tabindex="0" role="img" aria-label="La maquette du quartier, posée sur une table. Les flèches gauche et droite la font tourner."></canvas>
+    <div class="cote">
+      <h1>Le quartier sur ta table</h1>
+      <p class="intro">Une maquette de 42 cm, à poser devant toi avec l’appareil photo de ton téléphone.</p>
+
+      <div id="scanner" class="scanner">
+        <img src="qr.svg" width="192" height="192" alt="QR code vers 3d.glsc.fr/table" />
+        <p><strong>Scanne avec ton téléphone</strong>iPhone ou Android, rien à installer.</p>
+      </div>
+      <button id="poser" class="poser" type="button" hidden>Poser sur ma table</button>
+      <p id="conseil" class="petit" hidden>Vise une table bien éclairée, puis tourne autour.</p>
+      <p id="refus" class="petit" role="status" hidden></p>
+
+      <p class="suite"><a href="https://3d.glsc.fr/">S’y promener à pied</a> <a href="https://cv.glsc.fr/">Voir le CV de Gabin</a></p>
+    </div>
+  </main>
+  <script src="table.js" defer></script>
+</body>
+</html>
