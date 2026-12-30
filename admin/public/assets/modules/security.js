@@ -14,7 +14,7 @@ export async function render(root) {
       h('div', { class: 'kpi-card c-peach' }, h('b', {}, num(s.ssh.fails_7d)), h('span', {}, 'échecs SSH (7 j)')),
       h('div', { class: 'kpi-card c-lilac' }, h('b', {}, num(s.scans.count_7d)), h('span', {}, 'requêtes de scanners (7 j)')),
       h('div', { class: 'kpi-card c-mint' }, h('b', {}, s.fail2ban ? num(s.fail2ban.reduce((a, j) => a + j.banned.length, 0)) : '—'), h('span', {}, 'IP bannies (fail2ban)'))),
-    !s.fail2ban ? h('p', { class: 'alert alert-warn' }, 'fail2ban n’est pas installé : deploy5 propose de l’installer pour bannir automatiquement les IP qui insistent sur SSH.') : null,
+    !s.fail2ban ? h('p', { class: 'alert alert-warn' }, 'fail2ban n’est pas installé : deploy5 propose de l’installer pour bannir automatiquement les IP qui insistent sur SSH.') : '',
     h('div', { class: 'grid grid-2' },
       card('IP qui insistent sur SSH (7 j)', ipList(s.ssh.top_ips)),
       card('Comptes essayés', bars(s.ssh.users.map((u) => ({ label: u.user || '?', value: u.n })), { color: 'peach', empty: 'Aucune tentative.' })),

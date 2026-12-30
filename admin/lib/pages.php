@@ -34,7 +34,7 @@ function page_head(string $title, bool $csrf = false): void
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="theme-color" content="<?= $gst ? '#0a0a0a' : '#FFFDF0' ?>" />
+  <meta name="theme-color" content="<?= $gst ? '#0a0a0a' : '#DCE5EF' ?>" />
   <meta name="glsc-instance" content="<?= $gst ? 'gst' : 'admin' ?>" />
 <?php if ($csrf): ?>
   <meta name="csrf-token" content="<?= e(csrf_token()) ?>" />
@@ -44,7 +44,7 @@ function page_head(string $title, bool $csrf = false): void
 <?php if ($gst): ?>
   <link rel="stylesheet" href="<?= asset('/assets/gst.css') ?>" />
 <?php else: ?>
-  <link rel="stylesheet" href="<?= asset('/_glsc/fonts.css') ?>" />
+  <link rel="preload" href="/_glsc/fonts/onest-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="<?= asset('/assets/admin.css') ?>" />
 <?php endif; ?>
 </head>
@@ -63,20 +63,34 @@ function page_app(): void
 <?php
 }
 
+/** La porte de la loge, avec le chat derrière la vitre (page de connexion de l'admin). */
+function loge_porte(): string
+{
+    return '<svg class="porte" viewBox="0 0 270 452" aria-hidden="true">'
+        . '<path fill="#EEF1EC" d="M0 0h270v452H0z"/><path fill="#16213F" d="M16 16h238v436H16z"/>'
+        . '<path fill="#FFE6A8" d="M40 40h190v176H40z"/><path fill="#8E3A27" d="M40 176h190v40H40z"/>'
+        . '<g transform="translate(142 177) scale(.27)"><path d="M-90-30C-190-20-240-120-190-190" fill="none" stroke="#111" stroke-width="34" stroke-linecap="round"/><path fill="#111" d="M-120 0C-140-150-90-250 0-250C90-250 140-150 120 0Z M-104-320L-96-436L-34-382Z M104-320L96-436L34-382Z"/><ellipse cy="-296" rx="116" ry="98" fill="#111"/><g fill="#FFD84D"><circle cx="-48" cy="-300" r="34"/><circle cx="48" cy="-300" r="34"/></g><g fill="#111"><ellipse cx="-40" cy="-300" rx="9" ry="28"/><ellipse cx="56" cy="-300" rx="9" ry="28"/></g></g>'
+        . '<path fill="#22305A" d="M40 244h190v172H40z"/><path fill="#F0B429" d="M98 268h74v12H98z"/><circle cx="222" cy="232" r="9" fill="#F0B429"/></svg>';
+}
+
 function page_login(): void
 {
     $configured = auth_config() !== null;
     page_head('Connexion · ' . site_name(), true);
     $gst = is_gst();
     ?>
+<?php if ($gst): ?>
 <body class="login-page">
   <main class="login-card">
-<?php if ($gst): ?>
     <img class="logo-img" src="/assets/gst-logo-sombre.svg" alt="StudioGLSC" />
+    <h1>Admin pro</h1>
 <?php else: ?>
-    <div class="login-logo" aria-hidden="true">G</div>
+<body class="page-loge">
+  <main class="loge">
+    <?= loge_porte() ?>
+    <div class="interphone">
+    <h1>La loge</h1>
 <?php endif; ?>
-    <h1><?= $gst ? 'Admin pro' : 'Espace privé' ?></h1>
     <?php if (!$configured): ?>
       <p class="login-help"><?= $gst ? 'L’admin pro n’est pas encore configurée' : 'L’admin n’est pas encore configurée' ?>. Sur le serveur, lance :</p>
       <pre class="code"><?= $gst ? 'glsc-admin-setup --gst' : 'glsc-admin-setup' ?></pre>
@@ -92,7 +106,10 @@ function page_login(): void
         <button class="btn btn-primary" type="submit">Se connecter</button>
       </form>
     <?php endif; ?>
-    <p class="login-foot"><?= $gst ? '<a href="https://studio.glsc.fr">← studio.glsc.fr</a>' : '<a href="https://glsc.fr">← glsc.fr</a>' ?></p>
+    <p class="login-foot"><?= $gst ? '<a href="https://studio.glsc.fr">← studio.glsc.fr</a>' : '<a href="https://glsc.fr">Retour au quartier</a>' ?></p>
+<?php if (!$gst): ?>
+    </div>
+<?php endif; ?>
   </main>
   <script src="<?= asset('/assets/login.js') ?>"></script>
 </body>
