@@ -10,7 +10,9 @@ DOMAIN="${GLSC_PRO_DOMAIN:-pro.glsc.fr}"
 EMAIL="${GLSC_PRO_EMAIL:-pro@glsc.fr}"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 echo "▸ Téléchargement de gabinlsc/pro@main"
-curl -fsSL --retry 3 --max-time 120 "https://codeload.github.com/gabinlsc/pro/tar.gz/refs/heads/main" | tar -xz -C "$TMP"
+# numéro du dernier commit d'abord : l'archive de « main » peut avoir une version de retard
+SHA="$(GIT_TERMINAL_PROMPT=0 timeout 20 git ls-remote https://github.com/gabinlsc/pro.git refs/heads/main 2>/dev/null | cut -f1 || true)"
+curl -fsSL --retry 3 --max-time 120 "https://codeload.github.com/gabinlsc/pro/tar.gz/${SHA:-refs/heads/main}" | tar -xz -C "$TMP"
 SRC="$(find "$TMP" -mindepth 1 -maxdepth 1 -type d | head -1)"
 [ -s "$SRC/deploy.sh" ] || { echo "✗ deploy.sh introuvable dans le dépôt pro" >&2; exit 1; }
 PRO_SRC="$SRC" exec bash "$SRC/deploy.sh" --domain "$DOMAIN" --email "$EMAIL"

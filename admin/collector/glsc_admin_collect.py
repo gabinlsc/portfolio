@@ -893,7 +893,7 @@ def publish_cards(fiches, root, state):
         state["cards_missing"] = True
         return 0
     state.pop("cards_missing", None)
-    return glsc_cards.publish(fiches["players"], root, os.path.join(here, "cards", "fonts"), state.setdefault("cards", {}))
+    return glsc_cards.publish(fiches["players"], root, os.path.join(here, "cards"), state.setdefault("cards", {}))
 
 
 def players_page(db, now, hidden, profiles, extras=None):
@@ -1810,6 +1810,7 @@ def backup(args):
 
 # ---------------------------------------------------------------- déploiement automatique
 REPO_TGZ = os.environ.get("GLSC_DEPLOY_TGZ", "https://codeload.github.com/gabinlsc/portfolio/tar.gz/refs/heads/main")  # surchargé par les tests
+REPO_GIT = "https://github.com/gabinlsc/portfolio.git"
 DEPLOY_PLANS = {  # cible → scripts du dépôt portfolio à lancer, avec leurs variables d'environnement
     "portfolio": [("deploy/deploy3.sh", {}), ("deploy/deploy5.sh", {"GLSC_ONLY_ADMIN": "1"})],
     "portfolio-full": [("deploy/deploy5.sh", {})],
@@ -1878,8 +1879,28 @@ def fetch_source(work, url, name):
 
 
 def tgz_url(sha):
-    """Archive d'un commit précis (retour arrière) ; les tests, qui fixent l'archive, la gardent telle quelle."""
-    return REPO_TGZ.replace("refs/heads/main", sha) if "refs/heads/main" in REPO_TGZ else REPO_TGZ
+    """Archive d'un commit précis ; les tests, qui fixent l'archive, la gardent telle quelle."""
+    return REPO_TGZ.replace("refs/heads/main", sha or "refs/heads/main")
+
+
+def latest_commit(pushed=""):
+    """Dernier commit de main du portfolio, "" si inconnu. L'archive de « main » peut avoir une version de retard juste après un push,
+    pas git. `pushed` : commit annoncé par le webhook ; s'il n'est pas encore en tête, on redemande une fois."""
+    if "refs/heads/main" not in REPO_TGZ:
+        return ""
+    head = ""
+    for attempt in range(2):
+        if attempt:
+            time.sleep(5)
+        try:
+            out = subprocess.run(["git", "ls-remote", REPO_GIT, "refs/heads/main"], capture_output=True, text=True, timeout=20,
+                                 env={**os.environ, "GIT_TERMINAL_PROMPT": "0"}).stdout.split()
+        except (OSError, subprocess.SubprocessError):
+            out = []
+        head = out[0] if out and re.fullmatch(r"[0-9a-f]{40}", out[0]) else head
+        if head and pushed in ("", head):
+            break
+    return head or pushed
 
 
 def deploy_verify():
@@ -1939,8 +1960,11 @@ def deploy_run(args, target, info, runs, gid, hook, alert_on):
         try:
             note(f"== {time.strftime('%d/%m/%Y %H:%M:%S')} · déploiement « {target} »" + (f" · {info['sha'][:7]} {info['message']}" if info.get("sha") else ""))
             note("== téléchargement du dépôt portfolio")
-            src, commit = fetch_source(work, REPO_TGZ, "src")
+            portfolio_target = target in ("portfolio", "portfolio-full")
+            wanted = latest_commit(info.get("sha", "") if portfolio_target else "")  # pour un jeu, pro ou compta, le sha est celui de leur dépôt
+            src, commit = fetch_source(work, tgz_url(wanted), "src")
             entry["commit"] = commit
+            note(f"== version {commit[:7] or 'inconnue'}")
             env = {"PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", "HOME": "/root", "LANG": "C.UTF-8",
                    "TERM": "dumb", "GLSC_AUTO_DEPLOY": "1"}
 
@@ -1950,7 +1974,7 @@ def deploy_run(args, target, info, runs, gid, hook, alert_on):
                     entry["step"] = os.path.basename(script) + "".join(f" {k}={v}" for k, v in extra.items())
                     deploy_publish(args, runs, gid)
                     note(f"\n== {entry['step']}")
-                    proc = subprocess.Popen(["bash", os.path.join(src_dir, script)], cwd=work, env={**env, **extra}, stdin=subprocess.DEVNULL,
+                    proc = subprocess.Popen(["bash", os.path.join(src_dir, script)], cwd=work, env={**env, "GLSC_SRC": src_dir, **extra}, stdin=subprocess.DEVNULL,
                                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", start_new_session=True)
                     watchdog = threading.Timer(DEPLOY_STEP_TIMEOUT, lambda p=proc: os.killpg(p.pid, 9))  # script bloqué : on coupe tout
                     watchdog.start()
@@ -1968,7 +1992,6 @@ def deploy_run(args, target, info, runs, gid, hook, alert_on):
                         break
                 return last
 
-            portfolio_target = target in ("portfolio", "portfolio-full")
             good = last_good_commit(runs[1:])  # dernière version qui a marché, avant ce déploiement
             code = run_plan(src)
             if code == ROLLBACK_CODE and not portfolio_target:

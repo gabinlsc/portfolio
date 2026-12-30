@@ -48,18 +48,22 @@ save() {
 
 # ---------------------------------------------------------------- 0. téléchargement
 info "0/8 Téléchargement du dépôt"
+# GitHub garde parfois l'archive de « main » en retard d'une version : on demande d'abord le numéro du dernier commit, puis son archive.
+# GLSC_SRC : dépôt déjà téléchargé (par le script appelant ou le déploiement automatique), pour que tous posent la même version.
 if [ -n "${GLSC_SRC:-}" ]; then
-  SRC="$GLSC_SRC"   # tests : copie locale du dépôt au lieu de GitHub
+  SRC="$GLSC_SRC"
 else
-  curl -fsSL "$REPO_TGZ" | tar -xz -C "$WORK"
+  SHA="$(GIT_TERMINAL_PROMPT=0 timeout 20 git ls-remote https://github.com/gabinlsc/portfolio.git refs/heads/main 2>/dev/null | cut -f1 || true)"
+  curl -fsSL "${REPO_TGZ/refs\/heads\/main/${SHA:-refs/heads/main}}" | tar -xz -C "$WORK"
   SRC="$(find "$WORK" -mindepth 1 -maxdepth 1 -type d | head -1)"
+  export GLSC_SRC="$SRC"
 fi
 for f in deploy/deploy4.sh admin/lib/router.php admin/lib/click.php admin/public/index.php admin/public/assets/app.js \
          admin/public/assets/admin.css admin/public/assets/gst.css admin/public/assets/gst-app.js admin/public/assets/favicon-gst.svg admin/gst/index.php admin/bin/glsc-gst-import admin/click/index.php admin/bin/glsc-admin-setup admin/collector/glsc_admin_collect.py admin/collector/glsc_cards.py admin/bin/glsc-recap admin/bin/glsc-backup-setup \
          admin/systemd/glsc-admin-collect.service admin/systemd/glsc-admin-collect.timer admin/systemd/glsc-admin-queue.path \
          admin/systemd/glsc-admin-queue.service admin/systemd/glsc-deploy.path admin/systemd/glsc-deploy.service admin/systemd/glsc-backup.service admin/systemd/glsc-backup.timer admin/systemd/glsc-gst-sync.service admin/systemd/glsc-gst-sync.timer admin/bin/glsc-gst-sync deploy/nginx/glsc-log.conf deploy/nginx/glsc-admin-php.inc.tpl \
          deploy/nginx/admin.glsc.fr.conf.tpl deploy/nginx/click.glsc.fr.conf.tpl deploy/nginx/gst.glsc.fr.conf.tpl deploy/nginx/acme-only.conf.tpl assets/_glsc/fonts.css \
-         deploy/install-404.sh deploy/nginx/glsc-404.inc errors/404.html deploy/games/cards/fonts/fredoka-latin-700-normal.ttf; do
+         deploy/install-404.sh deploy/nginx/glsc-404.inc errors/404.html deploy/games/cards/fonts/onest-latin-800-normal.ttf deploy/games/cards/fonds/uno.png; do
   [ -s "$SRC/$f" ] || die "Archive incomplète : $f manquant. Rien n'a été modifié."
 done
 ok "archive complète"
@@ -105,10 +109,11 @@ save "$OPT"
 rm -rf "${OPT:?}/lib.new"; cp -r "$SRC/admin/lib" "$OPT/lib.new"
 find "$OPT/lib.new" -type d -exec chmod 755 {} + ; find "$OPT/lib.new" -type f -exec chmod 644 {} +
 rm -rf "${OPT:?}/lib.old"; mv "$OPT/lib" "$OPT/lib.old"; mv "$OPT/lib.new" "$OPT/lib"; rm -rf "${OPT:?}/lib.old"
+install -d -m 755 "$OPT/cards/fonts" "$OPT/cards/fonds"   # avant le code qui s'en sert : la sonde tourne chaque minute
+install -m 644 "$SRC"/deploy/games/cards/fonts/*.ttf "$OPT/cards/fonts/"
+install -m 644 "$SRC"/deploy/games/cards/fonds/*.png "$OPT/cards/fonds/"
 install -m 755 "$SRC/admin/collector/glsc_admin_collect.py" "$OPT/glsc_admin_collect.py"
 install -m 644 "$SRC/admin/collector/glsc_cards.py" "$OPT/glsc_cards.py"
-install -d -m 755 "$OPT/cards/fonts"
-install -m 644 "$SRC"/deploy/games/cards/fonts/*.ttf "$OPT/cards/fonts/"
 install -m 755 "$SRC/admin/bin/glsc-admin-setup" /usr/local/sbin/glsc-admin-setup
 install -m 755 "$SRC/admin/bin/glsc-gst-import" /usr/local/sbin/glsc-gst-import   # copie unique des devis/factures de l'admin vers gst
 install -m 755 "$SRC/admin/bin/glsc-gst-sync" /usr/local/sbin/glsc-gst-sync   # contacts de pro@glsc.fr et d'Instagram vers gst
