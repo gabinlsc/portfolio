@@ -99,6 +99,7 @@ Une fois deploy5 lancé une première fois, chaque push sur `main` met le serveu
 
 ## Modifier les pages
 
+- Les Archives : tout est dans `old/index.html`, un `<li>` par objet du grenier. Un projet en panne est un `<div class="piece drap">` sans lien, avec un objet sous un drap ; un projet réparé redevient un `<a class="piece">`. Le chat est dans `assets/_glsc/old.js` (augmenter son `?v=` quand il change).
 - Le Hub : textes et liens dans `index.html`, styles dans `assets/_glsc/hub.css` (écrits à la main). Quand un de ces fichiers change, augmenter le `?v=` dans `index.html` pour passer outre le cache des navigateurs.
 - Le dessin du quartier est généré : modifier `tools/build-quartier.py` (Python 3, sans dépendance), puis `npm run build:quartier`. Le logo vient de `branding/studioglsc-logo.svg`, à ne pas retoucher.
 - L'image de partage `og.png` reprend ce dessin : `npm run build:og` (demande Playwright et son Chromium).
