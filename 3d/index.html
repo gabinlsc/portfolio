@@ -53,8 +53,13 @@
     <p>Ton navigateur n’affiche pas la 3D. Le quartier se visite aussi à plat.</p>
     <a href="https://glsc.fr">Voir le plan du quartier</a>
   </div>
+  <div id="coupure" class="secours" hidden>
+    <p>La connexion a coupé avant l’arrivée du quartier.</p>
+    <a href="">Réessayer</a>
+    <a href="https://glsc.fr">Voir le plan du quartier</a>
+  </div>
   <noscript><div class="secours"><p>Le quartier en 3D a besoin de JavaScript.</p><a href="https://glsc.fr">Voir le plan du quartier</a></div></noscript>
 
-  <script src="monde.js" defer></script>
+  <script src="monde.js" defer onerror="document.getElementById('coupure').hidden = false"></script>
 </body>
 </html>
