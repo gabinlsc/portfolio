@@ -132,6 +132,89 @@
     plan.style.transform = '';
   });
 
+  // ---------- Remonter le temps : les bâtiments rentrent sous terre et en ressortent (data-des : tools/build-quartier.py) ----------
+  var ETAPES = [
+    ['Avant déc. 2025', 'Rien, à part Gabin et une idée.'],
+    ['Déc. 2025', 'Le serveur est installé, les premiers sites arrivent.'],
+    ['Févr. 2026', 'L’atelier ouvre avec ses premiers projets.'],
+    ['Sept. 2026', 'Six projets de plus, et StudioGLSC se lance.'],
+    ['Oct. 2026', 'La salle de jeux ouvre avec quatre jeux, et le CV s’élève.'],
+    ['Nov. 2026', 'Conquest et ses 34 205 villes s’installent.'],
+    ['Déc. 2026', 'Casino et Stellar complètent la salle, et le quartier passe en 3D.']
+  ];
+  var curseur = document.getElementById('curseur'), epoque = document.getElementById('epoque');
+  var dates = Array.prototype.slice.call(plan.querySelectorAll('[data-des], [data-jusque]'));
+
+  function voyage() {
+    var t = Number(curseur.value), e = ETAPES[t];
+    if (!racine.classList.contains('voyage')) {
+      racine.classList.add('voyage', 'revenu');                        // plus d'animation d'arrivée
+      Array.prototype.slice.call(plan.querySelectorAll('[data-coupe]')).forEach(function (g) { g.setAttribute('clip-path', 'url(#' + g.dataset.coupe + ')'); });
+      void plan.getBoundingClientRect();
+    }
+    dates.forEach(function (g) {
+      if (g.dataset.jusque) return g.classList.toggle('cache', t > Number(g.dataset.jusque));
+      var absent = Number(g.dataset.des) > t;
+      g.classList.toggle('pas-encore', absent);
+      if (g.dataset.haut) g.style.transform = absent ? 'translateY(' + g.dataset.haut + 'px)' : '';
+    });
+    curseur.style.setProperty('--fait', t / 6 * 100 + '%');
+    curseur.setAttribute('aria-valuetext', e[0]);
+    epoque.textContent = '';
+    var quand = document.createElement('b');
+    quand.textContent = e[0];
+    epoque.append(quand, ' : ' + e[1].charAt(0).toLowerCase() + e[1].slice(1));
+  }
+  document.getElementById('temps').hidden = false;
+  curseur.value = 6;
+  curseur.setAttribute('aria-valuetext', ETAPES[6][0]);
+  curseur.addEventListener('input', voyage);
+
+  // ---------- Sous le quartier : état et mesures du vrai serveur, écrits chaque minute par la sonde de status.glsc.fr ----------
+  var dessous = document.querySelector('.dessous'), lu = document.getElementById('lu');
+  var machines = Array.prototype.slice.call(dessous.querySelectorAll('.machine')), services = {}, demande = false;
+
+  function mesures(d) {
+    var liste = d.services || [], bons = 0, s = d.server || {}, dl = document.getElementById('chiffres');
+    liste.forEach(function (x) { services[x.id] = x; if (x.state === 'up') bons++; });
+    machines.forEach(function (m) {
+      var x = services[m.dataset.service];
+      m.classList.toggle('vivant', !!x && x.state === 'up');
+      m.classList.toggle('panne', !!x && x.state !== 'up');
+    });
+    document.getElementById('bilan').textContent = bons === liste.length ? 'Les ' + bons + ' services marchent en ce moment.' : bons + ' services sur ' + liste.length + ' marchent en ce moment.';
+    dl.textContent = '';
+    [['Allumé depuis', s.uptime_s && Math.floor(s.uptime_s / 86400) + ' jours'],
+      ['Processeur', s.load && s.cpus && Math.min(100, Math.round(s.load[1] / s.cpus * 100)) + ' %'],
+      ['Mémoire', s.mem_pct && Math.round(s.mem_pct) + ' %'],
+      ['Disque', s.disk_pct && Math.round(s.disk_pct) + ' %']].forEach(function (l) {
+      if (!l[1]) return;
+      var dt = document.createElement('dt'), dd = document.createElement('dd');
+      dt.textContent = l[0];
+      dd.textContent = l[1];
+      dl.append(dt, dd);
+    });
+    document.getElementById('mesures').hidden = !liste.length;
+    if (liste.length) lu.textContent = (window.matchMedia('(hover: hover)').matches ? 'Survolez' : 'Touchez') + ' une machine pour l’interroger.';
+  }
+
+  function vise(m) {
+    machines.forEach(function (o) { o.classList.toggle('visee', o === m); });
+    var x = m && services[m.dataset.service];
+    if (x) lu.textContent = x.name + (x.state !== 'up' ? ' est en panne.' : x.latency_ms ? ' répond en ' + x.latency_ms + ' ms.' : ' est en marche.');
+  }
+  dessous.querySelector('.coupe').addEventListener('pointerover', function (e) { vise(e.target.closest('.machine')); });
+  dessous.querySelector('.coupe').addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') vise(null); });
+
+  if (window.IntersectionObserver) new IntersectionObserver(function (vus) {
+    var visible = vus[vus.length - 1].isIntersecting;
+    dessous.classList.toggle('marche', visible && !calme.matches);     // rien ne tourne hors de l'écran
+    if (!visible || demande) return;
+    demande = true;
+    fetch('https://status.glsc.fr/status.json').then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(mesures).catch(function () { demande = false; });          // sans réponse, le texte suffit ; on réessaie au prochain passage
+  }, { rootMargin: '80px' }).observe(dessous);
+
   // ---------- Copier l'adresse ----------
   var bouton = document.getElementById('copier');
   var retour = document.getElementById('copie');

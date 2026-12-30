@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dessine le quartier de glsc.fr et l'insère dans index.html, entre les deux repères « QUARTIER ».
+"""Dessine le quartier de glsc.fr et son sous-sol, et les insère dans index.html entre les repères « QUARTIER » et « SOUS-SOL ».
 
     npm run build:quartier      (ou : python3 tools/build-quartier.py)
 
@@ -14,7 +14,7 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parent.parent
 PAGE = RACINE / 'index.html'
 LOGO = RACINE / 'branding' / 'studioglsc-logo.svg'
-DEBUT, FIN = '<!-- QUARTIER : généré par tools/build-quartier.py -->', '<!-- /QUARTIER -->'
+REPERES = {c: (f'<!-- {c} : généré par tools/build-quartier.py -->', f'<!-- /{c} -->') for c in ('QUARTIER', 'SOUS-SOL')}
 
 ECHELLE, OX, OY = .92, 520, 205
 MARINE = '#16213F'
@@ -136,11 +136,28 @@ def voiture(x, y, couleur):
     return boite(x, y, 46, 24, 12, couleur, 4) + boite(x + 10, y + 3, 24, 18, 10, '#DCE8F5', 16, couleur)
 
 
+# ---------- La machine à remonter le temps ----------
+# Ce qui porte data-des="n" n'existe pas avant l'étape n (0 : terrain vague … 6 : aujourd'hui). Les étapes et leurs textes : ETAPES, dans hub.js.
+def des(etape, contenu):
+    return f'<g data-des="{etape}">{contenu}</g>'
+
+
+def sort_de_terre(cle, etape, contenu):
+    """Le bâtiment monte du sol : hub.js le décale vers le bas, la coupe cache ce qui dépasse sous sa base."""
+    x, y, x2, y2, h = EMPRISES[cle]
+    (ax, ay), (bx, by), (cx, cy) = p(x, y2), p(x2, y2), p(x2, y)
+    coupe = [(ax - 300, ay + 1), (ax, ay + 1), (bx, by + 1), (cx, cy + 1), (cx + 300, cy + 1), (cx + 300, -600), (ax - 300, -600)]
+    haut = (x2 - x + y2 - y) * .5 * ECHELLE + h * ECHELLE + 120             # 120 : le panneau, plus grand sur téléphone
+    return (f'<clipPath id="terre-{cle}"><polygon points="{" ".join(f"{n(a)},{n(b)}" for a, b in coupe)}"/></clipPath>'
+            f'<g data-coupe="terre-{cle}"><g data-des="{etape}" data-haut="{n(haut)}">{contenu}</g></g>')
+
+
 # ---------- Le sol ----------
 def sol():
     s = (plat([(0, 600, -26), (600, 600, -26), (600, 600, 0), (0, 600, 0)], '#8A6242')
          + plat([(600, 600, -26), (600, 0, -26), (600, 0, 0), (600, 600, 0)], '#6B4A30')
          + plat([(0, 0), (600, 0), (600, 600), (0, 600)], '#6BB265'))
+    terre, s = s, ''
     for a, b, c in ((256, 356, '#D9DDE6'), (272, 340, '#4A5368')):      # trottoirs, puis chaussée
         s += plat([(0, a), (600, a), (600, b), (0, b)], c) + plat([(a, 0), (b, 0), (b, 600), (a, 600)], c)
     s += plat([(272, 272), (340, 272), (340, 340), (272, 340)], '#4A5368')
@@ -148,7 +165,7 @@ def sol():
         s += plat([(q, 303), (q + 22, 303), (q + 22, 308), (q, 308)], '#FFFFFF') + plat([(303, q), (308, q), (308, q + 22), (303, q + 22)], '#FFFFFF')
     for j in range(5):
         s += plat([(276 + j * 13, 346), (283 + j * 13, 346), (283 + j * 13, 356), (276 + j * 13, 356)], '#FFFFFF')
-    return s
+    return terre + des(1, s) + f'<g data-jusque="0" class="cache">{panneau(430, 190, 0, "Terrain à bâtir", 44)}</g>'
 
 
 # ---------- Les bâtiments ----------
@@ -172,8 +189,8 @@ def archives():
 def jeux():
     s = (boite(376, 28, 206, 206, 134, '#2B2350', 0, '#3B3170') + boite(400, 52, 158, 158, 14, '#4A3E8C', 134)
          + gauche(234, 376, 582, 112, 134, '#F0B429') + droite(582, 28, 234, 112, 134, '#C98F17'))
-    s += (colle(ecran('vortex'), 388, 234, 100, 1) + colle(ecran('conquest'), 486, 234, 100, 1)
-          + colle(ecran('president'), 582, 224, 100, -1) + colle(fusee(), 582, 126, 100, -1))
+    s += (colle(ecran('vortex'), 388, 234, 100, 1) + des(5, colle(ecran('conquest'), 486, 234, 100, 1))
+          + colle(ecran('president'), 582, 224, 100, -1) + des(6, colle(fusee(), 582, 126, 100, -1)))
     return s + gauche(234, 460, 500, 0, 24, LUMIERE) + panneau(478, 130, 148, 'Salle de jeux')
 
 
@@ -184,9 +201,9 @@ def projets():
         s += plat([(x, 560, 70), (x2, 560, 70), (x, 560, 112)], ton('#D9822B', .9)) + plat([(x, 384, 112), (x2, 384, 70), (x2, 560, 70), (x, 560, 112)], '#7FA7C9')
     s += gauche(560, 46, 146, 0, 54, '#3A2410')
     caisses = ['#FFFFFF', HERBE, '#F0B429', '#C4553B', '#7FA7C9']
-    for j in range(17):                                                 # une caisse par projet
+    for j in range(17):                                                 # une caisse par projet, dans l'ordre où ils sont arrivés
         rang, k = divmod(j, 6)
-        s += gauche(560, 50 + k * 16, 62 + k * 16, 4 + rang * 17, 16 + rang * 17, caisses[(j * 2 + rang) % 5])
+        s += des(ARRIVEES[j], gauche(560, 50 + k * 16, 62 + k * 16, 4 + rang * 17, 16 + rang * 17, caisses[(j * 2 + rang) % 5]))
     s += gauche(560, 164, 204, 18, 50, LUMIERE) + droite(226, 410, 440, 20, 50, '#5E3410') + droite(226, 470, 500, 20, 50, '#5E3410')
     return s + panneau(126, 472, 92, 'Projets')
 
@@ -217,6 +234,11 @@ def seuil(cle):
     return ' '.join(n(v) for q in ((a, y, haut), (b, y, haut), (a, y, bas)) for v in p(*q))
 
 
+# Emprise au sol (x, y, x2, y2), hauteur, et étape où le bâtiment sort de terre
+EMPRISES = {'cv': (120, 24, 224, 128, 262), 'archives': (26, 150, 118, 234, 96), 'jeux': (376, 28, 582, 234, 148), 'projets': (26, 384, 226, 560, 112), 'studio': (392, 392, 562, 558, 96)}
+ETAPE = {'archives': 1, 'projets': 2, 'studio': 3, 'cv': 4, 'jeux': 4}
+ARRIVEES = [2] * 4 + [3] * 6 + [4] * 4 + [5] + [6] * 2                    # les dix-sept projets, d'après leurs dates sur share.glsc.fr
+
 BATIMENTS = {
     'cv': ('https://cv.glsc.fr', cv, ''),
     'archives': ('https://old.glsc.fr', archives, ''),
@@ -243,23 +265,103 @@ def loupe(classe, x, y, r, texte):
 
 
 def quartier():
-    s = sol() + arbre(20, 24) + arbre(70, 60, 1.1) + arbre(60, 110, .9, HERBE_CLAIRE)
+    s = f'<!--loupe--><g class="cables ciel">{descentes(481, 2600)}</g><!--/loupe-->' + sol() + arbre(20, 24) + arbre(70, 60, 1.1) + arbre(60, 110, .9, HERBE_CLAIRE)
     for i, (cle, (url, dessin, avant)) in enumerate(BATIMENTS.items()):    # du plus loin au plus proche
         if cle == 'studio':
-            s += f'<a href="mailto:pro@glsc.fr" tabindex="-1">{boite_aux_lettres()}</a>' + voiture(150, 312, '#C4553B') + voiture(470, 276, '#F0B429')
-        s += avant + f'<a class="bat" data-bat="{cle}" data-seuil="{seuil(cle)}" href="{url}" tabindex="-1"><g class="pose" style="--i:{i}">{dessin()}</g></a>'
+            s += des(1, f'<a href="mailto:pro@glsc.fr" tabindex="-1">{boite_aux_lettres()}</a>' + voiture(150, 312, '#C4553B') + voiture(470, 276, '#F0B429'))
+        s += avant + f'<a class="bat" data-bat="{cle}" data-seuil="{seuil(cle)}" href="{url}" tabindex="-1"><g class="pose" style="--i:{i}">{sort_de_terre(cle, ETAPE[cle], dessin())}</g></a>'
     s += arbre(582, 384, .9) + arbre(582, 584) + arbre(374, 582, .9, HERBE_CLAIRE) + arbre(240, 584, .9) + arbre(20, 584)
     a, b = p(262, 470)
-    s += '<!--loupe-->' + loupe('ordi', 138, 690, 88, (246, 770, 27)) + loupe('tel', 128, 716, 104, (254, 822, 43)) + '<!--/loupe-->'
+    s += '<!--loupe-->' + des(6, loupe('ordi', 138, 690, 88, (246, 770, 27)) + loupe('tel', 128, 716, 104, (254, 822, 43))) + '<!--/loupe-->'
     s += f'<a class="lui" href="https://3d.glsc.fr" tabindex="-1">{gabin(a - 20, b - 62, 44)}</a>'
     # Décoratif : la liste à côté donne les mêmes liens, lisibles au clavier et au lecteur d'écran.
     return f'<svg class="plan" viewBox="10 10 1020 780" aria-hidden="true" focusable="false">{s}</svg>'
 
 
+# ---------- Le sous-sol : les vraies machines, chacune sous son bâtiment ----------
+# Les clés sont les identifiants de status.glsc.fr/status.json : hub.js y lit l'état et le temps de réponse de chacune.
+CASIER = '#33426E'
+MACHINES = {                                                              # centre x, y, couleur, hauteur
+    'cv': (172, 76, '#C4553B', 86), 'archives': (72, 192, '#EAD9BD', 54),
+    'games': (411, 65, '#F0B429', 86), 'uno': (479, 65, '#D2563A', 86), 'president': (547, 65, '#3F9A5A', 86),
+    'petitbac': (411, 131, '#3A84D6', 86), 'vortex': (479, 131, '#D9762B', 86), 'vortex-server': (547, 131, '#D9762B', 86),
+    'conquest': (411, 197, '#2FA0A5', 86), 'casino': (479, 197, '#C08F2A', 86), 'stellar': (547, 197, '#7D6BE0', 86),
+    'projets': (126, 472, '#D9822B', 86), 'click': (62, 472, '#D9822B', 86), 'quartier3d': (190, 472, '#6BB265', 86),
+    'studio': (477, 475, '#2447D6', 86), 'pro': (413, 475, '#8FA2BF', 86), 'gst': (541, 475, '#8FA2BF', 86),
+    'hub': (440, 306, '#6BB265', 86),
+}
+
+
+def descentes(haut, bas):
+    """Un câble par bâtiment, à la verticale de son centre : le même dans le ciel et sous terre."""
+    s = ''
+    for cle, (x, y, x2, y2, _) in EMPRISES.items():
+        a, b = p(413, 475) if cle == 'studio' else p((x + x2) / 2, (y + y2) / 2)   # studio : décalé, sinon il barre Nginx
+        fin = bas if bas is not None else b - (62 if cle == 'archives' else 88) * ECHELLE
+        s += f'<path d="M{n(a)} {n(haut)}V{n(fin)}"/>'
+    return s
+
+
+def machine(cle):
+    x, y, couleur, h = MACHINES[cle]
+    x, y, w, d = x - 18, y - 16, 36, 32
+    s = boite(x, y, w, d, h, CASIER if cle != 'archives' else '#CDBB9A', 0, couleur) + gauche(y + d, x, x + w, h - 9, h, couleur) + droite(x + w, y, y + d, h - 9, h, ton(couleur, .75))
+    for z in range(10, h - 22, 14):
+        s += gauche(y + d, x + 4, x + w - 4, z, z + 9, '#1B2644')
+        s += gauche(y + d, x + 7, x + 17, z + 3.4, z + 5.6, '#5D6E9E') + f'<g class="led" style="--d:{(z * 7 + len(cle) * 5 + int(x)) % 17}">{gauche(y + d, x + 24, x + 29, z + 2.6, z + 6.4, "#8FA2BF")}</g>'
+    return f'<g class="machine" data-service="{cle}">{s}</g>'
+
+
+def cuve(cle, x, y, couleur, nom):
+    """Une base de données : le cylindre des schémas, pour de vrai."""
+    a, b = p(x, y)
+    r, k, h = 33, 19, 62
+    corps = (f'<path d="M{n(a - r)} {n(b - h)}V{n(b)}a{r} {k} 0 0 0 {2 * r} 0V{n(b - h)}Z" fill="{ton(couleur, .8)}"/>'
+             f'<path d="M{n(a)} {n(b + k)}a{r} {k} 0 0 0 {r} -{k}V{n(b - h)}H{n(a)}Z" fill="#000" opacity=".18"/>')
+    for z in (20, 40):
+        corps += f'<path d="M{n(a - r)} {n(b - z)}a{r} {k} 0 0 0 {2 * r} 0" fill="none" stroke="#FFF" stroke-opacity=".55" stroke-width="2.5"/>'
+    corps += f'<ellipse cx="{n(a)}" cy="{n(b - h)}" rx="{r}" ry="{k}" fill="{couleur}"/><g class="led" style="--d:{int(y) % 17}">{rond(a - 18, b - 2, 4, "#8FA2BF")}</g>'
+    return f'<g class="machine" data-service="{cle}">{corps}</g>' + panneau(x, y, 62, nom, 26)
+
+
+def peint(texte, x, y, taille=30):
+    """Un mot peint au sol, comme sur un parking."""
+    a, b = p(x, y)
+    m = .866 * ECHELLE
+    return f'<text class="peint" transform="matrix({m:.3f} {.5 * ECHELLE:.3f} {-m:.3f} {.5 * ECHELLE:.3f} {n(a)} {n(b)})" style="font-size:{taille}px">{texte}</text>'
+
+
+def sous_sol():
+    mur, fond = '#24304F', '#2B3960'
+    s = (plat([(0, 600, -22), (600, 600, -22), (600, 600, 0), (0, 600, 0)], '#111A33') + plat([(600, 600, -22), (600, 0, -22), (600, 0, 0), (600, 600, 0)], '#0C1428')
+         + plat([(0, 0), (600, 0), (600, 600), (0, 600)], '#3A4A78')
+         + plat([(0, 0, 0), (600, 0, 0), (600, 0, 150), (0, 0, 150)], mur) + plat([(0, 0, 0), (0, 600, 0), (0, 600, 150), (0, 0, 150)], fond))
+    for v in range(100, 600, 100):                                       # dalles
+        s += plat([(v - 1, 0), (v + 1, 0), (v + 1, 600), (v - 1, 600)], '#334270') + plat([(0, v - 1), (600, v - 1), (600, v + 1), (0, v + 1)], '#334270')
+    for z, c in ((128, '#C4553B'), (114, '#7FA7C9')):                   # tuyaux le long des murs
+        s += plat([(0, 3, z), (600, 3, z), (600, 3, z + 7), (0, 3, z + 7)], c) + plat([(3, 0, z), (3, 600, z), (3, 600, z + 7), (3, 0, z + 7)], ton(c, .85))
+    s += peint('CV', 100, 104) + peint('Archives', 80, 262) + peint('Jeux', 479, 262) + peint('Projets', 126, 540) + peint('Studio', 477, 543)
+    # Tout entre par Nginx, au croisement, puis part vers chaque pièce ; les jeux et les sites parlent aux bases.
+    chemins = [[(306, 640), (306, 306)], [(306, 306), (250, 306), (250, 100), (172, 100)], [(306, 306), (72, 306), (72, 215)],
+               [(306, 306), (356, 306), (356, 98), (513, 98)], [(356, 164), (513, 164)], [(306, 306), (306, 410), (126, 410), (126, 450)],
+               [(306, 306), (306, 390), (477, 390), (477, 455)], [(306, 306), (420, 306)], [(306, 306), (306, 90)]]
+    traces = [' '.join(f'{"L" if i else "M"}{n(a)} {n(b)}' for i, (a, b) in enumerate(p(*q) for q in c)) for c in chemins]
+    s += '<g class="cables">' + ''.join(f'<path d="{t}"/>' for t in traces) + '</g><g class="flux">' + ''.join(f'<path d="{t}"/>' for t in traces) + '</g>'
+    dessins = [(x + y, machine(cle)) for cle, (x, y, _, _) in MACHINES.items()]
+    dessins += [(306 + 80, cuve('mariadb', 306, 80, '#7FA7C9', 'MariaDB')), (306 + 200, cuve('postgres', 306, 200, '#8FB4E8', 'PostgreSQL'))]
+    dessins.append((612, boite(280, 280, 52, 52, 58, '#FFFFFF', 0, '#F0B429') + gauche(332, 288, 324, 10, 16, '#2F7A45') + gauche(332, 288, 324, 24, 30, '#2F7A45') + gauche(332, 288, 324, 38, 44, '#2F7A45') + panneau(306, 306, 58, 'Nginx', 26)))
+    s += ''.join(d for _, d in sorted(dessins, key=lambda q: q[0]))
+    s += f'<g class="cables">{descentes(-2000, None)}</g><g class="flux monte">{descentes(-2000, None)}</g>' + panneau(306, 640, 0, 'Internet', 6)
+    return f'<svg class="plan coupe" viewBox="10 10 1020 780" aria-hidden="true" focusable="false">{s}</svg>'
+
+
 if __name__ == '__main__':
     html = PAGE.read_text(encoding='utf-8')
-    if html.count(DEBUT) != 1 or html.count(FIN) != 1:
-        raise SystemExit('Repères « QUARTIER » introuvables dans index.html')
-    avant, reste = html.split(DEBUT)
-    PAGE.write_text(avant + DEBUT + '\n' + quartier() + '\n' + FIN + reste.split(FIN)[1], encoding='utf-8')
-    print('index.html : quartier redessiné')
+    for cle, dessine in (('QUARTIER', quartier), ('SOUS-SOL', sous_sol)):
+        debut, fin = REPERES[cle]
+        if html.count(debut) != 1 or html.count(fin) != 1:
+            raise SystemExit(f'Repères « {cle} » introuvables dans index.html')
+        avant, reste = html.split(debut)
+        html = avant + debut + '\n' + dessine() + '\n' + fin + reste.split(fin)[1]
+    PAGE.write_text(html, encoding='utf-8')
+    print('index.html : quartier et sous-sol redessinés')
