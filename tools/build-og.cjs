@@ -9,7 +9,7 @@ const RACINE = join(__dirname, '..');
 const lire = (f) => readFileSync(join(RACINE, f));
 const donnees = (type, f) => `data:${type};base64,${lire(f).toString('base64')}`;
 
-const plan = lire('index.html').toString()
+const plan = lire('index.html').toString().replace(/<!--loupe-->.*?<!--\/loupe-->/s, '')              // pas de lien sur une image
   .match(/<svg class="plan"[\s\S]*?<\/svg>(?=\s*<!-- \/QUARTIER -->)/)[0]
   .replace(/\/_glsc\/(quartier\/[a-z]+\.webp)(?:\?v=\d+)?/g, (_, f) => donnees('image/webp', `assets/_glsc/${f}`));
 

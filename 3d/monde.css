@@ -2,7 +2,7 @@
 :root { --marine: #16213F; --ciel: #DCE5EF; --bleu: #2447D6; --bord: max(16px, env(safe-area-inset-left)); --pied: max(18px, env(safe-area-inset-bottom)); }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
-body { background: #9CC9EC; color: var(--marine); font: 400 17px/1.4 Onest, system-ui, sans-serif; -webkit-user-select: none; user-select: none; }
+body { color: var(--marine); font: 400 17px/1.4 Onest, system-ui, sans-serif; -webkit-user-select: none; user-select: none; }
 canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
 a, button, summary { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
 h1, p, ul { margin: 0; padding: 0; }

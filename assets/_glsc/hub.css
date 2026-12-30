@@ -49,6 +49,23 @@ details[open] summary svg { transform: rotate(180deg); }
 .pose { animation: pose .5s cubic-bezier(.3, 1.3, .5, 1) backwards; animation-delay: calc(var(--i) * 90ms); }
 @keyframes pose { from { transform: translateY(-46px); opacity: 0; } }
 
+/* La loupe : ce que Gabin voit depuis la rue. La rue tourne une fois à l'arrivée, puis au survol. */
+.loupe { outline: none; -webkit-tap-highlight-color: transparent; }
+.loupe polygon { opacity: .5; transition: opacity .3s; }
+.loupe.encore polygon { opacity: .8; }
+.loupe text { fill: var(--marine); text-anchor: start; letter-spacing: -.01em; text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .18em; }
+.loupe:hover text, .loupe.encore text { fill: var(--bleu); }
+.loupe .rue { transform-box: fill-box; animation: rue 16s cubic-bezier(.45, 0, .35, 1) .8s 1; }
+.loupe.encore .rue { animation: encore 22s linear infinite; }
+@keyframes rue { to { transform: translateX(-50%); } }
+@keyframes encore { to { transform: translateX(-50%); } }
+.loupe.tel { display: none; }
+
+/* Départ vers la 3D : tout s'efface, le plan se place comme la première image de 3d.glsc.fr (hub.js) */
+.depart { transition: background-color .7s; overflow: hidden; }
+.depart .haut, .depart .intro, .depart .portes, .depart .bas, .depart .loupe { opacity: 0; transition: opacity .3s; pointer-events: none; }
+.depart .plan { transition: transform .75s cubic-bezier(.5, 0, .2, 1); }
+
 /* ---------- Bas de page ---------- */
 .bas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 32px; padding-top: 10px; padding-bottom: 14px; font-size: 1rem; }
 .bas ul { display: flex; flex-wrap: wrap; gap: 0 26px; }
@@ -64,12 +81,16 @@ details[open] summary svg { transform: rotate(180deg); }
   .intro { padding-top: 6px; }
   .vue { margin: 14px calc(var(--marge) * -.8) 0; align-self: start; }
   .plan { max-height: none; min-height: 0; }
-  .portes { margin: 8px calc(var(--marge) * -.4) 0; }
+  .portes { margin: 26px calc(var(--marge) * -.4) 0; }
   .bas { padding-top: 20px; }
 }
-@media (max-width: 600px) { .plan .pan { transform: scale(1.65); } }
+@media (max-width: 600px) {
+  .plan .pan { transform: scale(1.65); }
+  .loupe.ordi { display: none; }
+  .loupe.tel { display: inline; }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .pose { animation: none; }
+  .pose, .loupe .rue, .loupe.encore .rue { animation: none; }
   .bat, summary svg { transition: none; }
 }

@@ -70,8 +70,8 @@ async function ouvre() {
   const b = { x: -36, y: .45, z: -15.2, vx: 0, vy: 0, vz: 0 };
   const vue = { lacet: 0, hauteur: .36, recul: 13.5, cible: new THREE.Vector3(j.x, 2, j.z), libre: 0, dist: 13.5 };
   let marche = 0, ici = 'rue', but = null, sautDemande = 0, intro = calme ? 0 : 3.2, joue = false, buts = 0;
-  try {                                                                                    // on revient d'une porte : on reprend où on était
-    const r = JSON.parse(sessionStorage.getItem('quartier3d.ici'));
+  try {                                                                                    // retour en arrière depuis une porte : on reprend où on était
+    const r = performance.getEntriesByType('navigation')[0]?.type !== 'navigate' && JSON.parse(sessionStorage.getItem('quartier3d.ici'));
     if (r) {
       [ici, j.x, j.z, j.cap, vue.lacet, heure] = r; intro = 0; vue.cible.set(j.x, 2, j.z);
       const dans = ici === 'salle'; dedans.groupe.visible = dans; rue.visible = nuages.visible = !dans; chat.groupe.visible = !dans;
@@ -336,6 +336,6 @@ async function ouvre() {
     regarde(dt, allure); eclaire(dt); ecrit(dt); rendu.render(monde, oeil); surveille(reel);
   });
   addEventListener('pagehide', () => { try { sessionStorage.setItem('quartier3d.ici', JSON.stringify([ici, j.x, j.z, j.cap, vue.lacet, heure])); } catch { /* navigation privée */ } });
-  if (location.hash === '#essai') window.quartier = { j, c, b, vue, autos, prises, passe, infos: rendu.info, get ici() { return ici; }, get intro() { return intro; }, set intro(v) { intro = v; }, set heure(v) { heure = v; nommeHeure(); }, get finesse() { return finesse; }, saute: () => { sautDemande = .15; } };
+  if (location.hash === '#essai') window.quartier = { monde, oeil, rendu, rue, moi, chat, ciel, j, c, b, vue, autos, prises, passe, infos: rendu.info, get ici() { return ici; }, get intro() { return intro; }, set intro(v) { intro = v; }, set heure(v) { heure = v; nommeHeure(); }, get finesse() { return finesse; }, saute: () => { sautDemande = .15; } };
 }
 ouvre().catch((e) => { console.error(e); $('secours').hidden = false; });

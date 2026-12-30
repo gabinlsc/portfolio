@@ -15,6 +15,8 @@
   <meta name="theme-color" content="#9CC9EC" />
   <link rel="icon" href="/_glsc/favicon.svg?v=2" type="image/svg+xml" />
   <link rel="stylesheet" href="monde.css" />
+  <!-- la couleur du ciel tout de suite, le temps que la 3D arrive (mêmes heures que 3d/src/main.js et que l'accueil) -->
+  <script>(function (h) { document.documentElement.style.background = h >= 9 && h < 17 ? '#CFE6F5' : h >= 7 && h < 20 ? '#FFC58F' : '#2B3A6E'; })(new Date().getHours());</script>
 </head>
 <body>
   <canvas id="monde" aria-label="Le quartier en 3D" tabindex="0"></canvas>

@@ -7,6 +7,7 @@
     "build:quartier": "python3 tools/build-quartier.py",
     "build:og": "node tools/build-og.cjs",
     "build:3d": "node tools/build-3d.mjs",
+    "build:loupe": "node tools/build-loupe.cjs",
     "build:cartes": "node tools/build-cartes.cjs",
     "build:logo": "node tools/build-logo.cjs",
     "build:icons": "node tools/build-icons.mjs",
