@@ -37,7 +37,8 @@ else
   SRC="$(find "$WORK" -mindepth 1 -maxdepth 1 -type d | head -1)"
 fi
 for f in 3d/index.html 3d/monde.css 3d/monde.js 3d/og.jpg errors/404.html assets/_glsc/favicon.ico assets/_glsc/apple-touch-icon.png \
-         seo/3d.glsc.fr/robots.txt seo/3d.glsc.fr/sitemap.xml deploy/nginx/3d.glsc.fr.conf deploy/nginx/3d.glsc.fr.http.conf; do
+         seo/3d.glsc.fr/robots.txt seo/3d.glsc.fr/sitemap.xml 3d/table/index.html 3d/table/table.css 3d/table/table.js 3d/table/quartier.glb 3d/table/quartier.usdz 3d/table/qr.svg 3d/table/og.jpg \
+         deploy/nginx/3d.glsc.fr.conf deploy/nginx/3d.glsc.fr.http.conf; do
   [ -s "$SRC/$f" ] || die "Archive incomplète : $f manquant. Rien n'a été modifié."
 done
 
@@ -48,6 +49,8 @@ for f in 3d/index.html 3d/monde.css 3d/monde.js 3d/og.jpg errors/404.html assets
          seo/3d.glsc.fr/robots.txt seo/3d.glsc.fr/sitemap.xml; do
   install -m 644 "$SRC/$f" "$SITE/$(basename "$f")"
 done
+install -d -m 755 "$SITE/table"
+for f in "$SRC"/3d/table/*; do install -m 644 "$f" "$SITE/table/$(basename "$f")"; done
 rm -rf "${SITE:?}/_glsc"; cp -r "$SRC/assets/_glsc" "$SITE/_glsc"
 find "$SITE/_glsc" -type d -exec chmod 755 {} + ; find "$SITE/_glsc" -type f -exec chmod 644 {} +
 ok "fichiers en place dans $SITE"

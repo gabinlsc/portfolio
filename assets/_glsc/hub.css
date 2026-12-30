@@ -37,6 +37,9 @@ summary h2 { font-size: 1.4rem; font-weight: 700; line-height: 1.2; letter-spaci
 summary svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
 summary:hover { color: var(--bleu); }
 details[open] summary svg { transform: rotate(180deg); }
+.surtable { margin: 10px 20px 0; }
+.surtable a { display: inline-block; padding: 11px 0; font-weight: 700; text-underline-offset: .25em; text-decoration-thickness: 2px; }
+.surtable a:hover { color: var(--bleu); }
 .btn { display: inline-flex; align-items: center; min-height: 48px; margin-top: 14px; padding: 0 20px; border-radius: 6px; background: var(--marine); color: var(--blanc); font-weight: 700; font-size: 1.05rem; text-decoration: none; }
 .btn:hover { background: var(--bleu); color: var(--blanc); }
 
@@ -53,24 +56,71 @@ details[open] summary svg { transform: rotate(180deg); }
 .loupe { outline: none; -webkit-tap-highlight-color: transparent; }
 .loupe polygon { opacity: .5; transition: opacity .3s; }
 .loupe.encore polygon { opacity: .8; }
-.loupe text { fill: var(--marine); text-anchor: start; letter-spacing: -.01em; text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .18em; }
-.loupe:hover text, .loupe.encore text { fill: var(--bleu); }
+.loupe > circle { transition: fill .2s; }
+.loupe:hover > circle, .loupe.encore > circle { fill: var(--bleu); }
 .loupe .rue { transform-box: fill-box; animation: rue 16s cubic-bezier(.45, 0, .35, 1) .8s 1; }
 .loupe.encore .rue { animation: encore 22s linear infinite; }
 @keyframes rue { to { transform: translateX(-50%); } }
 @keyframes encore { to { transform: translateX(-50%); } }
 .loupe.tel { display: none; }
 
+/* ---------- La machine à remonter le temps (hub.js) : dans le coin libre du dessin, en face de la loupe ---------- */
+.vue { position: relative; }
+.temps { position: absolute; right: 0; bottom: 14px; width: 32%; padding: 12px 18px 14px; border-radius: 10px; background: var(--blanc); }
+.temps label { display: block; font-size: 1.35rem; font-weight: 700; letter-spacing: -.01em; }
+.temps input:focus-visible { outline-offset: -2px; }
+.temps p { min-height: 2.6em; margin-top: 4px; font-size: 1rem; line-height: 1.3; }
+.temps input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 40px; margin: 0; background: none; cursor: grab; }
+.temps input:active { cursor: grabbing; }
+.temps input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--marine) var(--fait, 100%), #A9B8CC 0); }
+.temps input::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--marine) var(--fait, 100%), #A9B8CC 0); }
+.temps input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border: 0; border-radius: 50%; background: var(--bleu); }
+.temps input::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--bleu); }
+.cache { opacity: 0; }
+.voyage [data-des], .voyage [data-jusque] { transition: opacity .35s; }
+.voyage [data-haut] { transition: transform .7s cubic-bezier(.4, 0, .2, 1); }
+.pas-encore { opacity: 0; pointer-events: none; }
+.pas-encore[data-haut] { opacity: 1; }
+
+/* ---------- Sous le quartier : les câbles descendent du dessin, la vraie salle des machines est dessous ---------- */
+.cables path { fill: none; stroke: #F0B429; stroke-width: 4; stroke-linejoin: round; }
+.ciel path { stroke: var(--marine); stroke-width: 3; }
+.dessous { position: relative; overflow: hidden; padding: 54px 0 40px; border-top: 16px solid #6BB265; background: linear-gradient(#8A6242 34px, #5C3F29 34px 110px, #3A281B 110px); color: var(--blanc); }
+.dessous .scene { align-items: center; grid-template: 'intro vue' auto / clamp(320px, 28vw, 440px) minmax(0, 1fr); }
+.dessous .intro { position: relative; z-index: 1; padding: 0; }
+.dessous h2 { font-size: clamp(2rem, 3.8vw, 3.4rem); font-weight: 800; line-height: 1; letter-spacing: -.04em; }
+.dessous .btn { background: var(--blanc); color: var(--marine); }
+.dessous .btn:hover { background: #FFE6A8; color: var(--marine); }
+.dessous :focus-visible { outline-color: #FFE6A8; }
+.bilan { font-size: 1.35rem !important; font-weight: 700; line-height: 1.25; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 20px; margin: 12px 0 0; }
+dt, dd { margin: 0; }
+dd { font-weight: 700; font-variant-numeric: tabular-nums; }
+.lu { min-height: 1.45em; }
+.coupe .peint { fill: #FFF; opacity: .55; font-weight: 800; }
+.machine { transition: transform .25s cubic-bezier(.3, 1.5, .5, 1); }
+.led polygon, .led circle { fill: #8FA2BF; }
+.vivant .led polygon, .vivant .led circle { fill: #5BE08A; }
+.panne .led polygon, .panne .led circle { fill: #FF6B4A; }
+.visee { transform: translateY(-12px); }
+.flux path { fill: none; stroke: #FFF6DA; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 0 74; }
+.marche .flux path { animation: flux 2.2s linear infinite; }
+.marche .flux.monte path { animation-direction: reverse; }
+.marche .vivant .led { animation: led 1.7s calc(var(--d) * -.1s) steps(1) infinite; }
+@keyframes flux { to { stroke-dashoffset: -148; } }
+@keyframes led { 70% { opacity: .35; } 82% { opacity: 1; } }
+
 /* Départ par une porte : le texte s'efface, le plan avance vers la porte (hub.js, portes.css) */
-.sort .haut, .sort .intro, .sort .portes, .sort .bas { opacity: 0; transition: opacity .3s; pointer-events: none; }
+.sort .haut, .sort .intro, .sort .portes, .sort .bas, .sort .temps { opacity: 0; transition: opacity .3s; pointer-events: none; }
 .sort { overflow: hidden; }
 
 /* Départ vers la 3D : tout s'efface, le plan se place comme la première image de 3d.glsc.fr (hub.js) */
 .depart { transition: background-color .7s; overflow: hidden; }
-.depart .haut, .depart .intro, .depart .portes, .depart .bas, .depart .loupe { opacity: 0; transition: opacity .3s; pointer-events: none; }
+.depart .haut, .depart .intro, .depart .portes, .depart .bas, .depart .loupe, .depart .temps, .depart .dessous, .depart .ciel { opacity: 0; transition: opacity .3s; pointer-events: none; }
 .depart .plan { transition: transform .75s cubic-bezier(.5, 0, .2, 1); }
 
 /* ---------- Bas de page ---------- */
+.socle { position: relative; background: var(--ciel); }
 .bas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 32px; padding-top: 10px; padding-bottom: 14px; font-size: 1rem; }
 .bas ul { display: flex; flex-wrap: wrap; gap: 0 26px; }
 .bas a { display: inline-block; padding: 11px 0; }
@@ -78,6 +128,8 @@ details[open] summary svg { transform: rotate(180deg); }
 .mot > a { font-weight: 700; }
 .bas button { font: inherit; font-weight: 700; color: inherit; background: none; border: 2px solid currentColor; border-radius: 6px; min-height: 44px; padding: 0 14px; cursor: pointer; }
 .bas button:hover { color: var(--bleu); }
+
+@media (max-width: 1240px) { .temps { position: relative; bottom: 0; width: auto; max-width: 420px; margin: 20px 0 24px auto; } }
 
 /* ---------- Téléphone : titre, quartier, puis portes ---------- */
 @media (max-width: 860px) {
@@ -87,14 +139,20 @@ details[open] summary svg { transform: rotate(180deg); }
   .plan { max-height: none; min-height: 0; }
   .portes { margin: 26px calc(var(--marge) * -.4) 0; }
   .bas { padding-top: 20px; }
+  .ciel { display: none; }
+  .coupe { overflow: hidden; }
+  .temps { margin: 30px calc(var(--marge) * .4) 0; }
+  .dessous { margin-top: 26px; }
+  .dessous .scene { grid-template: 'intro' 'vue' / minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
   .plan .pan { transform: scale(1.65); }
+  .coupe .pan { transform: scale(1.2); }
   .loupe.ordi { display: none; }
   .loupe.tel { display: inline; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .pose, .loupe .rue, .loupe.encore .rue { animation: none; }
-  .bat, summary svg { transition: none; }
+  .bat, summary svg, .machine, .voyage [data-des], .voyage [data-haut], .voyage [data-jusque] { transition: none; }
 }

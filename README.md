@@ -116,9 +116,12 @@ Une fois deploy5 lancé une première fois, chaque push sur `main` met le serveu
 
 - Le quartier de l'accueil, en 3D (three.js) : on marche, on saute, le chat suit après une caresse, chaque porte mène à son site, et sept sardines sont cachées.
 - Sources dans `3d/src/` : `ville.js` (le décor, aux coordonnées du plan), `salle.js` (l'intérieur de la salle de jeux), `etres.js` (visiteur, chat, voitures, pigeons, ballon), `main.js` (commandes, caméra, portes). Après une modification : `npm install`, puis `npm run build:3d`, qui refait `3d/monde.js`.
+- `3d/table/` ([3d.glsc.fr/table](https://3d.glsc.fr/table/)) : la maquette à poser chez soi en réalité augmentée. `quartier.usdz` pour l'iPhone (Quick Look), `quartier.glb` pour Android (Scene Viewer) et pour l'aperçu de la page. `npm run build:table` les refait depuis `3d/src/ville.js` ; avec `pip install usd-core pillow`, le fichier iPhone est compressé et contrôlé. `qr.svg` peut s'imprimer.
 - `deploy/deploy-3d.sh` pose le site, lancé par deploy3. Il faut un enregistrement DNS A pour 3d.glsc.fr ; tant qu'il manque, seul ce site est en attente.
 - L'accueil y mène par une loupe accrochée à Gabin (`loupe()` dans `tools/build-quartier.py`). Ses deux images viennent du monde 3D : `npm run build:loupe` les reprend après un changement de décor. Au clic, le plan se place comme la première image de la 3D (`hub.js`) : si la vue d'arrivée change dans `main.js`, ajuster les deux nombres dans `hub.js`.
 - Les autres bâtiments s'ouvrent par leur porte : elle grandit sur l'accueil (`hub.js`), puis le site s'ouvre derrière (`portes.js` et `portes.css`, communs aux cinq pages). La place des portes sur le dessin est dans `SEUILS` (`tools/build-quartier.py`).
+- Le curseur « Remonter le temps » de l'accueil joue sur `data-des` (étape où chaque élément arrive, posée par `tools/build-quartier.py`) ; les dates et les textes sont dans `ETAPES` (`hub.js`). Nouveau projet : ajouter une étape, et l'arrivée de sa caisse dans `ARRIVEES`.
+- « Sous le quartier » montre l'état réel du serveur : `hub.js` lit `status.glsc.fr/status.json`, que nginx ouvre à `https://glsc.fr` seulement. Nouveau service surveillé : lui donner une machine dans `MACHINES`.
 - Dans la salle de jeux, on plonge dans l'écran de la borne (`borne.js`), qui finit sur la couleur de fond du jeu : si un jeu change de fond, mettre à jour `FONDS`. Rien à changer dans les dépôts des jeux.
 - `https://3d.glsc.fr/#essai` expose `window.quartier` dans la console, pour les vérifications.
 
