@@ -49,16 +49,16 @@ GAMES = {  # service compose → (nom affiché, port local, domaine)
     "president": ("Le Président", 3102, "president.glsc.fr"),
     "petitbac": ("Petit Bac", 3104, "petitbac.glsc.fr"),
     "vortex": ("Vortex", 3103, "vortex.glsc.fr"),
-    # CONQUEST est déployé à part (/opt/conquest, son propre projet compose) : ses conteneurs n'apparaissent pas dans
+    # Conquest est déployé à part (/opt/conquest, son propre projet compose) : ses conteneurs n'apparaissent pas dans
     # l'état Docker ci-dessous (port 0), mais il écrit ses attaques dans /var/lib/glsc-games/conquest/results.jsonl.
-    "conquest": ("CONQUEST", 0, "conquest.glsc.fr"),
-    # CASINO aussi (/opt/casino) : une ligne par séance de jeu d'un profil (gain net, gagnée si positif), une par
+    "conquest": ("Conquest", 0, "conquest.glsc.fr"),
+    # Casino aussi (/opt/casino) : une ligne par séance de jeu d'un profil (gain net, gagnée si positif), une par
     # Sit & Go (places), dans /var/lib/glsc-games/casino/results.jsonl. Jamais d'invité, de bot ni d'entraînement.
-    "casino": ("CASINO", 0, "casino.glsc.fr"),
-    # STELLAR aussi (/opt/stellar) : une ligne par profil et par jour (meilleure manche, après le recalcul de la nuit ;
+    "casino": ("Casino", 0, "casino.glsc.fr"),
+    # Stellar aussi (/opt/stellar) : une ligne par profil et par jour (meilleure manche, après le recalcul de la nuit ;
     # gagnée si 1er du jour), une par duel, dans /var/lib/glsc-games/stellar/results.jsonl. Jamais de compte d'appareil,
     # ni de partie des archives ou du mode sans fin.
-    "stellar": ("STELLAR", 0, "stellar.glsc.fr"),
+    "stellar": ("Stellar", 0, "stellar.glsc.fr"),
 }
 SERVICES = [  # unité systemd → libellé
     ("nginx.service", "Serveur web (nginx)"), ("php-fpm", "PHP"), ("docker.service", "Docker"),
@@ -727,18 +727,18 @@ ACHIEVEMENTS = [
     ("vortex-50", "vortex", "💥", "50 éliminations", "50 éliminations au total", lambda s: s["kills"] >= 50),
     ("vortex-250", "vortex", "☠️", "Terreur du vortex", "250 éliminations au total", lambda s: s["kills"] >= 250),
     ("vortex-played25", "vortex", "🌀", "Habitué", "25 manches jouées", lambda s: s["played"] >= 25),
-    ("conq-1", "conquest", "🏴", "Première conquête", "Faire tomber une ville dans CONQUEST", lambda s: s["wins"] >= 1),
+    ("conq-1", "conquest", "🏴", "Première conquête", "Faire tomber une ville dans Conquest", lambda s: s["wins"] >= 1),
     ("conq-10", "conquest", "🗺️", "Cartographe", "10 villes prises", lambda s: s["wins"] >= 10),
     ("conq-50", "conquest", "👑", "Empereur", "50 villes prises", lambda s: s["wins"] >= 50),
     ("conq-streak3", "conquest", "🌊", "Raz-de-marée", "3 villes prises en 3 attaques d'affilée", lambda s: s["best_streak"] >= 3),
     ("conq-played25", "conquest", "⚔️", "Habitué", "25 attaques menées", lambda s: s["played"] >= 25),
-    ("casino-win1", "casino", "🎰", "Mise gagnante", "Finir une séance du CASINO avec un gain", lambda s: s["wins"] >= 1),
-    ("casino-win10", "casino", "💰", "Main chaude", "10 séances gagnantes au CASINO", lambda s: s["wins"] >= 10),
+    ("casino-win1", "casino", "🎰", "Mise gagnante", "Finir une séance du Casino avec un gain", lambda s: s["wins"] >= 1),
+    ("casino-win10", "casino", "💰", "Main chaude", "10 séances gagnantes au Casino", lambda s: s["wins"] >= 10),
     ("casino-streak3", "casino", "🔥", "Série de 3", "3 séances gagnantes d'affilée", lambda s: s["best_streak"] >= 3),
-    ("stellar-1", "stellar", "🚀", "Décollage", "Être classé une journée ou finir un duel dans STELLAR", lambda s: s["played"] >= 1),
-    ("stellar-win1", "stellar", "🛰️", "Premier en orbite", "Finir 1er d'une journée ou gagner un duel dans STELLAR", lambda s: s["wins"] >= 1),
-    ("stellar-streak3", "stellar", "☄️", "Pluie d'étoiles", "3 victoires d'affilée dans STELLAR", lambda s: s["best_streak"] >= 3),
-    ("stellar-played30", "stellar", "🌌", "Voyageur", "30 journées classées ou duels dans STELLAR", lambda s: s["played"] >= 30),
+    ("stellar-1", "stellar", "🚀", "Décollage", "Être classé une journée ou finir un duel dans Stellar", lambda s: s["played"] >= 1),
+    ("stellar-win1", "stellar", "🛰️", "Premier en orbite", "Finir 1er d'une journée ou gagner un duel dans Stellar", lambda s: s["wins"] >= 1),
+    ("stellar-streak3", "stellar", "☄️", "Pluie d'étoiles", "3 victoires d'affilée dans Stellar", lambda s: s["best_streak"] >= 3),
+    ("stellar-played30", "stellar", "🌌", "Voyageur", "30 journées classées ou duels dans Stellar", lambda s: s["played"] >= 30),
     ("casino-played25", "casino", "🎲", "Habitué du casino", "25 séances jouées", lambda s: s["played"] >= 25),
     ("daily-1", "all", "📅", "Défi relevé", "Réussir un défi du jour", lambda s: False),  # débloqué par compute_extras
     ("daily-7", "all", "🔥", "Assidu", "7 défis du jour d'affilée", lambda s: False),

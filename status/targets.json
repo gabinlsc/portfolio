@@ -130,7 +130,7 @@
     },
     {
       "id": "conquest",
-      "name": "CONQUEST",
+      "name": "Conquest",
       "group": "Jeux",
       "type": "http",
       "url": "https://conquest.glsc.fr/api/health",
@@ -139,7 +139,7 @@
     },
     {
       "id": "casino",
-      "name": "CASINO",
+      "name": "Casino",
       "group": "Jeux",
       "type": "http",
       "url": "https://casino.glsc.fr/api/health",
@@ -148,7 +148,7 @@
     },
     {
       "id": "stellar",
-      "name": "STELLAR",
+      "name": "Stellar",
       "group": "Jeux",
       "type": "http",
       "url": "https://stellar.glsc.fr/api/health",
