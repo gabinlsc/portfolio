@@ -6,6 +6,7 @@
     "build": "npm run build:quartier && npm run build:icons && npm run build:404",
     "build:quartier": "python3 tools/build-quartier.py",
     "build:og": "node tools/build-og.cjs",
+    "build:logo": "node tools/build-logo.cjs",
     "build:icons": "node tools/build-icons.mjs",
     "build:404": "node tools/build-404.mjs"
   },

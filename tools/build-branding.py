@@ -1,11 +1,6 @@
-"""Génère la favicon (SVG, ICO, PNG) et la bannière 1500×500 dans branding/. Nécessite Pillow et fonttools.
-Après modification : python3 tools/build-branding.py puis copier favicon.svg, favicon.ico, favicon-32.png et apple-touch-icon.png dans assets/_glsc/."""
+"""Génère la bannière 1500×500 (réseaux sociaux) dans branding/. Nécessite Pillow. Les icônes : tools/build-logo.cjs."""
 import math, os
 from PIL import Image, ImageDraw, ImageFont
-from fontTools.ttLib import TTFont
-from fontTools.pens.svgPathPen import SVGPathPen
-from fontTools.pens.transformPen import TransformPen
-from fontTools.pens.boundsPen import BoundsPen
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 FONTS = os.path.join(ROOT, "deploy/games/cards/fonts")
@@ -14,48 +9,6 @@ INK=(17,17,17); CREAM=(255,253,240)
 C={"banana":(255,216,77),"mint":(123,224,173),"lilac":(195,166,255),"sky":(143,211,255),"coral":(255,148,120),"peach":(255,201,168)}
 fred=lambda s: ImageFont.truetype(f"{FONTS}/fredoka-latin-700-normal.ttf", s)
 grot=lambda s: ImageFont.truetype(f"{FONTS}/space-grotesk-latin-700-normal.ttf", s)
-
-# ------------------------------------------------------------------ favicon
-def tile(size, shadow=False, full_bleed=False):
-    S=4; n=size*S
-    im=Image.new("RGBA",(n,n),(0,0,0,0)); d=ImageDraw.Draw(im)
-    if full_bleed:
-        d.rectangle((0,0,n,n),fill=C["banana"]+(255,))
-        box=(0,0,n,n)
-    else:
-        m=int(n*0.06); b=int(n*0.07); r=int(n*0.24)
-        d.rounded_rectangle((m,m,n-m,n-m),r,fill=C["banana"]+(255,),outline=INK+(255,),width=b)
-        box=(m,m,n-m,n-m)
-    f=fred(int(n*0.5))
-    tb=d.textbbox((0,0),"GL",font=f)
-    tw,th=tb[2]-tb[0],tb[3]-tb[1]
-    cx=(box[0]+box[2])/2; cy=(box[1]+box[3])/2
-    d.text((cx-tw/2-tb[0], cy-th/2-tb[1]),"GL",font=f,fill=INK+(255,))
-    return im.resize((size,size),Image.LANCZOS)
-
-for s in (16,32,48,64,192,512):
-    tile(s).save(f"{OUT}/favicon-{s}.png")
-tile(180,full_bleed=True).convert("RGB").save(f"{OUT}/apple-touch-icon.png")
-tile(512).save(f"{OUT}/favicon-512.png")
-imgs=[tile(s) for s in (16,32,48)]
-imgs[2].save(f"{OUT}/favicon.ico",sizes=[(16,16),(32,32),(48,48)],append_images=imgs[:2])
-
-# SVG (lettres vectorisées : aucune dépendance à une police)
-font=TTFont(f"{FONTS}/fredoka-latin-700-normal.ttf"); gs=font.getGlyphSet(); cmap=font.getBestCmap()
-upm=font["head"].unitsPerEm
-adv=0; bp=BoundsPen(gs); pos=[]
-for ch in "GL":
-    g=cmap[ord(ch)]; pos.append((g,adv)); adv+=font["hmtx"][g][0]
-xs=[];ys=[]
-for g,x in pos:
-    b=BoundsPen(gs); gs[g].draw(b); xs+= [b.bounds[0]+x,b.bounds[2]+x]; ys+=[b.bounds[1],b.bounds[3]]
-bx0,bx1,by0,by1=min(xs),max(xs),min(ys),max(ys)
-k=64*0.5/(by1-by0)*1.0            # hauteur des lettres ≈ 50 % de la pastille (viewBox 64)
-tx=32-(bx0+bx1)/2*k; ty=32+(by0+by1)/2*k
-paths=""
-for g,x in pos:
-    pen=SVGPathPen(gs); tp=TransformPen(pen,(k,0,0,-k,tx+x*k,ty)); gs[g].draw(tp); paths+=pen.getCommands()
-open(f"{OUT}/favicon.svg","w").write(f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="15" fill="#FFD84D" stroke="#111" stroke-width="4.5"/><path d="{paths}" fill="#111"/></svg>\n''')
 
 # ------------------------------------------------------------------ bannière
 def banner(W,H,name):
@@ -102,7 +55,6 @@ def banner(W,H,name):
         d.text((x+P(17),by+P(7)),t,font=fc,fill=INK)
         x+=wd+P(12)
     # pastille GL (inclinée) + étoile
-    t=tile(P(150)*1,)  # RGBA propre, redessinée en grand pour la netteté
     T=Image.new("RGBA",(P(190),P(190)),(0,0,0,0)); td=ImageDraw.Draw(T)
     td.rounded_rectangle((P(34),P(34),P(34)+P(140),P(34)+P(140)),P(34),fill=INK)
     td.rounded_rectangle((P(24),P(24),P(24)+P(140),P(24)+P(140)),P(34),fill=C["banana"],outline=INK,width=P(6))
