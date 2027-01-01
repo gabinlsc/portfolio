@@ -4,7 +4,7 @@
 //   publique (127.0.0.1:3302, derrière nginx sous https://studio.glsc.fr/api/) : formulaire de contact, page de suivi d'un client
 //   admin    (127.0.0.1:3303, jamais exposée par nginx) : appelée par l'admin PHP avec un jeton partagé (fichier monté en lecture seule)
 //
-// Données personnelles : le strict nécessaire pour répondre (nom, e-mail, téléphone facultatif, message). Aucune adresse IP n'est
+// Données personnelles : le strict nécessaire pour répondre (nom, téléphone ou e-mail, message). Aucune adresse IP n'est
 // enregistrée (la limitation de débit se fait en mémoire). Les demandes et les projets terminés sont supprimés après RETENTION_DAYS.
 // Fichiers : seuls les types listés dans ALLOWED sont acceptés, reconnus par leur contenu et non par leur nom ; ils ne sont jamais servis
 // par la porte publique (téléchargement par l'admin uniquement, en pièce jointe).
@@ -49,7 +49,9 @@ export function checkContact(b) {
   const phone = clean(b.phone, 25);
   const message = clean(b.message, 2000, { multiline: true });
   if (name.length < 2) return { error: 'Indiquez votre nom.' };
-  if (!EMAIL_RE.test(email) || email.length > 120) return { error: 'Cette adresse e-mail ne semble pas valide.' };
+  // « Être rappelé » (page Contact du studio) ne demande qu'un nom et un numéro : il faut au moins l'un des deux moyens de répondre.
+  if (!email && !phone) return { error: 'Indiquez votre téléphone ou votre e-mail.' };
+  if (email && !EMAIL_RE.test(email)) return { error: 'Cette adresse e-mail ne semble pas valide.' };
   if (phone && !PHONE_RE.test(phone)) return { error: 'Ce numéro de téléphone ne semble pas valide.' };
   if (!ACTIVITIES.includes(b.activity)) return { error: 'Choisissez votre activité.' };
   if (!SERVICES.includes(b.service)) return { error: 'Choisissez votre besoin.' };
@@ -169,7 +171,7 @@ export function createStudioService(options = {}) {
       if (typeof body.website === 'string' && body.website) return { body: { ok: true } }; // champ piège : on fait semblant d'avoir reçu
       const v = checkContact(body);
       if (v.error) return { status: 422, body: { error: v.error } };
-      const dup = data.requests.find((r) => r.email === v.ok.email && r.message === v.ok.message && r.service === v.ok.service && Date.now() / 1000 - r.at < 600);
+      const dup = data.requests.find((r) => r.email === v.ok.email && r.phone === v.ok.phone && r.message === v.ok.message && r.service === v.ok.service && Date.now() / 1000 - r.at < 600);
       if (dup) return { body: { ok: true } };
       const rec = { id: newId(), at: Math.floor(Date.now() / 1000), status: 'new', note: '', ...v.ok };
       data.requests.push(rec);

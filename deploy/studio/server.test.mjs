@@ -44,6 +44,8 @@ test('formulaire : validation des champs', () => {
   for (const service of ['Pack Lancement', 'Vitrine', 'Boutique en ligne', 'Abonnement Sérénité', 'E-commerce', 'Hébergement et suivi']) assert.equal(checkContact({ ...good, service }).error, undefined, service);
   assert.match(checkContact({ ...good, timing: 'Hier' }).error, /délai/);
   assert.equal(checkContact({ ...good, phone: '', message: '' }).ok.message, '');
+  assert.equal(checkContact({ ...good, email: '' }).ok.email, ''); // « Être rappelé » : le téléphone suffit
+  assert.match(checkContact({ ...good, email: '', phone: '' }).error, /téléphone ou votre e-mail/);
 });
 
 test('contact : enregistre, refuse les origines inconnues, piège à robots, doublons', async () => {
@@ -68,6 +70,16 @@ test('contact : limitation de débit par adresse', async () => {
   const codes = [];
   for (let i = 0; i < 7; i++) codes.push((await post('/contact', { ...good, email: `x${i}@example.fr`, message: `m${i}` }, { ip: '9.9.9.9' })).status);
   assert.deepEqual(codes, [201, 201, 201, 201, 201, 429, 429]);
+});
+
+test('contact : « Être rappelé », un nom et un numéro suffisent ; deux personnes sans e-mail ne sont pas un doublon', async () => {
+  const call = (name, phone, ip) => post('/contact', { ...good, name, phone, email: '', message: '' }, { ip });
+  assert.equal((await call('Yann Le Bris', '06 11 11 11 11', '7.7.7.1')).status, 201);
+  assert.equal((await call('Anne Morvan', '06 22 22 22 22', '7.7.7.2')).status, 201);
+  assert.equal((await call('Anne Morvan', '06 22 22 22 22', '7.7.7.2')).status, 200); // même numéro : doublon ignoré
+  assert.equal((await call('Sans Moyen', '', '7.7.7.3')).status, 422);
+  const { requests } = await (await adm('/admin/overview')).json();
+  assert.deepEqual(requests.filter((r) => !r.email).map((r) => r.phone).sort(), ['06 11 11 11 11', '06 22 22 22 22']);
 });
 
 test('admin : jeton obligatoire, comparaison à temps constant, porte fermée sans fichier', async () => {
