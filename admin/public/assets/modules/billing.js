@@ -6,11 +6,11 @@ import { h, api, attempt, toast, modal, confirmBox, formModal, sectionHead, card
 // Ligne : description, prix en centimes, unité, quantité de départ. L'abonnement part sur douze mois : le devis montre le prix mensuel, la durée et le total ensemble.
 const CATALOG = [
   ['Abonnements', [
-    ['Site internet, 5 pages maximum : création, nom de domaine, hébergement et petites modifications. Payé chaque mois, un an minimum.', 4900, 'mois', 12],
-    ['Boutique en ligne : création, nom de domaine, hébergement et petites modifications. Payée chaque mois, un an minimum.', 9900, 'mois', 12],
+    ['Site internet, 5 pages maximum : création, nom de domaine, hébergement, création de la fiche Google et 30 minutes de modifications par mois. Payé chaque mois, un an minimum.', 4900, 'mois', 12],
+    ['Boutique en ligne, 20 produits : création, paiement en ligne, nom de domaine, hébergement, création de la fiche Google et 30 minutes de modifications par mois. Payée chaque mois, un an minimum.', 9900, 'mois', 12],
   ]],
   ['Divers', [
-    ['Travail hors abonnement', 4500, 'h'],
+    ['Travail en plus de l’abonnement', 4500, 'h'],
     ['Remise commerciale', -5000],
   ]],
 ];
