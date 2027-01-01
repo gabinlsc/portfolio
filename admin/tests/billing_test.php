@@ -24,13 +24,13 @@ function fails(callable $fn, int $status, string $what): void
 }
 
 // ---- montants et contrôles
-check(bill_line_total(['qty' => 1, 'unit' => 59000]) === 59000, 'ligne : 1 × 590 € = 590 €');
+check(bill_line_total(['qty' => 1, 'unit' => 58800]) === 58800, 'ligne : 1 × 588 € = 588 €');
 check(bill_line_total(['qty' => 2.5, 'unit' => 4500]) === 11250, 'ligne : 2,5 h × 45 € = 112,50 €');
 check(bill_line_total(['qty' => 1.5, 'unit' => 333]) === 500, 'ligne : arrondi au centime (499,5 → 500)');
 check(bill_line_total(['qty' => 1, 'unit' => -5000]) === -5000, 'ligne : montant négatif (remise, acompte déduit)');
-check(bill_total([['qty' => 1, 'unit' => 59000], ['qty' => 1, 'unit' => 15000]]) === 74000, 'total de deux lignes');
+check(bill_total([['qty' => 1, 'unit' => 58800], ['qty' => 1, 'unit' => 15200]]) === 74000, 'total de deux lignes');
 check(str_replace(["\u{202F}", "\u{00A0}"], ' ', bill_eur(123456)) === '1 234,56 €', 'format 1 234,56 €');
-check(str_replace(["\u{202F}", "\u{00A0}"], ' ', bill_eur(59000)) === '590 €', 'format 590 € (sans centimes)');
+check(str_replace(["\u{202F}", "\u{00A0}"], ' ', bill_eur(58800)) === '588 €', 'format 588 € (sans centimes)');
 check(bill_siren_ok('732829320') && !bill_siren_ok('732829321') && !bill_siren_ok('12345'), 'SIREN : clé de Luhn');
 check(bill_siret_ok('73282932000074') && !bill_siret_ok('73282932000075'), 'SIRET : clé de Luhn');
 fails(fn () => bill_clean_lines([['desc' => 'x', 'qty' => 0, 'unit' => 100]]), 422, 'quantité nulle refusée');
@@ -48,15 +48,18 @@ check(bill_seller_missing(bill_seller()) === [] && bill_seller()['siren'] === '7
 $now = time();
 db()->prepare('INSERT INTO bill_clients(name, siren, created, updated) VALUES(?, ?, ?, ?)')->execute(['Boulangerie Le Fournil', '732829320', $now, $now]);
 $client = (int) db()->lastInsertId();
-$draft = ['kind' => 'quote', 'client_id' => $client, 'subject' => 'Site vitrine', 'deposit_percent' => 50, 'terms_days' => 30,
-    'lines' => [['desc' => 'Express — site d’une page', 'qty' => 1, 'unit' => 59000], ['desc' => 'Fiche Google', 'qty' => 1, 'unit' => 15000]]];
+$draft = ['kind' => 'quote', 'client_id' => $client, 'subject' => 'Site internet', 'deposit_percent' => 50, 'terms_days' => 30,
+    'lines' => [['desc' => 'Site internet, un an', 'qty' => 1, 'unit' => 58800], ['desc' => 'Travail hors abonnement', 'qty' => 1, 'unit' => 15200]]];
 
 // ---- devis : brouillon → émission
 $today = '2026-11-03';
 $q = bill_save_draft($draft, $today);
 check(bill_doc($q)['total'] === 74000 && bill_doc($q)['status'] === 'draft' && bill_doc($q)['number'] === null, 'devis brouillon sans numéro, total 740 €');
-$q2 = bill_save_draft(array_merge($draft, ['id' => $q, 'subject' => 'Site vitrine v2']), $today);
-check($q2 === $q && bill_doc($q)['subject'] === 'Site vitrine v2', 'brouillon modifiable');
+$sans = $draft; unset($sans['deposit_percent']);
+check((int) bill_doc($qs = bill_save_draft($sans, $today))['deposit_percent'] === 0, 'sans précision, un devis n’a pas d’acompte (abonnement)');
+bill_delete_draft($qs);
+$q2 = bill_save_draft(array_merge($draft, ['id' => $q, 'subject' => 'Site internet v2']), $today);
+check($q2 === $q && bill_doc($q)['subject'] === 'Site internet v2', 'brouillon modifiable');
 $r = bill_issue($q, $today);
 check($r['number'] === 'D-2026-001', 'premier devis : D-2026-001');
 check(bill_doc($q)['valid_until'] === '2026-12-03', 'validité du devis : 30 jours');
@@ -120,7 +123,7 @@ bill_set_test_mode(true);
 check(bill_test_mode(), 'mode test activé');
 db()->prepare("DELETE FROM settings WHERE key = 'billing_siret'")->execute(); // vendeur sans SIRET : seuls les tests peuvent s'émettre
 $tClient = (function () { $n = time(); db()->prepare('INSERT INTO bill_clients(name, test, created, updated) VALUES(?, 1, ?, ?)')->execute(['Client de test', $n, $n]); return (int) db()->lastInsertId(); })();
-$tdraft = ['kind' => 'quote', 'client_id' => $tClient, 'subject' => 'Essai', 'lines' => [['desc' => 'Ligne de test', 'qty' => 1, 'unit' => 10000]]];
+$tdraft = ['deposit_percent' => 50, 'kind' => 'quote', 'client_id' => $tClient, 'subject' => 'Essai', 'lines' => [['desc' => 'Ligne de test', 'qty' => 1, 'unit' => 10000]]];
 $tq = bill_save_draft($tdraft, '2026-12-10');
 check((int) bill_doc($tq)['test'] === 1, 'document créé en mode test : marqué test');
 check(bill_issue($tq, '2026-12-10')['number'] === 'TEST-D-2026-001', 'émission sans SIRET en mode test : TEST-D-2026-001 (série à part)');
