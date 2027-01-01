@@ -43,8 +43,8 @@ db()->prepare('INSERT INTO bill_clients(name, siren, created, updated) VALUES(?,
 $client = (int) db()->lastInsertId();
 $draft = fn (int $cents, string $subject) => ['kind' => 'invoice', 'client_id' => $client, 'subject' => $subject, 'lines' => [['desc' => $subject, 'qty' => 1, 'unit' => $cents]]];
 $pay = function (int $id, string $date, string $day) { bill_issue($id, $day); bill_set_status($id, 'paid', $date, 'virement'); };
-$f1 = bill_save_draft($draft(59000, 'Site Express'), '2026-01-10'); $pay($f1, '2026-01-20', '2026-01-10');
-$f2 = bill_save_draft($draft(79000, 'Pack Lancement'), '2026-02-10'); $pay($f2, '2026-02-15', '2026-02-10');
+$f1 = bill_save_draft($draft(58800, 'Site internet'), '2026-01-10'); $pay($f1, '2026-01-20', '2026-01-10');
+$f2 = bill_save_draft($draft(79200, 'Boutique en ligne'), '2026-02-10'); $pay($f2, '2026-02-15', '2026-02-10');
 $f3 = bill_save_draft($draft(30000, 'Modifications'), '2026-05-04'); $pay($f3, '2026-05-20', '2026-05-04');
 $f4 = bill_save_draft($draft(10000, 'Facture annulée avant paiement'), '2026-05-05'); bill_issue($f4, '2026-05-05');
 $cr4 = bill_derive_credit($f4, '2026-05-06'); bill_issue($cr4, '2026-05-06');
@@ -59,10 +59,10 @@ $ledger = acct_ledger(2026);
 check(count($ledger) === 5, 'livre des recettes : 4 encaissements + 1 remboursement, ni la facture annulée avant paiement ni le test (' . count($ledger) . ')');
 check(array_column($ledger, 'date') === ['2026-01-20', '2026-02-15', '2026-05-20', '2026-06-05', '2026-06-20'], 'livre des recettes : ordre chronologique');
 $total = array_sum(array_column($ledger, 'amount'));
-check($total === 59000 + 79000 + 30000 + 20000 - 20000, 'total des recettes : 1 680 € (le remboursement est négatif)');
+check($total === 58800 + 79200 + 30000 + 20000 - 20000, 'total des recettes : 1 680 € (le remboursement est négatif)');
 check(acct_ledger(2025) === [], 'aucune recette en 2025');
 $months = acct_month_totals($ledger);
-check($months[1] === 59000 && $months[2] === 79000 && $months[5] === 30000 && $months[6] === 0, 'totaux par mois (juin : 200 € − 200 € = 0)');
+check($months[1] === 58800 && $months[2] === 79200 && $months[5] === 30000 && $months[6] === 0, 'totaux par mois (juin : 200 € − 200 € = 0)');
 
 // ---- déclarations
 $set = acct_settings();
@@ -157,7 +157,7 @@ $periodes('', 'quarter');
 
 // ---- exports
 $csv = acct_csv_ledger(2026);
-check(str_starts_with($csv, "\u{FEFF}\"N°\";") && str_contains($csv, '"590,00"') && str_contains($csv, "\"Total\";\"" . acct_money($total) . "\""), 'CSV du livre des recettes : BOM, virgule décimale, total');
+check(str_starts_with($csv, "\u{FEFF}\"N°\";") && str_contains($csv, '"588,00"') && str_contains($csv, "\"Total\";\"" . acct_money($total) . "\""), 'CSV du livre des recettes : BOM, virgule décimale, total');
 check(acct_csv_cell('=1+1') === "\"'=1+1\"" && acct_csv_cell('-5,00') === '"-5,00"' && acct_csv_cell('a"b') === '"a""b"', 'CSV : formules neutralisées, guillemets protégés, nombres négatifs conservés');
 check(substr_count(acct_csv_invoices(2026), "\r\n") >= 6, 'CSV des factures');
 $arch = acct_archive();

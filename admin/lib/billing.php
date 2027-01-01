@@ -89,7 +89,7 @@ function bill_set_test_mode(bool $on): void { set_setting('billing_test_mode', $
 const BILL_SELLER_DEFAULTS = [
     'name' => 'Gabin Lescoat', 'brand' => 'StudioGLSC', 'siren' => '', 'siret' => '', 'address' => '', 'postcode' => '', 'city' => '',
     'email' => 'pro@glsc.fr', 'phone' => '+33 7 67 20 44 24', 'iban' => '', 'bic' => '', 'bank' => '',
-    'pay_days' => '30', 'valid_days' => '30', 'deposit' => '50', 'footer' => '',
+    'pay_days' => '30', 'valid_days' => '30', 'deposit' => '0', 'footer' => '',
 ];
 
 function bill_seller(): array
@@ -127,7 +127,7 @@ function bill_save_seller(array $b): array
     if ($out['email'] !== '' && !filter_var($out['email'], FILTER_VALIDATE_EMAIL)) fail(422, 'E-mail invalide.');
     $out['pay_days'] = (string) int_in($b, 'pay_days', 30, 0, 60);                // 60 jours : plafond légal entre professionnels
     $out['valid_days'] = (string) int_in($b, 'valid_days', 30, 1, 365);
-    $out['deposit'] = (string) int_in($b, 'deposit', 50, 0, 100);
+    $out['deposit'] = (string) int_in($b, 'deposit', 0, 0, 100);
     foreach ($out as $k => $v) set_setting('billing_' . $k, $v);
     return bill_seller();
 }
@@ -193,7 +193,7 @@ function bill_save_draft(array $b, string $today): int
     $client = bill_client($clientId);
     $fields = [
         'client_id' => (int) $client['id'], 'subject' => str_in($b, 'subject', 160), 'delivery' => str_in($b, 'delivery', 300), 'notes' => str_in($b, 'notes', 1000),
-        'deposit_percent' => int_in($b, 'deposit_percent', (int) setting('billing_deposit', '50'), 0, 100),
+        'deposit_percent' => int_in($b, 'deposit_percent', (int) setting('billing_deposit', '0'), 0, 100),
         'terms_days' => int_in($b, 'terms_days', (int) setting($kind === 'quote' ? 'billing_valid_days' : 'billing_pay_days', '30'), 0, 365),
         'service_date' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($b['service_date'] ?? '')) ? (string) $b['service_date'] : null,
     ];

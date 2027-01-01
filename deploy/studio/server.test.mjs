@@ -20,7 +20,7 @@ before(async () => {
 });
 after(() => { svc.close(); rmSync(dir, { recursive: true, force: true }); });
 
-const good = { name: 'Léa Martin', email: 'Lea@Example.fr', phone: '06 12 34 56 78', activity: 'Commerce', service: 'One-Page Express', timing: 'Dans le mois', message: 'Bonjour,\n\nJe voudrais un site.' };
+const good = { name: 'Léa Martin', email: 'Lea@Example.fr', phone: '06 12 34 56 78', activity: 'Commerce', service: 'Site internet', timing: 'Dans le mois', message: 'Bonjour,\n\nJe voudrais un site.' };
 const post = (path, body, { ip = '1.1.1.1', origin = ORIGIN, base = api, headers = {} } = {}) =>
   fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json', 'x-real-ip': ip, ...(origin ? { origin } : {}), ...headers }, body: JSON.stringify(body) });
 const adm = (path, body, token = TOKEN) => fetch(admin + path, { method: body === undefined ? 'GET' : 'POST', headers: { 'content-type': 'application/json', 'x-admin-token': token }, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -41,7 +41,7 @@ test('formulaire : validation des champs', () => {
   assert.match(checkContact({ ...good, phone: 'appelez-moi' }).error, /téléphone/);
   assert.match(checkContact({ ...good, activity: 'Spatial' }).error, /activité/);
   assert.match(checkContact({ ...good, service: 'Gratuit' }).error, /besoin/);
-  for (const service of ['Pack Lancement', 'Vitrine', 'Boutique en ligne', 'Abonnement Sérénité', 'E-commerce', 'Hébergement et suivi']) assert.equal(checkContact({ ...good, service }).error, undefined, service);
+  for (const service of ['Site internet', 'Boutique en ligne', 'Autre demande']) assert.equal(checkContact({ ...good, service }).error, undefined, service);
   assert.match(checkContact({ ...good, timing: 'Hier' }).error, /délai/);
   assert.equal(checkContact({ ...good, phone: '', message: '' }).ok.message, '');
   assert.equal(checkContact({ ...good, email: '' }).ok.email, ''); // « Être rappelé » : le téléphone suffit

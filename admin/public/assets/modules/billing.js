@@ -3,29 +3,14 @@
 import { h, api, attempt, toast, modal, confirmBox, formModal, sectionHead, card, pill, btn, emptyState, segmented, copy, icon } from '../lib.js';
 
 // ---------------------------------------------------------------- catalogue (à garder aligné avec glsc-studio/tools/content/offres.mjs)
+// Ligne : description, prix en centimes, unité, quantité de départ. L'abonnement part sur douze mois : le devis montre le prix mensuel, la durée et le total ensemble.
 const CATALOG = [
-  ['Création du site', [
-    ['Express : site d’une page, première version en 48 h', 59000],
-    ['Pack Lancement : site Express, fiche Google, kit réseaux sociaux, retouche de 10 photos', 79000],
-    ['Vitrine : site de plusieurs pages (à ajuster selon le devis)', 99000],
-    ['Boutique en ligne : catalogue, panier, paiement (à ajuster selon le devis)', 149000],
-  ]],
-  ['Options', [
-    ['Fiche Google Business Profile : création ou optimisation', 15000],
-    ['Kit réseaux sociaux : avatar, bannière et trois visuels', 9000],
-    ['Retouche photo : jusqu’à 10 photos', 6000],
-    ['Page supplémentaire', 12000],
-  ]],
-  ['Abonnements Sérénité (avec un site)', [
-    ['Sérénité Essentiel : hébergement, sécurité et sauvegardes (1 mois)', 2900, 'mois'],
-    ['Sérénité Plus : 1 h de modifications par mois (1 mois)', 5900, 'mois'],
-    ['Sérénité Croissance : 3 h de modifications par mois (1 mois)', 9900, 'mois'],
-    ['Sérénité Essentiel, à l’année (2 mois offerts)', 29000, 'an'],
-    ['Sérénité Plus, à l’année (2 mois offerts)', 59000, 'an'],
-    ['Sérénité Croissance, à l’année (2 mois offerts)', 99000, 'an'],
+  ['Abonnements', [
+    ['Site internet, 5 pages maximum : création, nom de domaine, hébergement et petites modifications. Payé chaque mois, un an minimum.', 4900, 'mois', 12],
+    ['Boutique en ligne : création, nom de domaine, hébergement et petites modifications. Payée chaque mois, un an minimum.', 9900, 'mois', 12],
   ]],
   ['Divers', [
-    ['Modifications hors forfait', 4500, 'h'],
+    ['Travail hors abonnement', 4500, 'h'],
     ['Remise commerciale', -5000],
   ]],
 ];
@@ -143,8 +128,8 @@ function editDoc(state, load, init, id) {
     deposit_percent: Number(s.deposit), terms_days: Number(isQuote ? s.valid_days : s.pay_days) }, init);
   const lines = doc.lines.map((l) => ({ ...l }));
   const clientSel = h('select', { class: 'input', 'aria-label': 'Client' }, d.clients.map((c) => h('option', { value: c.id, selected: String(c.id) === String(doc.client_id) || null }, c.name)));
-  const subject = h('input', { class: 'input', value: doc.subject, maxlength: 160, placeholder: isQuote ? 'Création du site vitrine' : 'Objet de la facture', 'aria-label': 'Objet' });
-  const delivery = h('input', { class: 'input', value: doc.delivery, maxlength: 300, placeholder: 'Ex. première version sous 48 h après réception des contenus', 'aria-label': 'Délai de réalisation' });
+  const subject = h('input', { class: 'input', value: doc.subject, maxlength: 160, placeholder: isQuote ? 'Site internet' : 'Objet de la facture', 'aria-label': 'Objet' });
+  const delivery = h('input', { class: 'input', value: doc.delivery, maxlength: 300, placeholder: 'Ex. trois semaines après réception des contenus', 'aria-label': 'Délai de réalisation' });
   const notes = h('textarea', { class: 'input', rows: 2, maxlength: 1000, 'aria-label': 'Notes', placeholder: 'Mention libre affichée sur le document (facultatif)' }, doc.notes);
   const deposit = h('input', { class: 'input input-sm', type: 'number', min: 0, max: 100, value: doc.deposit_percent, 'aria-label': 'Acompte en pourcentage' });
   const terms = h('input', { class: 'input input-sm', type: 'number', min: 0, max: 365, value: doc.terms_days, 'aria-label': isQuote ? 'Validité en jours' : 'Délai de paiement en jours' });
@@ -165,11 +150,12 @@ function editDoc(state, load, init, id) {
   const catalog = h('select', { class: 'input', 'aria-label': 'Ajouter depuis le catalogue', onchange: () => {
     if (!catalog.value) return;
     const [g, i] = catalog.value.split(':').map(Number);
-    const [desc, unit, unitLabel] = CATALOG[g][1][i];
+    const [desc, unit, unitLabel, qty = 1] = CATALOG[g][1][i];
     if (lines.length === 1 && !lines[0].desc && !lines[0].unit) lines.length = 0;
-    lines.push({ desc, qty: 1, unit, unitLabel: unitLabel || '' });
+    lines.push({ desc, qty: isQuote ? qty : 1, unit, unitLabel: unitLabel || '' }); // une facture d'abonnement : un seul mois
+    if (unitLabel === 'mois') deposit.value = 0; // un abonnement n'a ni acompte ni solde
     catalog.value = ''; drawLines();
-  } }, h('option', { value: '' }, 'Ajouter depuis le catalogue…'), CATALOG.map(([group, items], g) => h('optgroup', { label: group }, items.map(([desc, unit], i) => h('option', { value: `${g}:${i}` }, `${desc.split(' : ')[0]} · ${eur(unit)}`)))));
+  } }, h('option', { value: '' }, 'Ajouter depuis le catalogue…'), CATALOG.map(([group, items], g) => h('optgroup', { label: group }, items.map(([desc, unit, unitLabel], i) => h('option', { value: `${g}:${i}` }, `${desc.split(' : ')[0]} · ${eur(unit)}${unitLabel ? ` / ${unitLabel}` : ''}`)))));
   drawLines();
   const payload = () => ({ id, kind: init.kind, client_id: Number(clientSel.value), subject: subject.value, delivery: delivery.value, notes: notes.value,
     deposit_percent: Number(deposit.value || 0), terms_days: Number(terms.value || 0), service_date: isQuote ? '' : serviceDate.value, lines: lines.map((l) => ({ desc: l.desc, qty: l.qty, unit: l.unit, unitLabel: l.unitLabel || '' })) });
@@ -441,8 +427,9 @@ function guideView() {
       li('« Imprimer / PDF » → choisis « Enregistrer au format PDF » → envoie le PDF par e-mail au client.'),
       li('Le client répond « bon pour accord » : clique « Marquer accepté ».'))),
     card('Facturer', h('ol', { class: 'stack-sm' },
-      li('Depuis le devis accepté : « Facture d’acompte » (50 %, due à réception). Émets-la, envoie-la, puis « Marquer payée » à réception du virement.'),
-      li('À la livraison : « Facture de solde » (le total moins l’acompte déjà facturé). Ou « Facture complète » si tu factures en une fois.'),
+      li('Abonnement payé chaque mois : onglet ', h('b', {}, 'Factures'), ', « Nouvelle facture », ajoute l’abonnement depuis le catalogue (un mois). Une facture par mois.'),
+      li('Abonnement payé en une fois pour l’année : « Facture complète » depuis le devis accepté. Émets-la, envoie-la, puis « Marquer payée » à réception du virement.'),
+      li('Autre travail avec un acompte prévu au devis : « Facture d’acompte » à la commande, puis « Facture de solde » à la livraison.'),
       li('Une erreur sur une facture émise ? On ne la modifie pas : « Créer un avoir » l’annule, puis tu refais une facture correcte.'),
       li('La TVA ne s’applique pas (franchise en base, article 293 B du CGI) : la mention est ajoutée automatiquement.'))),
     card('Ce que la loi demande (résumé, à vérifier)', h('ul', { class: 'stack-sm' },
